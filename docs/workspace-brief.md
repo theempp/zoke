@@ -2,7 +2,7 @@
 
 AYZO2 helps people find an idea, learn how to pursue it and put AI agents to work on it. The same product supports starting a business, building a personal project, learning a skill or making something creative.
 
-**Interview paused after nine decisions · December 21, 2026.** Saved in AYZO at commit 3c60d4d in docs/AYZO2 planning checkpoint.md. Next, study Enzo’s Grok Bot guides in a separate chat and explain how bots and agents differ. Default memory access is still open. No build or migration approved.
+**Eleven decisions settled.** Users direct setup and can ask Chief for guidance. New specialists can read their job, selected project sources and relevant approved preferences. They must ask before reading more. See the [planning checkpoint](AYZO2%20planning%20checkpoint.md) for question 12 on forming teams. Planning only.
 
 # In scope
 

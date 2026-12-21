@@ -1,6 +1,6 @@
 # AYZO2 · Interview checkpoint · 21 December 2026
 
-**Paused after nine decisions.** Enzo stopped before answering question 10 about agent memory. Start the next discussion with the Grok Bot guides Enzo will supply. Keep implementation, migration and the interview paused. This checkpoint records the ideas at this date. The [planning brief](https://chatgpt.com/space/page_b74009db9468819180c95bfdd6b9e284) and [migration audit](https://chatgpt.com/space/page_451214bcb44481919623149051fbeed7) hold the working notes.
+**Paused at question 12.** Keep Grok Bot as the reference. Ask one short question at a time in a pop-up with the recommended choice first. Planning only. No implementation, migration, live operations or pilots. Dicktator is a separate agency.
 
 AYZO2 helps someone go from “I have an idea” to a useful result with a team they create. A beginner can get advice or discover a direction. A person with a specific job can get straight to work. Keep the next action obvious, use plain language and reveal details when needed.
 
@@ -17,8 +17,10 @@ AYZO2 helps someone go from “I have an idea” to a useful result with a team 
 | 7. User starts creation | Click **+** each time to repeat only agent onboarding. Chief never adds agents automatically. |
 | 8. Opening screen | Show four personalized job suggestions and a text box for a custom request immediately. |
 | 9. Workspace-wide suggestions | Wherever + opens, use that person’s approved memories, preferences, rules, projects and ongoing work across their workspace. Keep the four testers separate. |
+| 10. Job-specific access | A new specialist can read the job, selected project sources and relevant approved preferences. It must ask before expanding access. |
+| 11. Self-directed setup | Users learn by experimenting. They choose how to configure agents, install and use skills, connect tools and organize work. Chief teaches when asked. No preset team leader was chosen. |
 
-**The key distinction.** A person could open + inside a clothing project and see a suggestion for their real estate work. This decision covers how AYZO suggests work. The new agent’s default access to projects, messages, files and memories remains open. Keep account access, permission to take external actions, approval of an exact draft and approval of each lasting memory separate.
+**The key distinction.** A person could open + inside a clothing project and see a suggestion for their real estate work. This decision covers how AYZO suggests work. Seeing a suggestion gives the new specialist no additional access. Keep account access, permission to take external actions, approval of an exact draft and approval of each lasting memory separate.
 
 ## One possible first job
 
@@ -42,17 +44,21 @@ AYZO at ef86641 had 2,382 tracked files, including 1,463 under evidence and 527 
 - **Connections.** The 1,040 historical names in `tools/connector-tools.json` confer no grants. Select integrations from actual jobs. Specify inputs, output, tool access, cost limits, review and failure behavior per skill.
 - **Working proposal.** One decision log, one user story at a time, fictional tests for success and failure, then a versioned result. Consider voluntary bug reports with a preview of evidence before sharing. No rollout approved.
 
-## Next chat · Grok Bot guides
+## Grok Bot reference
 
-Wait for Enzo’s guides. Explain bots and agents in plain language using one job. A bot can be the interface someone talks to. An agent can decide the next step, use permitted tools and check results against a goal. A product can be both. See [Grok’s bot guide](https://docs.grok.com/grok-bot/bots) and [Anthropic’s distinction between workflows and agents](https://www.anthropic.com/research/building-effective-agents).
+A bot can be the interface someone talks to. An agent can decide the next step, use permitted tools and check results against a goal. A product can be both. See [Grok’s bot guide](https://docs.grok.com/grok-bot/bots) and [Anthropic’s distinction between workflows and agents](https://www.anthropic.com/research/building-effective-agents).
 
 The [primary bot guide](https://learn.grok.com/learn/course/introduction-to-grok-bot/meet-grok-bot/set-up-your-primary-bot) describes proactive suggestions. The [product walkthrough](https://grok.com/product/bot) shows delegated work and handoffs. The [marketplace example](https://x.ai/bot/marketplace/bots/haggle-bot) separates skills, memories, routines and integrations. No verified evidence established a universal scan or a fixed number of suggestions for every new Grok Bot.
 
-For each supplied guide, cite the section, explain the behavior, trace an example, separate documented behavior from inference, then identify AYZO implications, risks and a test. Cover creation, instructions, models, context, tools, computer access, routines, team handoffs, permissions, memory, review, retries and costs. Discuss before implementation.
+Research is complete. See the [guide comparison](AYZO2%20guide%20comparison.md) and [Grok guide index](AYZO2%20Grok%20guide%20index.md). Proposed tests remain unrun.
 
 ## Still open
 
-- **Question 10.** Which information does a new agent inherit? Layered personal, project and individual memory was a recommendation only. Other choices included workspace-wide, project-only or individually selected access.
+- **Question 12 (unanswered).** How should users bring agents together for a job?
+  - **A (recommended).** Start a group chat, add agents, describe how they should work together and optionally save the team for reuse.
+  - **B.** Create a reusable team and define roles before starting.
+  - **C.** Mention agents in any chat for a single task.
+- Team leadership remains open. Do not assume Chief leads.
 - Define Chief’s limits, naming, profiles, cross-project membership, solo, duo, trio and superhero behavior, and team handoffs.
 - Decide how reminders and approvals appear, how to capture, redact and retain media, and how to report bugs privately.
 - Select the first pilot job, models, provider budgets, connectors, voice behavior, reliability checks, migration list and release milestones. The founder brief in the original AYZO repository retains earlier project history.
