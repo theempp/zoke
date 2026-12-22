@@ -7,7 +7,7 @@ Goal: changing leaders cannot silently authorize an old command or duplicate a s
 | Owner | Last verified | Next action |
 | --- | --- | --- |
 | PC backend | Local 078790f on codex/zoki-backend, remote 536a948. PC checkpoint reports offline tests passed with fixed grants and one simulated receipt after recovery. | Review actor selection and confirmation before integration. Named confirmation UI and combined Inbox/Board flow remain unverified. PC owns policy.cjs, server.cjs, persistence and backend tests. |
-| Mac Home | codex/zoke-home-study 0dfde9e, Glass sample at 69f7450 | Check local edits and branch first. Review sample Home at desktop and mobile widths against docs/home-study.md. Report one issue or recommendation before building. |
+| Mac Home | Desktop and mobile sample review completed. Both Mac chats confirmed the hold and preserved drafts. Local 04ef2f3 (planning worker) and remote 0dfde9e (startup guidance) diverge, with no Home changes. | Keep building paused. Reconcile both commits before new Mac work. Proposed wording for review only: “Draft approved · No order placed”. |
 | Project Control | main · this record | Reconcile checkpoints and flag conflicts. Keep live integration, event feed, deployment and SDK changes on hold. |
 
 **Hold** · Expanded Home Posts was started in error. Park design and engineering work for it. Preserve any local drafts separately. Mac scope remains review of the existing Glass Home sample only.
