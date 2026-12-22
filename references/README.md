@@ -36,3 +36,7 @@ For each new item record the date, exact link or original file, Enzo’s feedbac
 - [OpenAI’s New TypeScript Agents SDK — Developers Digest](https://www.youtube.com/watch?v=jJgxcIbEWVY) · English auto-captions available. Watch page and on-screen code unverified. Agent setup, structured results and Activity.
 - [Human-in-the-loop](https://openai.github.io/openai-agents-js/guides/human-in-the-loop/) · Accessible. Inbox, approval details and resuming work.
 - [Agent orchestration](https://openai.github.io/openai-agents-js/guides/multi-agent/) · Accessible. Chief, group chat, delegation and handoffs.
+
+## Coding tools research
+
+22 Dec 2026 · [Local video reference](private/LiF75cnpSKM.md). Workflow comparison only. No build changes.
