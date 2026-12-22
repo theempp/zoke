@@ -11,3 +11,16 @@ Before sending a long answer, roadmap, comparison or multi-part handoff, automat
 ## PC continuation
 
 For the Zoki implementation roadmap, start with [the PC handoff](docs/Zoki-PC-handoff.md). Install the OpenAI Agents SDK only on Enzo's PC. Avoid dependency changes that install it on this Mac.
+
+## Automatic Zoke skills
+
+For Zoke, Zoki and AYZO2 work, read and apply every matching local SKILL.md below before its phase, even without a skill name. Resolve paths from the repository root on Mac and Windows. If the catalog has not refreshed, read the files directly.
+
+- Visual decisions, supplied references, Home, setup, avatars, chat UI or styling → [Zoke Design System](.agents/skills/zoke-design-system/SKILL.md).
+- Playable mockups, interactive comparisons or private prototypes → Design System then [Zoke Interactive Preview](.agents/skills/zoke-interactive-preview/SKILL.md).
+- App code, dependencies, architecture, permissions, agent actions or engine comparisons → [Zoke Engineering](.agents/skills/zoke-engineering/SKILL.md).
+- Testing, debugging, accessibility, responsive checks and verification after any implementation or prototype change → [Zoke QA](.agents/skills/zoke-qa/SKILL.md). Reproduce bugs first and retest after fixes.
+
+Keep Visual Brief for delivery. For example, wiring avatar selection into the app uses Design System, Engineering and QA. A private picker uses Design System, Interactive Preview and QA.
+
+At each phase inspect the current skill catalog and callable tools. Read the most relevant available supporting skill when useful. Follow project decisions over generic design defaults. Check access separately from installation. Use local equivalents below when integrations are missing and report unverified coverage. Never transfer developer permissions to product agents. Keep private content local and avoid unrelated installs, uploads or deployments.
