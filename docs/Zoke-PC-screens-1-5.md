@@ -10,8 +10,14 @@ Design review paused. No implementation or live tests authorized by this note. P
 4. **Review.** Chief automatically arranges independent specialist review only for important tasks. Consider money, privacy, irreversible changes and effects on others. Ask Enzo about classification only when unsure. Routine bins reminders skip review. Review grants no permission.
 5. **Handoff.** Collaboration is the default. Enzo can appoint Chief or any member at any time. Preserve history, tasks and pending decisions. Revoke the former leader's authority when leadership changes.
 
-## Screen 5 proposal and open question
+## Screen 5 approved decisions
 
-The old shirts storyboard illustrates a handoff. The proposed everyday example uses weekly groceries. Mira stays as a specialist when Zoke takes over. Block queued commands relying on former authority and require fresh authorization when the actor changes. Passing a conversation alone leaves leadership unchanged.
+Selecting a leader opens a brief confirmation naming both people and explaining the authority change. Cancel leaves leadership unchanged. On confirmation, transfer authority and keep the former leader on the team as a specialist within existing permissions. Passing a conversation alone leaves leadership unchanged.
 
-**Next decision for Enzo** — Should selecting a new leader switch immediately or first show a short confirmation explaining what changes?
+## Recommended first milestone when work resumes
+
+1. Fetch origin and compare the branches against docs/Zoke-regroup.md at 363a140. Choose a base in a separate worktree. Preserve local edits and keep the Windows comparison separate.
+2. Trace one leadership change from the screen to saved state. Reuse the supplier example from the backend at e623fd0 because it already covers pending decisions and restart. Weekly groceries remains a proposed demo.
+3. Test cancel, confirm, conversation transfer and restart. Check that tasks, history and pending decisions survive. Verify queued commands cannot use revoked authority and require fresh authorization when the actor changes.
+
+Planning paused here. Implementation and verification are pending.
