@@ -28,3 +28,11 @@ The local index covers external links found in both projects’ Markdown docs on
 - Missing · The actual Bops demo is named in the checkpoint without a source link. Keep it pending. Prior chat attachments outside the available project material have not been inventoried.
 
 For each new item record the date, exact link or original file, Enzo’s feedback, target screen and build where used. Preserve rejected directions with the reason.
+
+## Agents SDK research
+
+21 Dec 2026 · Supplied for comparison with v0.4. Enzo requested shorter, visual explanations and PC-only SDK installation. No product design or SDK adoption approved. [PC handoff](../docs/Zoki-PC-handoff.md).
+
+- [OpenAI’s New TypeScript Agents SDK — Developers Digest](https://www.youtube.com/watch?v=jJgxcIbEWVY) · English auto-captions available. Watch page and on-screen code unverified. Agent setup, structured results and Activity.
+- [Human-in-the-loop](https://openai.github.io/openai-agents-js/guides/human-in-the-loop/) · Accessible. Inbox, approval details and resuming work.
+- [Agent orchestration](https://openai.github.io/openai-agents-js/guides/multi-agent/) · Accessible. Chief, group chat, delegation and handoffs.

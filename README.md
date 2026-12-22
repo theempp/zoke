@@ -27,3 +27,7 @@ These documents preserve earlier planning stages. Historical references to app f
 ## Working files
 
 [Setup and test plan](docs/test-plan.md) · [Design reference library](references/README.md)
+
+## Offline engine comparison
+
+[Comparison setup and evidence](comparison/README.md) describes the isolated supplier rehearsal. Run `npm run compare` for the policy checks, paired replays and browser tests. The SDK run reports blocked if its local dependency is unavailable. The comparison leaves the regular workspace and its saved accounts separate.
