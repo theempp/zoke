@@ -1,5 +1,15 @@
 # Zoki backend checkpoint · 22 December 2026
 
+## Paused after integration review · 22 December 2026
+
+Enzo paused this checkout while the other chat finishes. No merge or push. Project Control at `a383371` also pauses all Mac work, including branch reconciliation. Preserve Mac drafts in place.
+
+- Tested a disposable offline snapshot of PC `078790f` and published Mac `0dfde9e`. No text conflicts between those tips. Preserve both sets of server.cjs changes. Identity, supplier, npm test and Home passed at their tested scope, including four Home widths and 12 account switches. Recovery produced one Mira receipt in 233 ms with 10 workspace updates.
+- **Blocker reproduced at 1440 px.** In the smoke flow, transfer Kite production from Otis to Mira. Approve the pending supplier contact instead of declining it. The client omits actorId and receives 403 with a reload prompt. Keep the actor check. Named confirmation and shared Inbox/Board decisions remain unverified. Private evidence stays in baseline-review and baseline-inherited under private/results.
+- Against main `f5bf7e6`, both branches conflicted in AGENTS.md. Mac also conflicted in docs/Zoke-regroup.md and references/README.md. Mac-only `04ef2f3` was unavailable here. Recheck current tips and the other chat's outcome before resuming.
+
+When Enzo returns, rerun the inherited approval case against the latest work before assigning any repair.
+
 ## PC · M01 leadership safety · 22 December 2026
 
 Local review on `codex/zoki-backend` from `536a948` (code `e623fd0`). Project Control checked through `86b8c3a`. Earlier checkpoints below are historical.
