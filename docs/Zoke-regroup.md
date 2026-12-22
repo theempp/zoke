@@ -10,7 +10,13 @@ Goal: changing leaders cannot silently authorize an old command or duplicate a s
 | Mac Home | Desktop and mobile sample review completed. Both Mac chats confirmed the hold and preserved drafts. Local 04ef2f3 (planning worker) and remote 0dfde9e (startup guidance) diverge, with no Home changes. | Keep building paused. Reconcile both commits before new Mac work. Proposed wording for review only: “Draft approved · No order placed”. |
 | Project Control | main · this record | Reconcile checkpoints and flag conflicts. Keep live integration, event feed, deployment and SDK changes on hold. |
 
-**Hold** · Expanded Home Posts was started in error. Park design and engineering work for it. Preserve any local drafts separately. Mac scope remains review of the existing Glass Home sample only.
+**Hold** · Mac review is complete. Enzo paused all Mac work, including Expanded Home Posts and branch reconciliation. Preserve drafts in place.
+
+### Final M01 verification · PC only
+
+Enzo approved preserving independently authorized approvals across leadership changes when the person, permissions, content and relevant circumstances remain unchanged. Leadership or delegation that has ended cannot authorize a queued action. Require fresh approval when authority or scope changes or cannot be established. Never transfer an approval to a different person.
+
+PC owns the final offline pass from 078790f. Test both preserved and invalidated approvals, confirmation safeguards and a single shared Inbox/Board decision. Recheck Option A below. Report any limits of the current permission model and separate server evidence from untested UI behavior. Integration remains on hold.
 
 **Overlap** · Mac 69f7450 already touches server.cjs for the sample thumbnail and asset list. Preserve these changes separately for integration review. No further Mac server edits during M01. Never replace the backend with the Home branch. The older open leadership question is settled.
 
