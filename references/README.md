@@ -8,6 +8,8 @@ The local index covers external links found in both projects’ Markdown docs on
 
 ## Current direction
 
+22 Dec 2026 · [Approved default avatars](../docs/avatars/README.md) for setup, Home and chat. The eight minimal plush characters use half-lidded eyes looking left.
+
 | Area | Reference | What to test |
 | --- | --- | --- |
 | Home | [NewAYZO](https://www.pinterest.com/emailmeenzo/newayzo/) · [workflow posts](https://www.pinterest.com/pin/702209766944674511/) · [status rows](https://www.pinterest.com/pin/750201250457405517/) | One result per post. Open it for steps, evidence and replies. |
@@ -36,3 +38,5 @@ For each new item record the date, exact link or original file, Enzo’s feedbac
 - [OpenAI’s New TypeScript Agents SDK — Developers Digest](https://www.youtube.com/watch?v=jJgxcIbEWVY) · English auto-captions available. Watch page and on-screen code unverified. Agent setup, structured results and Activity.
 - [Human-in-the-loop](https://openai.github.io/openai-agents-js/guides/human-in-the-loop/) · Accessible. Inbox, approval details and resuming work.
 - [Agent orchestration](https://openai.github.io/openai-agents-js/guides/multi-agent/) · Accessible. Chief, group chat, delegation and handoffs.
+
+- 22 Dec 2026 · [Enzo’s three reference collections](../private/enzo-references.md) · 21st.dev and two Pinterest boards. Inspiration only.
