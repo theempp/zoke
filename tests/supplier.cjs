@@ -16,7 +16,8 @@ async function run() {
     if (expected) assert.equal(res.status, expected, JSON.stringify(body));
     if (res.ok && data.state) {
       ({ state, version } = data);
-      assert(!Object.hasOwn(state.groups[0].supplierTask || {}, "checkpoint"));
+      for (const g of state.groups)
+        assert(!Object.hasOwn(g.supplierTask || {}, "checkpoint"));
     }
     if (res.headers.has("set-cookie")) cookie = res.headers.get("set-cookie").split(";")[0];
     return { data, status: res.status };
@@ -116,6 +117,90 @@ async function run() {
     await act("rehearse", {}, 403);
     assert.equal(receipts().length, 1);
     console.log("Revision, revocation and source withdrawal passed", guard.verify());
+
+    // Identical names and overlapping rosters must never confer access.
+    const file = base.split("/").pop() + "/suppliers";
+    const project = (group, type, fields = {}, status) =>
+      send({ type, group, ...fields }, status);
+    const allow = (group, status, duration = "project") =>
+      project(group, "grant", { file, duration }, status);
+    const quotes = async group => (await request(base + "/access?group=" + group))
+      .data.filter(a => a.quotes).map(a => a.name);
+    for (const [ids, isProject] of [[[1,2],true], [[1,2],true], [[2,3],true], [[1,2],false]])
+      await send({ type: "group", ids, project: isProject, name: "Launch",
+        job: "Compare suppliers", mode: "leader", lead: 2, saved: true });
+    await allow(3, 403);
+    await allow(4, 403);
+    await allow(1, 403, "remember");
+    await project(1, "grant", { file: "foreign/suppliers", duration: "project" }, 403);
+    await allow(1);
+    await project(1, "nextTask", {}, 409);
+    await project(1, "research");
+    assert.deepEqual(await quotes(1), ["Mira"]);
+    assert.deepEqual(await quotes(2), []);
+    await project(2, "research", {}, 403);
+    await project(2, "nextTask", {}, 403);
+    const first = state.groups[1].supplierTask.id;
+    await project(1, "rehearse");
+    const old = state.groups[1].requests[0];
+    await project(1, "decide", { id: old.id, decision: "Approved" });
+    await project(1, "finish");
+    assert.deepEqual(await quotes(1), []);
+    await login(await app.restart());
+    await project(1, "nextTask");
+    const fresh = state.groups[1];
+    assert.notEqual(fresh.supplierTask.id, first);
+    assert.equal(fresh.history.at(-1).status, "Stale");
+    for (const key of ["requests", "assignment", "delegate"]) assert(!(key in fresh));
+    await project(1, "research");
+    await project(1, "rehearse");
+    for (const delegated of [true, false])
+      await project(1, "dryRun", { id: old.id, payload: old.payload, delegated }, 403);
+    const contact = state.groups[1].requests[0];
+    await project(1, "decide", { id: contact.id, decision: "Approved" });
+    const attempt = { id: contact.id, payload: contact.payload, delegated: true };
+    const attempts = await Promise.all([true, false].map(delegated =>
+      project(1, "dryRun", { ...attempt, delegated }, null)));
+    assert.deepEqual(attempts.map(r => r.status).sort(), [200, 409]);
+    await login(await app.restart());
+    await project(1, "dryRun", attempt, 403);
+    assert.equal(state.groups[1].requests.filter(r => r.receipt?.dryRun).length, 1);
+    await allow(2);
+    await project(2, "research");
+    await project(1, "withdraw");
+    await project(1, "nextTask", {}, 403);
+    assert.deepEqual(await quotes(2), ["Mira"]);
+    await project(2, "cancel");
+    await project(2, "nextTask");
+    await project(2, "finish");
+    await project(2, "withdraw");
+    await login(await app.restart());
+    await project(2, "nextTask", {}, 403);
+    await allow(1);
+    await project(1, "finish");
+    await allow(1, 200, "task");
+    await project(1, "cancel");
+    await project(1, "nextTask", {}, 403);
+    await allow(1);
+    await allow(2);
+    await project(2, "finish");
+    await profile(false);
+    await profile(true);
+    await project(1, "research", {}, 403);
+    await project(1, "nextTask", {}, 403);
+    await project(2, "nextTask", {}, 403);
+    assert.equal(receipts().length, 1);
+    await send({ type: "reset" });
+    await profile(true);
+    await allow(0);
+    await act("research");
+    await login(await app.restart());
+    assert.equal(team().supplierTask.stage, "paused");
+    await act("withdraw");
+    await send({ type: "quote", revision: 1, price: 25, note: null });
+    await act("research", {}, 403);
+    await act("nextTask", {}, 403);
+    console.log("Project boundaries, restart, new task, downgrade and revocation passed", guard.verify());
   } finally {
     await app.close();
   }
