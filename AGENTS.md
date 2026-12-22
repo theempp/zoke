@@ -15,3 +15,9 @@ For the Zoki implementation roadmap, start with [the PC handoff](docs/Zoki-PC-ha
 ## Regroup across chats
 
 For a project meeting, checkpoint or cross-chat debrief, use [Regroup](.agents/skills/regroup/SKILL.md). Before parallel implementation, read [the meeting record](docs/Zoke-regroup.md) and check the latest remote version, branch, owner and overlapping paths. Report drift before editing shared contracts. Update the record when ownership or decisions change. Keep private context out of Git.
+
+## Project Control on every new Zoke chat
+
+Before project work or status answers, run `git fetch origin`, `git status -sb` and `git show origin/main:docs/Zoke-regroup.md`. Read the top checkpoint first, even on feature branches with older notes. Compare the assigned branch and changed paths against the remote. If offline, label the last known checkpoint and avoid overlapping edits until verified. Preserve local work. Never auto-reset or merge branches to sync.
+
+For "Catch me up", give Enzo the current goal, last verified PC and Mac work, blockers, and one safe action on this device. Show what is unverified. Follow the checkpoint rules in that record at handoff. Keep private data local.

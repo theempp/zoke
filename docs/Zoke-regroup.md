@@ -1,4 +1,32 @@
-# Zoke meeting record
+# Zoke Project Control
+
+## Current checkpoint · 22 December 2026 · M01 leadership safety
+
+Goal: changing leaders cannot silently authorize an old command or duplicate a supplier contact. This is a shared checkpoint, not a live monitor. Earlier notes below are historical.
+
+| Owner | Last verified | Next action |
+| --- | --- | --- |
+| PC backend | Assigned · codex/zoki-backend 536a948, same code as e623fd0 | One writer in a separate checkout. Run baseline and isolate leadership with grants unchanged in tests/identities.cjs. Own policy.cjs, server.cjs, persistence and backend tests. |
+| Mac Home | codex/zoke-home-study 0dfde9e, Glass sample at 69f7450 | Check local edits and branch first. Review sample Home at desktop and mobile widths against docs/home-study.md. Report one issue or recommendation before building. |
+| Project Control | main · this record | Reconcile checkpoints and flag conflicts. Keep live integration, event feed, deployment and SDK changes on hold. |
+
+**Overlap** · Mac 69f7450 already touches server.cjs for the sample thumbnail and asset list. Preserve these changes separately for integration review. No further Mac server edits during M01. Never replace the backend with the Home branch. The older open leadership question is settled.
+
+### Approved by Enzo · Option A
+
+Passing a conversation leaves authority unchanged. Name both people on confirmation. Cancel changes nothing. Confirm transfers leadership and clears prior delegation. Chief stays a specialist with existing permissions. Preserve tasks, history and pending decisions. Review grants no access. Inbox and Board share one decision.
+
+Stop undispatched work relying on former leadership. Verify already dispatched attempts, including after restart. If the outcome is unknown, mark it for verification and never automatically resend. Require fresh exact approval when the actor changes.
+
+**Exit check** · Use the 50-shirt North Mill fixture ($425 including $25 shipping). With grants fixed, prove handoff, cancel, confirm, stale queued command rejection, fresh approval for Mira, restart recovery and one dry-run receipt across competing retries. Simulate uncertain dispatch offline. Record results, elapsed time and database writes. Separate tested backend behavior from UI or live delivery claims.
+
+### Keeping both devices current
+
+1. Fetch origin and read this record from origin/main. Check branch, local edits and published changes before assigning work. On a clean, behind-only assigned checkout, sync with a fast-forward when requested. If diverged, preserve edits and report drift.
+2. At start, blocker, decision change or finish, give a short update with device, branch and commit, result, evidence, overlap and next action. Keep a dated handoff with the work on its branch when publishing. Project Control alone updates this top section on main after checking both tips. Label local-only progress explicitly.
+3. Regroup on a conflict, changed dependency or M01 exit. Read both branch handoffs and compare changes even if this table is older. End handoffs with PC action, Mac action, holds and the next check. Keep private links and conversation identifiers out of Git.
+
+## Meeting history
 
 ## 22 December 2026 · PC and Mac regroup
 
