@@ -321,3 +321,91 @@ button svg {
 }
 
 #leadField[hidden] { display: none; }
+
+/* Home study · milestone feed */
+.workspace-home {
+  margin-top: 34px;
+  --blue: #1546ca;
+}
+.workspace-home .grid { gap: 30px; }
+.workspace-home h1 { font-size: 40px; letter-spacing: -2px; }
+.workspace-home article {
+  border-radius: 20px;
+  border-color: #e4e6eb;
+  box-shadow: 0 2px 4px #14295a04;
+}
+.workspace-home .dark { background: var(--blue); }
+.workspace-home .dark:hover { background: #0d339d; }
+.feed-filter {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  border-bottom: 1px solid #dedfe4;
+  margin-bottom: 18px;
+}
+.feed-filter button {
+  border-radius: 0;
+  padding: 0 0 13px;
+  color: #606878;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.feed-filter button[aria-pressed=true] {
+  color: #121922;
+  border-color: currentColor;
+  font-weight: 600;
+}
+.feed-filter button:hover { background: transparent; color: var(--blue); }
+.feed-filter span {
+  background: #e5ebfc;
+  color: #123cad;
+  border-radius: 7px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.milestone .author { margin-bottom: 20px; }
+.milestone h2 { font-size: clamp(23px, 2.1vw, 29px); letter-spacing: -1px; margin-bottom: 8px; }
+.milestone p { color: #485263; line-height: 1.55; font-size: 16px; margin-bottom: 18px; max-width: 62ch; }
+.project-link, .evidence > * { color: #475164; font-size: 14px; padding: 9px 7px; }
+.milestone .banner { border-radius: 13px; }
+.evidence { gap: 9px; margin: 6px -6px 8px; flex-wrap: wrap; }
+.evidence button { margin-left: auto; }
+.decision-bar { border-top: 1px solid #e7e9ee; padding-top: 17px; }
+.decision-bar strong { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 9px; }
+.decision-bar strong::before {
+  content: "";
+  width: 8px; height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #d88912;
+  box-shadow: 0 0 0 4px #fff3df;
+  margin-left: 4px;
+}
+.decision-bar.complete strong::before { background: #10805d; box-shadow: 0 0 0 4px #e0f6ec; }
+.decision-bar button { flex-direction: row-reverse; border-radius: 12px; }
+.workspace-home aside .circle { background: transparent; color: #606878; }
+.workspace-home aside .circle:hover { background: var(--light); color: var(--blue); }
+.workspace-home aside .blue { justify-content: center; background: #edf2ff; }
+.workspace-home aside .blue:hover { background: #dfe9ff; }
+@media (min-width: 851px) {
+  .workspace-home aside { margin-top: 54px; }
+  .workspace-home .milestone { padding: 26px 28px 20px; }
+}
+@media (max-width: 850px) {
+  .workspace-home { margin-top: 22px; }
+  .workspace-home h1 { font-size: 32px; letter-spacing: -1.4px; }
+  .workspace-home .grid { gap: 0; }
+  .workspace-home .milestone { padding: 16px; }
+  .milestone p { font-size: 15px; }
+  .project-link { font-size: 13px; }
+  .evidence { gap: 0; }
+  .evidence > * { font-size: 12px; gap: 5px; padding: 11px 5px; }
+  .decision-bar strong { font-size: 13px; }
+  .decision-bar button { font-size: 13px; padding: 12px; flex: none; }
+  .milestone .banner { height: auto; }
+}
+@media (max-width: 365px) {
+  .decision-bar { flex-wrap: wrap; }
+  .decision-bar button { width: 100%; }
+}

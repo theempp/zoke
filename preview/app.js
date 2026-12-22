@@ -33,7 +33,7 @@ const idline = (i) =>
 const person = (i) =>
   `<div class="row"><button class="person grow" onclick="profile(${i})">${idline(i)}</button>${round("MessageCircle", "Chat with " + esc(s.agents[i][0]), "chat('a" + i + "')")}</div>`;
 const roster = () =>
-  `<article><div class="row spread"><h3 style="margin:0">My agents</h3>${round("Plus", "Add agent", "add()")}</div>${s.agents.map((_, i) => person(i)).join("")}<hr>${btn("New group chat", "group()", "blue tile", "Users")}</article>`;
+  `<article><div class="row spread"><h3 style="margin:0">My agents</h3>${page === "Home" ? "" : round("Plus", "Add agent", "add()")}</div>${s.agents.map((_, i) => person(i)).join("")}<hr>${btn("New group chat", "group()", "blue tile", "Users")}</article>`;
 const meeting = () =>
   s.reminder
     ? `<article><small>Reminder</small><h3>Launch check-in</h3><div class="row line">${icons.CalendarDays} Friday at 10 AM</div>${btn("Open project", "chat('g0')", "", "MessageCircle")}${btn("Dismiss", "dismiss()", "muted")}</article>`
@@ -51,11 +51,83 @@ function feed() {
 <article><div class="row">${idline(2)}<small>Kite launch</small></div><h2 class="post">First drop schedule</h2><p>Allow two weeks for production and three days to check the fit and photograph each color.</p>${btn("Discuss the plan", "chat('g0')", "soft", "MessageCircle")}</article>`;
 }
 function go(p) {
+  if (p !== "Home") needsAttention = false;
   page = p;
   render();
   window.scrollTo(0, 0);
 }
+let needsAttention = false;
+function filterHome(value) {
+  needsAttention = value;
+  render();
+  $("#home-filter-" + Number(value)).focus();
+}
+function homeFeed() {
+  const pending = s.groups.reduce(
+    (count, g) =>
+      count + (g.requests || []).filter((r) => r.status === "Pending").length,
+    Number(!s.approved) +
+      s.groups.filter((g) => g.study?.stage === "paused").length,
+  );
+  const filter = (value, label) =>
+    `<button id="home-filter-${Number(value)}" aria-pressed="${needsAttention === value}" onclick="filterHome(${value})">${label}</button>`;
+  const tabs = `<div class="feed-filter" role="group" aria-label="Filter milestones">
+    ${filter(false, "All updates")}${filter(true, "Needs you <span>" + pending + "</span>")}
+  </div>`;
+  const requests = s.groups
+    .map((g, i) => {
+      if (!g.requests?.some((r) => r.status === "Pending")) return "";
+      if (!needsAttention) return requestList(g, i);
+      return `<article><h3>${esc(g.name)}</h3>${g.requests
+        .map((r, j) =>
+          r.status === "Pending"
+            ? btn(
+                esc(r.title) + " · Pending",
+                `reviewAction(${i},${j})`,
+                "tile",
+                "Clock",
+              )
+            : "",
+        )
+        .join("")}</article>`;
+    })
+    .join("");
+  const byline = (agent) =>
+    `<div class="row author">${idline(agent)}${btn("Kite launch", "chat('g0')", "project-link", "Folder")}</div>`;
+  const label = s.approved
+    ? "Approved"
+    : s.price === null
+      ? "Shipping needed"
+      : "Ready for review";
+  const thread = s.messages.t?.length || 0;
+  const supplier = `<article class="milestone">
+    ${byline(1)}
+    <h2>Three suppliers for the first drop</h2>
+    <p>${s.price === null ? "North Mill has the lowest price per shirt. I need the shipping cost to compare all three quotes for 50 shirts." : recommend()}</p>
+    <img class="banner" src="${account.base}/thumbnail" alt="Kite shirt samples in ivory, blue and navy">
+    <div class="row evidence">
+      <a href="${account.base}/attachment" onclick="showMedia(event)">${icons.FolderOpen}Quote sheet</a>
+      <a href="${account.base}/recording" onclick="showMedia(event)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 8v2m3.5-5v8M9 2v14m3.5-10v6M16 8v2"/></svg>Sample audio</a>
+      ${btn(thread ? "Thread · " + thread : "Thread", "chat('t')", "", "MessageCircle")}
+    </div>
+    <div class="row spread decision-bar ${s.approved ? "complete" : ""}">
+      <strong>${label}</strong>${btn(s.approved ? "View decision" : "Compare quotes", "review()", "primary", "ArrowRight")}
+    </div>
+  </article>`;
+  const plan = `<article class="milestone">${byline(2)}
+    <h2>First drop schedule</h2><p>Allow two weeks for production and three days to check the fit and photograph each color.</p>
+    ${btn("Discuss the plan", "chat('g0')", "soft", "MessageCircle")}</article>`;
+  const empty = `<article><h2>You’re caught up</h2><p>No decisions are waiting for you.</p>${btn("Show all updates", "filterHome(false)", "blue")}</article>`;
+  return (
+    tabs +
+    (s.drive ? driveUpdates(needsAttention) : "") +
+    requests +
+    (needsAttention && s.approved ? "" : supplier) +
+    (needsAttention ? (pending ? "" : empty) : plan)
+  );
+}
 function render() {
+  main.classList.toggle("workspace-home", page === "Home");
   $("header").innerHTML =
     `<a href="index.html" class="logo">${face()}Zoke</a><nav>${Object.entries({
       Home: "House",
@@ -69,16 +141,7 @@ function render() {
         "",
       )}</nav><div class="row"><small id="identity">${account.name}</small><small id="saving" role="status">${outstanding ? "Saving…" : ""}</small>${round("Settings", "Settings", "settings()")}</div>`;
   const body = {
-    Home: () =>
-      (s.drive ? driveUpdates() : "") +
-      s.groups
-        .map((g, i) =>
-          g.requests?.some((r) => r.status === "Pending")
-            ? requestList(g, i)
-            : "",
-        )
-        .join("") +
-      feed(),
+    Home: homeFeed,
     Projects: () =>
       `<article>${btn("Search workspace", "searchWorkspace()", "soft") + btn("New project", "group([],true)", "blue", "Plus")}<hr><h2>Kite launch</h2><p>50 shirts · 3 colors</p><div class="row wrap">${[1, 2, 3].map(avatar).join("")}${btn("Project chat", "chat('g0')", "blue", "MessageCircle")}</div></article>` +
       feed() +
