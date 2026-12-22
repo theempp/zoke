@@ -1,4 +1,15 @@
 # Zoki backend checkpoint · 22 December 2026
+## PC Stage A review · 22 December 2026
+
+Backend only from 74bba5a, Project Control 5deb87f. Supersedes the confirmation instructions below. Prior safety interruption reported by handoff. Resumed scoped offline work only. Mac, interface, integration, SDK, deployment and publishing remain paused.
+
+**Contract.** reviewLeadership returns version, from and to (stable ID and display name, null for collaborative) and an opaque confirmation. Show both identities. Send coordinate with the same group, mode, lead, version and confirmation. Cancel via cancelLeadership with confirmation at that version. One current review per session, in memory only. Replacement, cancellation, workspace changes, restart or eviction invalidate the choice. Preview and cancel write no workspace data. Chat messages never transfer leadership. The server cannot prove a person saw the names.
+
+**Authority limit.** The workspace owner's draft approval survives leadership and SQLite reopen until a relevant quote change. It confers no execution rights. Every executable approval depends on leadership or delegation. Neither survives a change of leader. No independent same-team execution grant exists to validate against person, scope, revision, expiry and dependencies. Research access cannot substitute. Pending proposals survive. Inherited approval requires an explicit authorized actorId. Inbox and Board must use the same request ID and decide command. Duplicate approvals raced to 200/409. A conflicting decline was denied before and after restart, as was repeat approval after restart. These are API checks only.
+
+**Evidence.** Private baseline-stageA-red recorded 200 instead of 403 for direct transfer. Windows Sandbox, disposable fixtures, networking disabled, Node 26.15.1. Parent and child loopback passed, external IPv4 and IPv6 unreachable. Guards reported zero unexpected Node attempts. baseline-stageA-1 and baseline-stageA-2 passed identities and supplier. Final fixed-grant North Mill run (50 shirts, $425 including $25 shipping) took 275 ms, 10 committed workspace updates by version delta excluding sessions and setup. Chat, cancellation, superseded choice, wrong target and old queued action checked. Mira approved afresh. Competing simulated dispatch and verification each produced 200/409. Unknown outcome stayed in Verify across transfer and restart without resend. Trusted fixture confirmation produced one Mira receipt across reopen. No live delivery or production data tested.
+
+**Suite remains red.** npm test passed isolation and permissions for four owners on both runs, then Chrome smoke timed out on Save team (tests/smoke.cjs line 102). The existing client sends coordinate without confirmation and cannot complete that flow. Separate tests/switch.cjs passed all 12 switches in baseline-stageA-2. Named confirmation, inherited actor selection and shared Inbox/Board UI remain unverified. Review this contract before Stage B.
 
 ## Paused after integration review · 22 December 2026
 

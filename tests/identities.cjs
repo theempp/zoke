@@ -197,7 +197,11 @@ async function run() {
     const chiefMode = { type: "coordinate", group: kite, mode: "chief", lead: null };
     const transfer = { ...chiefMode, mode: "leader", lead: mira };
     const review = { type: "rehearse", group: kite };
-    await send(chiefMode);
+    const confirm = async change => {
+      const { data } = await send({ ...change, type: "reviewLeadership" });
+      await send({ ...change, confirmation: data.confirmation });
+    };
+    await confirm(chiefMode);
     await send(review);
     await approve();
     const queued = dry(decision(), kite);
@@ -210,13 +214,21 @@ async function run() {
     const queuedVersion = version;
     const preview = { ...transfer, type: "reviewLeadership" };
     await send({ ...preview, lead: foreign }, 403);
+    await send(transfer, 403);
     const result = await send(preview);
-    assert.deepEqual(result.data, { version, from: { id: chief, name: "Same" }, to: { id: mira, name: "Mira" } });
-    // Cancel by discarding the preview. Reload to prove nothing persisted.
+    const { confirmation } = result.data;
+    assert.deepEqual(result.data, { version, confirmation, from: { id: chief, name: "Same" }, to: { id: mira, name: "Mira" } });
+    await send({ ...chiefMode, confirmation }, 403);
+    await send({ type: "cancelLeadership", confirmation });
+    await send({ ...transfer, confirmation }, 403);
     await request(base + "/state");
     assert.equal(version, queuedVersion);
     assert.deepEqual(team(), originalTeam);
-    await send(transfer);
+    const stale = (await send(preview)).data.confirmation;
+    const latest = (await send(preview)).data.confirmation;
+    await send({ ...transfer, confirmation: stale }, 403);
+    await send({ ...transfer, confirmation: latest });
+    await send({ ...transfer, confirmation: stale }, 403);
     await send(queued, 409, queuedVersion);
     await send(queued, 403);
     assert.deepEqual(grants(), fixed);
@@ -238,7 +250,7 @@ async function run() {
     const competing = await Promise.all([send(dispatch, null), send(dispatch, null)]);
     assert.deepEqual(competing.map(r => r.status).sort(), [200, 409]);
     const attempt = decision().attempt;
-    await send(chiefMode);
+    await confirm(chiefMode);
     const verify = { type: "verifyDispatch", group: kite, id: retry.id };
     await send({ ...verify, confirmed: true }, 400);
     await send(verify, 409);
@@ -271,7 +283,7 @@ async function run() {
     await send({ type: "research", group: paused });
     assert.equal(group(decisions).requests[2].status, "Stale");
     await send(dry(approved), 403);
-    await send({ type: "coordinate", group: decisions, mode: "leader", lead: lumi });
+    await confirm({ type: "coordinate", group: decisions, mode: "leader", lead: lumi });
     await send({ type: "rehearse", group: decisions });
     // Only the outstanding contact needed a refresh. Keep both used receipts.
     const fresh = group(decisions).requests[2];

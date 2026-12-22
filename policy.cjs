@@ -583,18 +583,26 @@ function command(current, input) {
       check("group");
       group().saved = true;
       break;
-    case "reviewLeadership": {
-      check("group", "mode", "lead");
+    case "cancelLeadership":
+      check("confirmation");
+      requireThat(current.leadershipReview?.confirmation === c.confirmation &&
+        current.leadershipReview.version === current.version);
+      return null;
+    case "reviewLeadership":
+    case "coordinate": {
+      const preview = c.type === "reviewLeadership";
+      if (!preview) requireThat(typeof c.confirmation === "string");
+      check("group", "mode", "lead", ...(preview ? [] : ["confirmation"]));
       const g = group(), candidate = { ...g };
       coordination(candidate, c.mode, c.lead);
       const person = i => i === null ? null : { id: s.agentIds[i], name: s.agents[i][0] };
-      return { from: person(leader(g)), to: person(leader(candidate)) };
-    }
-    case "coordinate": {
-      check("group", "mode", "lead");
-      const g = group(),
-        before = leader(g);
-      coordination(g, c.mode, c.lead);
+      const before = leader(g);
+      const choice = { group: g.id, mode: c.mode, from: person(before), to: person(leader(candidate)) };
+      if (preview) return choice;
+      requireThat(equal(current.leadershipReview, {
+        confirmation: c.confirmation, version: current.version, ...choice,
+      }));
+      Object.assign(g, candidate);
       const after = leader(g);
       if (before === after) break;
       delete g.delegate;

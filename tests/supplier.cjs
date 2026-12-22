@@ -31,7 +31,13 @@ async function run() {
     base = (await request("/api/session")).data.base;
     await request(base + "/state");
   }
-  const send = (command, status) => request(base + "/commands", { version, command }, status);
+  const send = async (command, status) => {
+    if (command.type === "coordinate") {
+      const review = await send({ ...command, type: "reviewLeadership" });
+      command = { ...command, confirmation: review.data.confirmation };
+    }
+    return request(base + "/commands", { version, command }, status);
+  };
   const act = (type, fields = {}, status) => send({ type, group: 0, ...fields }, status);
   const profile = source => send({ type: "profile", agent: 1, name: "Mira",
     role: "Researcher", task: "Compare three suppliers", source, color: 1 });
@@ -71,7 +77,18 @@ async function run() {
     await send(pending, 403);
     const queuedApproval = { id: pending.id, decision: "Approved" };
     await act("decide", queuedApproval, 403);
-    await act("decide", { ...queuedApproval, actorId: state.agentIds[2] });
+    await act("decide", { ...queuedApproval, actorId: state.agentIds[1] }, 403);
+    const inbox = { type: "decide", group: 0, ...queuedApproval, actorId: state.agentIds[2] };
+    const board = { type: "decide", group: team().id, id: pending.id, decision: "Declined" };
+    const decisions = await Promise.all([send(inbox, null), send({ ...inbox, group: team().id }, null)]);
+    assert.deepEqual(decisions.map(r => r.status).sort(), [200, 409]);
+    await send(board, 409);
+    const decided = team().requests[0];
+    await login(await app.restart());
+    await send(inbox, 409);
+    await send(board, 409);
+    assert.deepEqual(team().requests[0], decided);
+    assert.equal(decided.approvedActorId, state.agentIds[2]);
     await send({ ...pending, delegated: true }, 403);
     const reviewed = team().requests[0];
     await act("editProposal", { id: reviewed.id, revision: reviewed.revision,

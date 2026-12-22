@@ -17,7 +17,12 @@ module.exports = async function drafts({ send, state, reopen }) {
     payload: { ...r.payload, ...changes },
   });
   const rehearse = { type: "rehearse", group };
+  await send({ type: "coordinate", group, mode: "chief", lead: null });
   await send({ type: "coordinate", group, mode: "leader", lead: 2 });
+  await reopen();
+  assert.equal(team().lead, 2);
+  assert.equal(state().approved, true);
+  assert.equal(state().revision, 1);
   await send(rehearse);
   await send({ type: "group", ids: [1, 2], name: "Other", job: "Another launch",
     mode: "leader", lead: 2, project: true, saved: true });

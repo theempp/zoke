@@ -142,6 +142,8 @@ function publicState(state) {
 }
 
 function start(dir, port = 0, comparison, confirmedAttempts) {
+  // One outstanding choice per session. Restart and eviction fail closed.
+  const leadershipReviews = new Map();
   const db = openStore(dir, comparison);
   const server = http.createServer(async (req, res) => {
     const host = "127.0.0.1:" + server.address().port;
@@ -279,6 +281,7 @@ function start(dir, port = 0, comparison, confirmedAttempts) {
         )
           return send(400);
         const current = {
+          leadershipReview: leadershipReviews.get(hash),
           workspace: user.id,
           version: user.version,
           state: readState(),
@@ -298,8 +301,17 @@ function start(dir, port = 0, comparison, confirmedAttempts) {
           ? await comparison.execute(current, body.command)
           : command(current, body.command);
         current.requireFresh();
-        if (!comparison && body.command.type === "reviewLeadership")
-          return send(200, { version: user.version, ...state });
+        if (!comparison && body.command.type === "reviewLeadership") {
+          const confirmation = randomUUID();
+          leadershipReviews.set(hash, { confirmation, version: user.version, ...state });
+          if (leadershipReviews.size > 1024)
+            leadershipReviews.delete(leadershipReviews.keys().next().value);
+          return send(200, { version: user.version, confirmation, from: state.from, to: state.to });
+        }
+        if (!comparison && body.command.type === "cancelLeadership") {
+          leadershipReviews.delete(hash);
+          return send(200, { version: user.version });
+        }
         const data = JSON.stringify(comparison ? state : pack(state));
         if (Buffer.byteLength(data) > 1024 * 1024) return send(413);
         const result = db
@@ -308,6 +320,7 @@ function start(dir, port = 0, comparison, confirmedAttempts) {
           )
           .run(data, user.id, user.version);
         if (!result.changes) return send(409);
+        leadershipReviews.delete(hash);
         return send(200, { version: user.version + 1, state: publicState(state) });
       }
       if (get && resource === "access") {

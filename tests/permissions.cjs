@@ -26,6 +26,10 @@ const { worker, Denied, command } = require("../policy.cjs");
           body: JSON.stringify({ command, version: v }),
         });
       async function apply(command, status = 200) {
+        if (command.type === "coordinate" && status === 200) {
+          const review = await post({ ...command, type: "reviewLeadership" });
+          command = { ...command, confirmation: (await review.json()).confirmation };
+        }
         const response = await post(command);
         assert.equal(response.status, status, JSON.stringify(command));
         if (status === 200) ({ state, version } = await response.json());
