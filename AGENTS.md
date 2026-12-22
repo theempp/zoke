@@ -26,3 +26,9 @@ Keep Visual Brief for delivery. For example, wiring avatar selection into the ap
 At each phase inspect the current skill catalog and callable tools. Read the most relevant available supporting skill when useful. Follow project decisions over generic design defaults. Check access separately from installation. Use local equivalents below when integrations are missing and report unverified coverage. Never transfer developer permissions to product agents. Keep private content local and avoid unrelated installs, uploads or deployments.
 
 For a workspace audit, test routing with fresh contexts when requested. Give each a task from the table in [the Mac verification notes](docs/zoke-skill-verification.md) without naming skills. Check which files it actually read and the behavior it demonstrated. A catalog entry alone does not prove activation. For duplicate supporting skills prefer a complete, locally readable package. If a connector is unavailable, use the corresponding local workflow without changing account settings.
+
+## Project Control on every new Zoke chat
+
+Before project work or status answers, run `git fetch origin`, `git status -sb` and `git show origin/main:docs/Zoke-regroup.md`. Read the top checkpoint first, even on feature branches with older notes. Compare the assigned branch and changed paths against the remote. If offline, label the last known checkpoint and avoid overlapping edits until verified. Preserve local work. Never auto-reset or merge branches to sync.
+
+For "Catch me up", give Enzo the current goal, last verified PC and Mac work, blockers, and one safe action on this device. Show what is unverified. Follow the checkpoint rules in that record at handoff. Keep private data local.
