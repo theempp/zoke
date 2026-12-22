@@ -1,0 +1,24 @@
+{
+  "models": [{
+    "slug": "gpt-6.3-astra",
+    "display_name": "Zoke Engineering",
+    "description": "Text planning only",
+    "default_reasoning_level": "medium",
+    "supported_reasoning_levels": [{"effort":"medium","description":"Planning"}],
+    "shell_type": "disabled",
+    "visibility": "list",
+    "supported_in_api": true,
+    "priority": 1,
+    "base_instructions": "Provide planning advice in plain text only. Never use tools, access files, execute commands or take external actions.",
+    "include_skills_usage_instructions": false,
+    "include_plugin_usage_instructions": false,
+    "include_apps_usage_instructions": false,
+    "default_reasoning_summary": "none",
+    "support_verbosity": false,
+    "apply_patch_tool_type": null,
+    "truncation_policy": {"mode":"tokens","limit":10000},
+    "experimental_supported_tools": [],
+    "input_modalities": ["text"],
+    "supports_search_tool": false
+  }]
+}

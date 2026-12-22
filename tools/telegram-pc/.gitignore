@@ -1,0 +1,6 @@
+.probe/
+*.bin
+*.bin.*
+*.dpapi*
+*.log
+.env*
