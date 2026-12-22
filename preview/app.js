@@ -20,18 +20,13 @@ const round = (icon, title, action) =>
     "circle soft",
     icon,
   );
-function face(n = 0, size = 36) {
-  const colors = ["#1241b9", "#8950cc", "#dc5423", "#138475", "#b33962"],
-    c = colors[n % 5];
-  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="-25 -25 50 50" fill="${c}">${Array.from({ length: 6 + (n % 4) }, (_, i) => `<ellipse cy="-11" rx="${8 - (n % 3)}" ry="12" transform="rotate(${(i * 360) / (6 + (n % 4))}) rotate(28 0 -11)"/>`).join("")}<circle r="13"/><g fill="white"><ellipse cx="-4" rx="2.1" ry="3.9"/><ellipse cx="4" rx="2.1" ry="3.9"/></g></svg>`;
-}
-const avatar = (i) =>
-  `<span class="avatar" style="background:${["#e0eaff", "#efe5fc", "#ffebda", "#dcf3ef", "#ffe4ef"][s.colors[i] % 5]}">${face(s.colors[i])}</span>`;
+const face = portrait;
+const avatar = (i) => face(s.colors[i], 42);
 const idline = (i) =>
   avatar(i) +
   `<span class="grow"><b>${esc(s.agents[i][0])}</b><small>${esc(s.agents[i][1])}</small></span>`;
 const person = (i) =>
-  `<div class="row"><button class="person grow" onclick="profile(${i})">${idline(i)}</button>${round("MessageCircle", "Chat with " + esc(s.agents[i][0]), "chat('a" + i + "')")}</div>`;
+  `<div class="${page === "Home" ? "member" : "row"}"><button class="person grow" onclick="profile(${i})">${idline(i)}</button>${round("MessageCircle", "Chat with " + esc(s.agents[i][0]), "chat('a" + i + "')")}</div>`;
 const roster = () =>
   `<article><div class="row spread"><h3 style="margin:0">My agents</h3>${page === "Home" ? "" : round("Plus", "Add agent", "add()")}</div>${s.agents.map((_, i) => person(i)).join("")}<hr>${btn("New group chat", "group()", "blue tile", "Users")}</article>`;
 const meeting = () =>
@@ -43,12 +38,29 @@ function dismiss() {
 }
 const status = () =>
   s.approved ? "Approved" : s.price === null ? "Needs input" : "Review draft";
-function feed() {
-  return `<article><div class="row">${idline(1)}<b class="tag">${status()}</b></div>
-<div class="post"><small>Kite launch</small><h2>Three suppliers for the first drop</h2><p>${s.price === null ? "I compared quotes for 50 shirts. North Mill has the lowest base price, but I still need its shipping cost." : recommend()}</p></div>
-<img class="banner" src="${account.base}/thumbnail" alt="Kite shirt samples in ivory, blue and navy">
-<div class="row wrap"><a href="${account.base}/attachment" onclick="showMedia(event)">Quote sheet</a><a href="${account.base}/recording" onclick="showMedia(event)">Sample audio</a></div><div class="row spread wrap" style="margin-top:18px">${btn("Thread · " + (s.messages.t || []).length, "chat('t')", "", "MessageCircle")}${btn(s.approved ? "View decision" : "Compare quotes", "review()", "primary", "ArrowRight")}</div></article>
-<article><div class="row">${idline(2)}<small>Kite launch</small></div><h2 class="post">First drop schedule</h2><p>Allow two weeks for production and three days to check the fit and photograph each color.</p>${btn("Discuss the plan", "chat('g0')", "soft", "MessageCircle")}</article>`;
+function milestones() {
+  const byline = (i) => `<div class="post-top">
+    <button class="channel" onclick="profile(${i})">${avatar(i)}<span>${esc(s.agents[i][0])}<small>${esc(s.agents[i][1])}</small></span></button>
+    ${tool("Kite launch", icons.FolderOpen, "chat('g0')")}
+  </div>`;
+  const thread = s.messages.t?.length || 0;
+  const supplier = `<article class="story">
+    <div class="cover">
+      <img class="banner" src="${account.base}/thumbnail" alt="Kite shirt samples in ivory, blue and navy">
+      ${byline(1)}
+      <h2 class="headline">Three suppliers for the first drop<small>${s.price === null ? "North Mill’s quote for 50 shirts is missing shipping." : recommend()}</small></h2>
+    </div>
+    <div class="post-actions media-actions">
+      ${btn(thread ? "Thread · " + thread : "Thread", "chat('t')", "", "MessageCircle")}
+      <a href="${account.base}/attachment" onclick="showMedia(event)">${icons.Folder}Quote sheet</a>
+      <a href="${account.base}/recording" onclick="showMedia(event)">${glyph('<path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/>')}Sample audio</a>
+      ${btn(s.approved ? "View decision" : "Compare quotes", "review()", "jump", "ArrowRight")}
+    </div>
+  </article>`;
+  const plan = `<article class="story"><div class="cover sand">${byline(2)}
+    <h2 class="headline">First drop schedule<small>Two weeks for production, then three days for fitting and photos.</small></h2></div>
+    <div class="post-actions">${btn("Discuss the plan", "chat('g0')", "", "MessageCircle")}</div></article>`;
+  return { supplier, plan };
 }
 function go(p) {
   if (p !== "Home") needsAttention = false;
@@ -92,31 +104,7 @@ function homeFeed() {
         .join("")}</article>`;
     })
     .join("");
-  const byline = (agent) =>
-    `<div class="row author">${idline(agent)}${btn("Kite launch", "chat('g0')", "project-link", "Folder")}</div>`;
-  const label = s.approved
-    ? "Approved"
-    : s.price === null
-      ? "Shipping needed"
-      : "Ready for review";
-  const thread = s.messages.t?.length || 0;
-  const supplier = `<article class="milestone">
-    ${byline(1)}
-    <h2>Three suppliers for the first drop</h2>
-    <p>${s.price === null ? "North Mill has the lowest price per shirt. I need the shipping cost to compare all three quotes for 50 shirts." : recommend()}</p>
-    <img class="banner" src="${account.base}/thumbnail" alt="Kite shirt samples in ivory, blue and navy">
-    <div class="row evidence">
-      <a href="${account.base}/attachment" onclick="showMedia(event)">${icons.FolderOpen}Quote sheet</a>
-      <a href="${account.base}/recording" onclick="showMedia(event)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 8v2m3.5-5v8M9 2v14m3.5-10v6M16 8v2"/></svg>Sample audio</a>
-      ${btn(thread ? "Thread · " + thread : "Thread", "chat('t')", "", "MessageCircle")}
-    </div>
-    <div class="row spread decision-bar ${s.approved ? "complete" : ""}">
-      <strong>${label}</strong>${btn(s.approved ? "View decision" : "Compare quotes", "review()", "primary", "ArrowRight")}
-    </div>
-  </article>`;
-  const plan = `<article class="milestone">${byline(2)}
-    <h2>First drop schedule</h2><p>Allow two weeks for production and three days to check the fit and photograph each color.</p>
-    ${btn("Discuss the plan", "chat('g0')", "soft", "MessageCircle")}</article>`;
+  const { supplier, plan } = milestones();
   const empty = `<article><h2>You’re caught up</h2><p>No decisions are waiting for you.</p>${btn("Show all updates", "filterHome(false)", "blue")}</article>`;
   return (
     tabs +
@@ -126,25 +114,56 @@ function homeFeed() {
     (needsAttention ? (pending ? "" : empty) : plan)
   );
 }
+function homeSide() {
+  const missing = s.price === null;
+  const title = s.approved
+    ? "Quote approved"
+    : missing
+      ? "Shipping cost missing"
+      : "Quotes ready to review";
+  return `<aside class="inspector">
+    <div class="parcel"><small>${s.approved ? "Complete" : "Needs you"} · Kite launch</small>
+    <h2>${title}</h2>${btn(s.approved ? "View decision" : "Compare quotes", "review()", "", "ArrowRight")}</div>
+    ${
+      s.reminder
+        ? `<div class="event">
+      <div class="side-heading"><h3>Up next</h3>${tool("Dismiss", icons.X, "dismiss()")}</div>
+      <div class="date-row"><span class="calendar-icon">${icons.CalendarDays}</span>
+      <button onclick="chat('g0')">Launch check-in<small>Friday · 10:00 AM</small></button></div>
+    </div>`
+        : ""
+    }
+    <div class="people">
+      <div class="side-heading"><h3>My agents</h3>${tool("View agents", icons.ArrowRight, "go('Agents')")}</div>
+      ${s.agents.map((_, i) => person(i)).join("")}
+      ${btn("New group chat", "group()", "tile", "Users")}
+    </div>
+  </aside>`;
+}
 function render() {
-  main.classList.toggle("workspace-home", page === "Home");
-  $("header").innerHTML =
-    `<a href="index.html" class="logo">${face()}Zoke</a><nav>${Object.entries({
+  const rail = $("header");
+  rail.className = "rail";
+  rail.innerHTML = `<a class="mark" href="index.html" aria-label="Zoke">${brand}</a>
+    <nav aria-label="Workspace">${Object.entries({
       Home: "House",
       Projects: "Folder",
+      Inbox: "Bell",
       Chats: "MessageCircle",
       Agents: "Users",
-      Inbox: "Bell",
     })
-      .map(([p, k]) => btn(p, "go('" + p + "')", page === p ? "blue" : "", k))
-      .join(
-        "",
-      )}</nav><div class="row"><small id="identity">${account.name}</small><small id="saving" role="status">${outstanding ? "Saving…" : ""}</small>${round("Settings", "Settings", "settings()")}</div>`;
+      .map(([p, k]) =>
+        tool(p, icons[k], "go('" + p + "')", page === p ? "blue" : ""),
+      )
+      .join("")}
+    ${tool("Add agent", icons.Plus, "add()", "create")}</nav>
+    <div class="tools"><small id="saving" role="status">${outstanding ? "Saving…" : ""}</small>
+      <button type="button" aria-label="Settings" title="Settings" onclick="settings()">${icons.Settings}<small id="identity">${esc(account.name)}</small></button>
+    </div>`;
   const body = {
     Home: homeFeed,
     Projects: () =>
       `<article>${btn("Search workspace", "searchWorkspace()", "soft") + btn("New project", "group([],true)", "blue", "Plus")}<hr><h2>Kite launch</h2><p>50 shirts · 3 colors</p><div class="row wrap">${[1, 2, 3].map(avatar).join("")}${btn("Project chat", "chat('g0')", "blue", "MessageCircle")}</div></article>` +
-      feed() +
+      Object.values(milestones()).join("") +
       s.groups
         .slice(1)
         .map((g, i) => (g.project ? groupCard(g, i + 1) : ""))
@@ -157,7 +176,12 @@ function render() {
       `<article><h2>${status()}</h2>${btn("Kite supplier comparison", "review()", "tile", "ChevronRight")}</article>` +
       meeting(),
   }[page]();
-  main.innerHTML = `<div class="row spread" style="margin-bottom:22px"><h1 style="margin:0">${page}</h1>${btn("Add agent", "add()", "dark", "Plus")}</div><div class="grid"><section>${body}</section><aside>${page === "Agents" ? help() : page === "Chats" ? directory() : roster()}${page === "Home" ? meeting() : ""}</aside></div>`;
+  main.innerHTML =
+    page === "Home"
+      ? `<div class="split"><section class="feed">
+        <div class="feed-title"><h1 aria-label="Home">What’s going on?</h1>${tool("Search workspace", searchIcon, "searchWorkspace()")}</div>
+        ${body}</section>${homeSide()}</div>`
+      : `<div class="feed-title"><h1>${page}</h1></div><div class="split"><section>${body}</section><aside>${page === "Agents" ? help() : page === "Chats" ? directory() : roster()}</aside></div>`;
   const box = $(".messages");
   if (box) box.scrollTop = box.scrollHeight;
 }

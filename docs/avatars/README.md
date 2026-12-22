@@ -8,6 +8,6 @@ Keep the solid plush colours, relaxed stance and paired ivory eyes. Body-coloure
 
 The [reference log](../../references/README.md#current-direction) records the decision. The approved 2172 × 724 artwork matches the selected image pixel for pixel. Earlier expression studies remain exploratory.
 
-## App handoff
+## Current use
 
-This sheet establishes the design. The preview still uses its existing artwork. Prepare eight individual assets with consistent eye alignment, then test circular crops at 32, 48 and 80 px. Check the bunny’s ears, the dragon’s horns and the mammoth’s tusks before wiring the same avatar choice through setup, Home and chat.
+The shared Glass portrait component crops the sheet at runtime for Home, profiles and chat. The private picker includes all eight. The account-backed sample retains its existing five portrait choices until the separate setup pass. Keep the sheet as the original and check the crops at 32, 48 and 80 px.

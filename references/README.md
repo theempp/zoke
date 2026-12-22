@@ -8,6 +8,8 @@ The local index covers external links found in both projects’ Markdown docs on
 
 ## Current direction
 
+22 Dec 2026 · Enzo selected B (Glass) as the only workspace style. The earlier four alternatives and comparison gallery were retired at his request. Start refinements with the [social feed](../docs/home-study.md). The initial S1 reference still sets the layout. The selected light treatment supersedes its dark palette. [Local source register](../private/enzo-references.md#social-home--22-dec-2026--privatesocial1).
+
 22 Dec 2026 · [Approved default avatars](../docs/avatars/README.md) for setup, Home and chat. The eight minimal plush characters use half-lidded eyes looking left.
 
 | Area | Reference | What to test |

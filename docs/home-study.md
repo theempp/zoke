@@ -1,9 +1,15 @@
-# Zoke Home study · Mac
+# Zoke Home · Glass
 
-The [reference library](../references/README.md) entries Home, Activity, Projects and chat, and Visual system informed this first pass. The [decision checkpoint](AYZO2%20planning%20checkpoint.md) keeps milestones on Home and small steps in threads.
+Enzo chose B (Glass) as the single app foundation on 22 December 2026. Continue one screen at a time, starting with the social feed. The workspace and private preview share the rail, typography, portraits and feed surfaces in preview/glass.css and preview/glass.js. The private preview includes exploratory destinations. Its controls do not touch workspace state.
 
-The default feed keeps one supplier result with its files and discussion. The project name opens group chat. The shipping blocker sits beside Compare quotes. Needs you filters for unresolved decisions and shows the remaining count after a decision. The roster and upcoming reminder stay available. This study uses the existing sample illustration and agent colours. The filter is a design proposal.
+[Reference library](../references/README.md) · [Planning decisions](AYZO2%20planning%20checkpoint.md) · [Approved characters](avatars/README.md)
 
-Local browser checks cover 1440, 860, 390 and 320 pixels. Run `node tests/home.cjs` with the existing Playwright setup. It uses temporary accounts and saves captures under ignored private/home-study. Compared with the reference notes, each post groups the author, result and action on a neutral surface. At narrow widths the roster moves below the feed and the full shirt illustration remains visible.
+The social feed in S1 establishes the hierarchy. B replaces the earlier dark treatment with lavender, white frames and violet controls. One authored outcome occupies each photo. Conversation, evidence and the quote decision sit on a solid footer. The right pane places the shipping blocker above the next meeting and roster. On phones these move below the feed, the navigation moves to the bottom and the quote decision gets its own row. Needs you remains a study.
 
-Scope is limited to the Mac branch codex/zoke-home-study. Windows owns engineering and verification. Coordinate changes to preview/app.js and preview/style.css before merging. Keep local data and private references outside Git.
+S2 informs the expanding detail pane in the private study. The account-backed sample retains its existing profile editor. S3 and S4 are widget and navigation references. The [private source map](../private/social1/notes.md) records original links and deviations. Only the selected foundation and approved portraits are settled. The new imagery, spacing and treatment of each post are proposals.
+
+The generated Kite photograph seeds new sample workspaces. Existing accounts retain their stored thumbnail. The original sample quote, recording, account checks, role boundaries and approval flow remain unchanged. The two sample projects have different content. Only the private study simulates saved posts.
+
+## Local checks
+
+On the Mac branch, run npm test and node tests/home.cjs using Node 26 and Chrome. These use temporary accounts. Home covers 1440, 860, 390 and 320 pixels. Run npm run captures to refresh the landing page images and test captures. No PC setup or dependencies are required for this pass.

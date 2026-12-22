@@ -77,14 +77,14 @@ function openStore(dir, comparison) {
       name +
         " · Kite launch · 50 shirts\nNorth Mill · $8 each, shipping pending\nRidge · $8.50 each + $12 shipping\nField · $9 each, free shipping\n",
     );
-    const svg = fs.readFileSync(
-      path.join(__dirname, "preview/shirts.svg"),
-      "utf8",
+    const photo = fs.readFileSync(
+      path.join(__dirname, "preview/shirts.jpg"),
+      "base64",
     );
     add(
       "thumbnail",
       "image/svg+xml",
-      svg.replace("</svg>", `<title>${name} samples</title></svg>`),
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 764 508"><title>${name} samples</title><image width="764" height="508" href="data:image/jpeg;base64,${photo}"/></svg>`,
     );
     // One second of synthetic 8-bit mono audio, distinct for each fixture.
     const wav = Buffer.alloc(8044);
@@ -118,6 +118,11 @@ const assets = {
   "app.html": "text/html",
   "index.html": "text/html",
   "style.css": "text/css",
+  "glass.js": "text/javascript",
+  "glass.css": "text/css",
+  "cast.jpg": "image/jpeg",
+  "parcel.jpg": "image/jpeg",
+  "canyon.jpg": "image/jpeg",
   "app.js": "text/javascript",
   "icons.js": "text/javascript",
   "session.js": "text/javascript",
