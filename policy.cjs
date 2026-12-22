@@ -100,6 +100,90 @@ function findRequest(g, id) {
   return r;
 }
 
+// North Mill payment and contact decisions depend on the shared quote.
+// The sample launch announcement is independently reviewed.
+function quoteRevision(s, payload) {
+  return payload.kind === "publish" ? null : s.revision;
+}
+
+// Pre-draft stores used revision for the quote. Derive a stable first draft
+// from each request ID, retaining its original decision, expiry and receipt.
+function upgradeDrafts(s) {
+  for (const g of s.groups) {
+    for (const r of [...(g.requests || []), ...(g.history || [])]) {
+      if (Object.hasOwn(r, "draftId")) continue;
+      if (r.revision !== s.revision && ["Pending", "Approved"].includes(r.status))
+        r.status = "Stale";
+      r.draftId = "draft-" + r.id;
+      r.quoteRevision = r.payload.kind === "publish" ? null : r.revision;
+      r.revision = 1;
+      if (r.status === "Approved" || r.status === "Used") r.approvedRevision = 1;
+    }
+  }
+  return s;
+}
+
+function currentDraft(s, r) {
+  return Number.isSafeInteger(r.revision) && r.revision > 0 &&
+    r.quoteRevision === quoteRevision(s, r.payload) &&
+    (r.status !== "Approved" || r.approvedRevision === r.revision);
+}
+
+// The draft persists through edits. Each decision ID authorizes only one
+// immutable version. Expiry renewal replaces the decision without an edit.
+function pendingRequest(current, g, proposal, previous, renewal = false) {
+  const s = current.state, actor = leader(g);
+  requireThat(actor !== null);
+  const id = (current.newId || randomUUID)();
+  const { title, payload } = proposal;
+  if (previous) {
+    (g.history ??= []).push({ ...previous, status: renewal ? "Expired" : "Stale" });
+  }
+  return {
+    id, title, payload, leader: s.agents[actor][0], leaderId: s.agentIds?.[actor],
+    draftId: previous?.draftId ?? "draft-" + id,
+    revision: previous ? previous.revision + (renewal ? 0 : 1) : 1,
+    quoteRevision: quoteRevision(s, payload),
+    status: "Pending",
+  };
+}
+
+function editProposal(current, g, r, revision, payload) {
+  requireThat(leader(g) !== null);
+  if (g.supplierTask) requireReview(current, g);
+  requireThat(["Pending", "Approved"].includes(r.status) &&
+    currentDraft(current.state, r) && r.revision === revision &&
+    (r.status !== "Approved" || (current.now || Date.now)() < r.expiresAt), 409);
+  requireThat(payload && typeof payload === "object" && !Array.isArray(payload) &&
+    payload.kind === r.payload.kind, 400);
+  fields(payload, Object.keys(r.payload));
+  requireThat(!equal(payload, r.payload), 409);
+  let title = r.title;
+  switch (payload.kind) {
+    case "payment":
+      requireThat(Number.isSafeInteger(payload.amountCents) && payload.amountCents > 0 &&
+        payload.currency === "USD" && string(payload.payee) && string(payload.purpose, 500), 400);
+      title = "Spend $" + (payload.amountCents / 100).toFixed(2);
+      break;
+    case "publish":
+      requireThat(string(payload.channel) && string(payload.audience) && string(payload.content, 500), 400);
+      break;
+    case "contact":
+      requireThat(payload.channel === "Email" && string(payload.content, 500) &&
+        ["samples@northmill.example", "orders@northmill.example"].includes(payload.recipient), 400);
+      if (g.supplierTask) {
+        // A reviewed supplier result determines both the supplier and total.
+        requireThat(g.supplierTask.result.supplier === "North Mill" &&
+          payload.content === r.payload.content && payload.recipient === "orders@northmill.example");
+      }
+      break;
+    default:
+      throw new Denied(400);
+  }
+  g.requests[g.requests.indexOf(r)] = pendingRequest(current, g,
+    { title, payload: structuredClone(payload) }, r);
+}
+
 // Only the server constructs worker identities. A queued job retains its original
 // workspace, group, principal and version. No owner operations are exposed here.
 function worker(scope, current) {
@@ -162,9 +246,10 @@ function worker(scope, current) {
     },
     rehearse() {
       if (g.supplierTask) requireReview(current, g);
-      requireThat(actor === leader(g) && !g.requests);
+      requireThat(actor === leader(g) &&
+        (!g.requests || g.requests.some(r => r.status === "Stale")));
       const member = g.ids.find((n) => n !== actor);
-      if (member !== undefined) {
+      if (!g.requests && member !== undefined) {
         const assignee = s.agents[member][0];
         g.delegate = member;
         g.assignment = {
@@ -196,14 +281,15 @@ function worker(scope, current) {
           },
         }];
       }
-      g.requests = drafts.map((p) => ({
-        ...p,
-        id: (current.newId || randomUUID)(),
-        leader: name,
-        leaderId: s.agentIds?.[actor],
-        revision: s.revision,
-        status: "Pending",
-      }));
+      if (!g.requests) {
+        g.requests = drafts.map(p => pendingRequest(current, g, p));
+      } else {
+        // Refresh only stale items. Keep decisions, receipts and handoff
+        // restrictions on every other item, including terminal ones.
+        g.requests = g.requests.map(r => r.status === "Stale"
+          ? pendingRequest(current, g, g.supplierTask ? drafts[0] : r, r)
+          : r);
+      }
     },
     dryRun(id, payload) {
       if (g.supplierTask) requireReview(current, g);
@@ -213,7 +299,7 @@ function worker(scope, current) {
       const r = findRequest(g, id);
       requireThat(
         r.status === "Approved" &&
-          r.revision === s.revision &&
+          currentDraft(s, r) &&
           (current.now || Date.now)() < r.expiresAt &&
           equal(r.payload, payload),
       );
@@ -409,21 +495,18 @@ function command(current, input) {
       log(s, "g" + c.group, "Supplier comparison ready for review.");
       break;
     }
+    case "editProposal": {
+      check("group", "id", "revision", "payload");
+      const g = group();
+      editProposal(current, g, findRequest(g, c.id), c.revision, c.payload);
+      break;
+    }
     case "editRecipient": {
       check("group", "id", "recipient");
       const g = group(), r = findRequest(g, c.id);
-      requireThat(g.supplierTask && leader(g) !== null &&
-        ["Pending", "Approved"].includes(r.status) && r.payload.kind === "contact" &&
-        g.supplierTask.result?.supplier === "North Mill" &&
+      requireThat(g.supplierTask && r.payload.kind === "contact" &&
         c.recipient === "orders@northmill.example" && r.payload.recipient !== c.recipient);
-      requireReview(current, g);
-      (g.history ??= []).push({ ...r, status: "Stale" });
-      g.requests[g.requests.indexOf(r)] = {
-        id: randomUUID(), title: r.title, leader: s.agents[leader(g)][0],
-        leaderId: s.agentIds?.[leader(g)],
-        revision: s.revision, status: "Pending",
-        payload: { ...r.payload, recipient: c.recipient },
-      };
+      editProposal(current, g, r, r.revision, { ...r.payload, recipient: c.recipient });
       break;
     }
     case "reset":
@@ -564,7 +647,8 @@ function command(current, input) {
       for (const g of s.groups)
         if (g.requests) {
           for (const r of g.requests)
-            if (["Pending", "Approved"].includes(r.status)) r.status = "Stale";
+            if (r.quoteRevision !== null && ["Pending", "Approved"].includes(r.status))
+              r.status = "Stale";
         }
       break;
     }
@@ -579,23 +663,22 @@ function command(current, input) {
     case "rehearse": {
       check("group");
       const g = group();
-      if (g.requests?.some((r) => r.status === "Stale")) {
-        (g.history ??= []).push(...g.requests);
-        delete g.requests;
-      }
       agent(leader(g)).rehearse();
       break;
     }
     case "decide": {
       check("group", "id", "decision");
       const r = findRequest(group(), c.id);
-      requireThat(r.revision === s.revision && r.status === "Pending", 409);
+      requireThat(r.status === "Pending" && currentDraft(s, r), 409);
       requireThat(["Approved", "Declined"].includes(c.decision), 400);
       if (c.decision === "Approved" && group().supplierTask)
         requireReview(current, group());
       r.status = c.decision;
       r.decidedAt = (current.now || Date.now)();
-      if (r.status === "Approved") r.expiresAt = r.decidedAt + 3600000;
+      if (r.status === "Approved") {
+        r.approvedRevision = r.revision;
+        r.expiresAt = r.decidedAt + 3600000;
+      }
       break;
     }
     case "renew": {
@@ -605,20 +688,11 @@ function command(current, input) {
       requireThat(
         leader(g) !== null &&
           r.status === "Approved" &&
-          r.expiresAt <= (current.now || Date.now)(),
+          currentDraft(s, r) && r.expiresAt <= (current.now || Date.now)(),
         409,
       );
       if (g.supplierTask) requireReview(current, g);
-      (g.history ??= []).push({ ...r, status: "Expired" });
-      g.requests[g.requests.indexOf(r)] = {
-        id: (current.newId || randomUUID)(),
-        title: r.title,
-        payload: r.payload,
-        leader: s.agents[leader(g)][0],
-        leaderId: s.agentIds?.[leader(g)],
-        revision: s.revision,
-        status: "Pending",
-      };
+      g.requests[g.requests.indexOf(r)] = pendingRequest(current, g, r, r, true);
       break;
     }
     case "revoke": {
@@ -662,4 +736,4 @@ function cheapest(sheet, quantity) {
   return { supplier, totalCents };
 }
 
-module.exports = { command, worker, Denied, access, cheapest };
+module.exports = { command, worker, Denied, access, cheapest, upgradeDrafts };

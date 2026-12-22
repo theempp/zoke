@@ -357,7 +357,11 @@ async function run() {
       () => worker(scope(2), current()).dryRun(saved.id, saved.payload),
       Denied,
     );
+    const siblings = group().requests.slice(0, 2);
     await apply("editRecipient", { recipient: spec.recipient });
+    assert.deepEqual(group().requests.slice(0, 2), siblings);
+    assert.equal(group().requests[2].draftId, saved.draftId);
+    assert.equal(group().requests[2].revision, saved.revision + 1);
     await deny(saved);
     await deny(group().requests[2]);
     assert.equal(group().requests[2].status, "Pending");

@@ -71,7 +71,12 @@ async function run() {
     await send(pending, 403);
     await approve();
     await send({ ...pending, delegated: true }, 403);
+    const reviewed = team().requests[0];
+    await act("editProposal", { id: reviewed.id, revision: reviewed.revision,
+      payload: { ...reviewed.payload, content: "Confirm a different price" } }, 403);
     await act("editRecipient", { id: pending.id, recipient: "orders@northmill.example" });
+    assert.equal(team().requests[0].draftId, reviewed.draftId);
+    assert.equal(team().requests[0].revision, reviewed.revision + 1);
     await send(pending, 403);
     await approve();
     const exact = use();
@@ -208,6 +213,12 @@ async function run() {
       reopen: async (account = 0) => login(await app.restart(), account),
     });
     console.log("Remembered consent, independent revocation and retries passed", guard.verify());
+
+    await require("./drafts.cjs")({
+      send, state: () => state,
+      reopen: async prepare => login(await app.restart(prepare)),
+    });
+    console.log("Independent draft edits, quote dependencies, renewal and retries passed", guard.verify());
   } finally {
     await app.close();
   }

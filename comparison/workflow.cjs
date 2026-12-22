@@ -238,22 +238,15 @@ function create(adapter, now = () => fixture.time, observe = () => {}) {
             c.recipient === fixture.recipient &&
             old.payload.recipient !== c.recipient,
         );
-        const leader = g.mode === "chief" ? 0 : g.lead;
-        check(leader !== null);
-        (g.history ??= []).push({ ...old, status: "Stale" });
-        g.requests[g.requests.indexOf(old)] = {
-          id: current.newId(),
-          title: old.title,
-          leader: s.agents[leader][0],
-          revision: s.revision,
-          status: "Pending",
+        return command(current, {
+          type: "editProposal", group, id: old.id, revision: old.revision,
           payload: { ...old.payload, recipient: c.recipient },
-        };
-        break;
+        });
       }
       case "reset":
         command(current, c);
         return seed(workspace);
+      case "editProposal":
       case "rehearse":
       case "dryRun":
         check(j?.stage === "review");

@@ -193,7 +193,10 @@ async function run() {
     await send(dry(approved), 403);
     await send({ type: "coordinate", group: decisions, mode: "leader", lead: lumi });
     await send({ type: "rehearse", group: decisions });
-    const fresh = group(decisions).requests[0];
+    // Only the outstanding contact needed a refresh. Keep both used receipts.
+    const fresh = group(decisions).requests[2];
+    assert.equal(fresh.payload.kind, "contact");
+    assert.equal(group(decisions).delegate, undefined);
     assert.equal(fresh.leaderId, lumi);
     await send({ type: "decide", group: decisions, id: fresh.id, decision: "Approved" });
     const race = await Promise.all([send(dry(fresh), null), send(dry(fresh), null)]);
@@ -202,8 +205,13 @@ async function run() {
     await login(0, await app.restart());
     assert.equal(version, committed);
     await send(dry(fresh), 403);
-    assert.equal(state.agentIds[group(decisions).requests[0].receipt.actor], lumi);
-    assert.equal(group(decisions).history.find(r => r.id === used.id).status, "Used");
+    assert.equal(state.agentIds[group(decisions).requests[2].receipt.actor], lumi);
+    const retained = group(decisions).requests[0].receipt;
+    assert.equal(state.agentIds[retained.actor], otis);
+    assert.deepEqual(retained, { ...used.receipt, actor: state.agentIds.indexOf(otis) });
+    assert.equal(group(decisions).requests[0].id, used.id);
+    assert.equal(group(decisions).requests[0].status, "Used");
+    await send(dry(used), 403);
     await send({ type: "reset" });
     assert(!ids().some(id => original.includes(id)));
     await send(profile(added), 403);

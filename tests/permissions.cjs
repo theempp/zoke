@@ -183,6 +183,7 @@ const { worker, Denied, command } = require("../policy.cjs");
       await apply({ ...decide(renewed[1]), group: 1 });
       await apply({ ...decide(renewed[2]), group: 1 });
       await apply({ ...run(renewed[2], true), group: 1 });
+      const livePost = state.groups[1].requests[1];
       const expired = structuredClone(state);
       expired.groups[1].requests[1].expiresAt = 0;
       denied(() =>
@@ -198,8 +199,14 @@ const { worker, Denied, command } = require("../policy.cjs");
       );
       assert.equal(replacement.groups[1].requests[1].status, "Pending");
       assert.notEqual(replacement.groups[1].requests[1].id, renewed[1].id);
+      assert.equal(replacement.groups[1].requests[1].draftId, renewed[1].draftId);
+      assert.equal(replacement.groups[1].requests[1].revision, renewed[1].revision);
       await apply({ type: "renew", group: 1, id: renewed[1].id }, 409);
       await apply({ type: "quote", revision: 2, price: 31, note: "Changed" });
+      // Only the cloned policy fixture expired. The independent post on the
+      // server still has its original approval and may be used exactly once.
+      assert.deepEqual(state.groups[1].requests[1], livePost);
+      await apply({ ...run(renewed[1]), group: 1 });
       await apply({ ...run(renewed[1]), group: 1 }, 403);
       await apply({ type: "reset" });
       await apply(run(payment), 403);

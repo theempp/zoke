@@ -27,7 +27,7 @@ See [the original decisions](AYZO2%20planning%20checkpoint.md) and [the three SD
 
 ## JavaScript supplier task on the default server
 
-The [supplier API regression](../tests/supplier.cjs) runs against the normal SQLite server with no comparison adapter. The Windows launcher includes it alongside the four earlier regression programs. Use the [disconnected guest procedure](../comparison/Windows.md). The browser has no new controls.
+The [supplier API regression](../tests/supplier.cjs) runs against the normal SQLite server with no comparison adapter. The Windows launcher includes it alongside the five other regression programs. Use the [disconnected guest procedure](../comparison/Windows.md). The browser has no new controls.
 
 1. Enable quote access for researcher 1. Submit `grant` for Kite (group 0) or an owner-created project containing researcher 1 with `duration: "task"` or `duration: "project"` and `file: "<workspace-id>/suppliers"`. Each command uses the current workspace version. An existing pending or approved request blocks the grant.
 2. Submit `research`. Missing shipping pauses the task. The checkpoint stays in SQLite. After reopening, submit the existing `quote` command with the current revision, price 25 and a null note for the first price. Repeat `research` to read `groups[group].supplierTask.result`. Totals use integer cents.
@@ -64,3 +64,27 @@ The default server assigns UUIDs to agents and groups, including projects. The b
 Existing clients can still use numeric positions with the current workspace version. The API keeps returning numeric membership and assignment fields for compatibility. Resolve them against the same response. All persisted relationships, including message rooms, grant exclusions and receipt actors, use stable IDs. New requests record the leader ID alongside the display name. Earlier requests keep the original name because it may be ambiguous.
 
 On first normal startup, the [SQLite migration](../identities.cjs) upgrades schema 1 to 2 in a single transaction and increments every existing workspace version. Refresh stale clients before submitting another command. Use the upgraded server with that store. The deterministic comparison adapter uses its own disposable schema. The [identity regression](../tests/identities.cjs) checks migration, rollback, duplicate names, reordered records, stale and foreign IDs, ownership of receipts and retries on the default server in the offline guest.
+
+### Per-draft revisions
+
+Each proposal has a stable `draftId` and its own `revision`, starting at 1. The current request `id` identifies one decision. A client must still send the current workspace `version` with every command. The shared sheet uses a separate `state.revision`.
+
+To change a proposal, send `editProposal` with the group ID, current request ID, expected proposal revision and complete replacement payload. For example, the following command changes the sample amount in cents.
+
+```js
+const payment = group.requests.find(r => r.payload.kind === "payment");
+const command = {
+  type: "editProposal",
+  group: group.id,
+  id: payment.id,
+  revision: payment.revision,
+  payload: { ...payment.payload, amountCents: 2500 },
+};
+```
+
+- A coordinator must be in place. Only a pending or unexpired approved proposal can change. The server validates the action type and exact fields. Supplier tasks still require live access, the reviewed total and a permitted recipient. The existing `editRecipient` command uses the same revision logic.
+- An edit archives the previous version, increments that draft's revision and issues a new pending request. Even reverting to the original payload requires a fresh decision. Expiry renewal keeps the draft revision and replaces the decision ID. A decision grants one exact dry run.
+- The sample payment and supplier contact depend on the shared sheet. A quote change marks their open requests stale. The launch post is independent. Refreshing decisions replaces only stale entries and retains all other approvals, expiries, denials and receipts. Supplier comparisons must be rerun before refreshing contact requests.
+- The server reads earlier requests as revision 1 of individual drafts. It keeps their IDs, decisions and original expiry times. A mismatched legacy quote revision stays blocked. These fields persist on the next successful write.
+
+The [draft regression](../tests/drafts.cjs) runs as part of the offline supplier suite. It covers same-group and cross-project isolation, duplicate edits, reverts, dependency refresh, earlier records and restart retries. This is a backend API change. The existing browser requires no changes.

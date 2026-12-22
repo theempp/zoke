@@ -9,7 +9,7 @@ const {
   scryptSync,
   timingSafeEqual,
 } = require("node:crypto");
-const { command, Denied, access } = require("./policy.cjs");
+const { command, Denied, access, upgradeDrafts } = require("./policy.cjs");
 const { identify, pack, unpack, migrate } = require("./identities.cjs");
 const initial = require("./preview/sample.js");
 const secret = () => randomBytes(24).toString("base64url");
@@ -251,7 +251,7 @@ function start(dir, port = 0, comparison) {
       const base = "/api/workspaces/" + user.id;
       const readState = () => {
         const stored = JSON.parse(user.state);
-        return comparison ? stored : unpack(stored);
+        return comparison ? stored : upgradeDrafts(unpack(stored));
       };
       const info = {
         name: user.name,
