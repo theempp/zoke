@@ -1,0 +1,9 @@
+{
+  "name": "zoke-offline-comparison",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@openai/agents": "0.25.0",
+    "zod": "4.6.7"
+  }
+}
