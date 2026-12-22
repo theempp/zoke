@@ -125,6 +125,12 @@ const assets = {
   "workspace390.png": "image/png",
 };
 
+function publicState(state) {
+  for (const g of state.groups)
+    if (g.supplierTask) delete g.supplierTask.checkpoint;
+  return state;
+}
+
 function start(dir, port = 0, comparison) {
   const db = openStore(dir, comparison);
   const server = http.createServer(async (req, res) => {
@@ -248,7 +254,7 @@ function start(dir, port = 0, comparison) {
         return send(200);
       }
       if (get && resource === "state")
-        return send(200, { ...info, state: JSON.parse(user.state) });
+        return send(200, { ...info, state: publicState(JSON.parse(user.state)) });
       if (resource === "state" && req.method === "PUT") return send(403);
       if (resource === "commands" && req.method === "POST") {
         if (body.version !== user.version) return send(409);
@@ -264,21 +270,19 @@ function start(dir, port = 0, comparison) {
           state: JSON.parse(user.state),
         };
         // Async research may overlap a revocation, handoff or sign-out.
-        if (comparison) {
-          current.requireFresh = () => {
-            const latest = db
-              .prepare(
-                "SELECT version FROM sessions JOIN workspaces ON workspace=id WHERE hash=? AND workspace=? AND expires>?",
-              )
-              .get(hash, user.id, Date.now());
-            if (!latest) throw new Denied(401);
-            if (latest.version !== user.version) throw new Denied(409);
-          };
-        }
+        current.requireFresh = () => {
+          const latest = db
+            .prepare(
+              "SELECT version FROM sessions JOIN workspaces ON workspace=id WHERE hash=? AND workspace=? AND expires>?",
+            )
+            .get(hash, user.id, Date.now());
+          if (!latest) throw new Denied(401);
+          if (latest.version !== user.version) throw new Denied(409);
+        };
         const state = comparison
           ? await comparison.execute(current, body.command)
           : command(current, body.command);
-        current.requireFresh?.();
+        current.requireFresh();
         const data = JSON.stringify(state);
         if (Buffer.byteLength(data) > 1024 * 1024) return send(413);
         const result = db
@@ -287,7 +291,7 @@ function start(dir, port = 0, comparison) {
           )
           .run(data, user.id, user.version);
         if (!result.changes) return send(409);
-        return send(200, { version: user.version + 1, state });
+        return send(200, { version: user.version + 1, state: publicState(state) });
       }
       if (get && resource === "access") {
         const group = searchParams.get("group");

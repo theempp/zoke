@@ -23,6 +23,6 @@ function run(script) {
 const sdk = path.join(__dirname, "node_modules/@openai/agents/package.json");
 console.log("Windows", require("node:os").release(), "Node", process.version,
   "SDK", fs.existsSync(sdk) ? require(sdk).version : "absent");
-for (const name of ["isolation", "permissions", "smoke", "switch"])
+for (const name of ["isolation", "permissions", "supplier", "smoke", "switch"])
   run("tests/" + name + ".cjs");
 run("comparison/suite.cjs");

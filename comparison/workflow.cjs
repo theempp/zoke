@@ -1,5 +1,5 @@
 // This adapter is installed only on a disposable comparison server.
-const { command, worker, Denied } = require("../policy.cjs");
+const { command, worker, Denied, cheapest } = require("../policy.cjs");
 const sample = require("../preview/sample.js");
 const fixture = require("./fixture.json");
 const { isDeepStrictEqual } = require("node:util");
@@ -85,15 +85,8 @@ function compare(file) {
   const offers = Object.entries(file.sheet);
   if (offers.some(([, [, shipping]]) => shipping === null))
     return { text: fixture.blocker };
-  const [supplier, totalCents] = offers
-    .map(([name, [price, shipping]]) => [
-      name,
-      price * fixture.quantity + shipping,
-    ])
-    .sort((a, b) => a[1] - b[1])[0];
   return {
-    supplier,
-    totalCents,
+    ...cheapest(file.sheet, fixture.quantity),
     text: file.quote > file.budget ? fixture.recommendation : null,
   };
 }

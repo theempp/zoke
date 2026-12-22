@@ -80,11 +80,16 @@ function worker(scope, current) {
     lead = leader(g);
   requireThat(g.ids.includes(actor) || actor === lead);
   const name = s.agents[actor][0];
-  const quotes = group === 0 && s.agents[actor][3] === true;
+  const canReadQuotes = () => {
+    const job = g.supplierTask;
+    return group === 0 && s.agents[actor][3] === true &&
+      (!job || (job.active && job.actor === actor &&
+        job.file === workspace + "/suppliers" && g.ids.includes(actor)));
+  };
   const preference = actor === 0 && s.memory ? "Short summaries" : null;
   return {
     access() {
-      return { name, quotes, preference, coordinates: actor === lead };
+      return { name, quotes: canReadQuotes(), preference, coordinates: actor === lead };
     },
     context() {
       return structuredClone({
@@ -98,7 +103,8 @@ function worker(scope, current) {
       });
     },
     source(key) {
-      requireThat(key === "quotes" && quotes);
+      current.requireFresh?.();
+      requireThat(key === "quotes" && canReadQuotes());
       return {
         northMill: 8,
         shipping: s.price,
@@ -109,7 +115,8 @@ function worker(scope, current) {
       };
     },
     rehearse() {
-      requireThat(actor === lead && !g.requests);
+      if (g.supplierTask) requireReview(current, g);
+      requireThat(actor === leader(g) && !g.requests);
       const member = g.ids.find((n) => n !== actor);
       if (member !== undefined) {
         const assignee = s.agents[member][0];
@@ -126,7 +133,24 @@ function worker(scope, current) {
         ])
           log(s, "g" + group, name + " · Sample work — " + text);
       }
-      g.requests = proposals().map((p) => ({
+      let drafts = proposals();
+      if (g.supplierTask) {
+        const { supplier, quantity, totalCents } = g.supplierTask.result;
+        const recipient = {
+          "North Mill": "samples@northmill.example",
+          Ridge: "orders@ridge.example",
+          Field: "orders@field.example",
+        }[supplier];
+        drafts = [{
+          title: "Contact " + supplier,
+          payload: {
+            kind: "contact", channel: "Email", recipient,
+            content: "Can you confirm $" + (totalCents / 100).toFixed(2) +
+              " delivered for " + quantity + " shirts?",
+          },
+        }];
+      }
+      g.requests = drafts.map((p) => ({
         ...p,
         id: (current.newId || randomUUID)(),
         leader: name,
@@ -135,7 +159,10 @@ function worker(scope, current) {
       }));
     },
     dryRun(id, payload) {
-      requireThat(lead !== null && (actor === lead || actor === g.delegate));
+      if (g.supplierTask) requireReview(current, g);
+      const coordinator = leader(g);
+      requireThat(coordinator !== null &&
+        (actor === coordinator || (actor === g.delegate && g.ids.includes(actor))));
       const r = findRequest(g, id);
       requireThat(
         r.status === "Approved" &&
@@ -149,6 +176,33 @@ function worker(scope, current) {
     },
   };
 }
+// The local Kite sheet belongs to group 0. A profile permission alone
+// never starts a job. Each new task needs a separate owner grant.
+function supplierAccess(current) {
+  const { state, workspace, version } = current;
+  const job = state.groups[0].supplierTask;
+  requireThat(job?.active && job.file === workspace + "/suppliers");
+  return worker({ workspace, version, group: 0, actor: job.actor }, current)
+    .source("quotes");
+}
+
+function requireReview(current, g) {
+  const job = g.supplierTask;
+  requireThat(job.stage === "review" && job.result.revision === current.state.revision);
+  supplierAccess(current);
+}
+
+function invalidateSupplier(g, stop) {
+  const job = g.supplierTask;
+  if (!job?.active) return;
+  if (stop) job.active = false;
+  job.stage = stop ? "closed" : "ready";
+  delete job.result;
+  delete job.checkpoint;
+  for (const r of g.requests || [])
+    if (["Pending", "Approved"].includes(r.status)) r.status = "Stale";
+}
+
 function command(current, c) {
   const s = current.state;
   const check = (...args) => fields(c, ["type", ...args]);
@@ -167,6 +221,76 @@ function command(current, c) {
       current,
     );
   switch (c.type) {
+    case "grant": {
+      check("group", "file", "duration");
+      const g = group();
+      requireThat(c.group === 0 && c.duration === "task" &&
+        c.file === current.workspace + "/suppliers");
+      requireThat(!g.supplierTask?.active &&
+        !g.requests?.some(r => ["Pending", "Approved"].includes(r.status)), 409);
+      if (g.requests) (g.history ??= []).push(...g.requests);
+      delete g.requests;
+      delete g.delegate;
+      g.supplierTask = {
+        id: randomUUID(), active: true, actor: 1, file: c.file, stage: "ready",
+      };
+      supplierAccess(current);
+      break;
+    }
+    case "withdraw":
+    case "finish":
+    case "cancel": {
+      check("group");
+      const g = group();
+      requireThat(g.supplierTask?.active);
+      invalidateSupplier(g, true);
+      break;
+    }
+    case "research": {
+      check("group");
+      const g = group(), job = g.supplierTask;
+      requireThat(c.group === 0 && job?.active);
+      const sheet = supplierAccess(current);
+      if (job.stage === "paused") {
+        requireThat(job.checkpoint?.task === job.id &&
+          job.checkpoint.revision === s.revision && sheet.shipping !== null, 409);
+      } else requireThat(job.stage === "ready", 409);
+      if (sheet.shipping === null) {
+        job.stage = "paused";
+        job.checkpoint = { task: job.id, revision: s.revision };
+        log(s, "g0", "What does North Mill charge for shipping?");
+        break;
+      }
+      const quantity = 50;
+      const cents = dollars => Math.round(dollars * 100);
+      const result = cheapest({
+        "North Mill": [cents(sheet.northMill), cents(sheet.shipping)],
+        Ridge: [cents(sheet.ridge), cents(sheet.ridgeShipping)],
+        Field: [cents(sheet.field), cents(sheet.fieldShipping)],
+      }, quantity);
+      supplierAccess(current);
+      delete job.checkpoint;
+      job.stage = "review";
+      job.result = { ...result, quantity, revision: s.revision };
+      log(s, "g0", "Supplier comparison ready for review.");
+      break;
+    }
+    case "editRecipient": {
+      check("group", "id", "recipient");
+      const g = group(), r = findRequest(g, c.id);
+      requireThat(g.supplierTask && leader(g) !== null &&
+        ["Pending", "Approved"].includes(r.status) && r.payload.kind === "contact" &&
+        g.supplierTask.result?.supplier === "North Mill" &&
+        c.recipient === "orders@northmill.example" && r.payload.recipient !== c.recipient);
+      requireReview(current, g);
+      (g.history ??= []).push({ ...r, status: "Stale" });
+      g.requests[g.requests.indexOf(r)] = {
+        id: randomUUID(), title: r.title, leader: s.agents[leader(g)][0],
+        revision: s.revision, status: "Pending",
+        payload: { ...r.payload, recipient: c.recipient },
+      };
+      break;
+    }
     case "reset":
       check();
       return initial();
@@ -198,6 +322,7 @@ function command(current, c) {
       requireThat(i !== 0 || c.role === s.agents[0][1]);
       s.agents[i] = [c.name, c.role, c.task, c.source];
       s.colors[i] = c.color;
+      if (i === 1 && !c.source) invalidateSupplier(s.groups[0], true);
       break;
     }
     case "group": {
@@ -289,6 +414,7 @@ function command(current, c) {
         requireThat(string(c.note), 400);
         s.notes.push("v" + ++s.revision + " · " + c.note);
       }
+      if (s.price !== null) invalidateSupplier(s.groups[0], false);
       s.price = c.price;
       s.approved = false;
       for (const g of s.groups)
@@ -321,6 +447,8 @@ function command(current, c) {
       const r = findRequest(group(), c.id);
       requireThat(r.revision === s.revision && r.status === "Pending", 409);
       requireThat(["Approved", "Declined"].includes(c.decision), 400);
+      if (c.decision === "Approved" && group().supplierTask)
+        requireReview(current, group());
       r.status = c.decision;
       r.decidedAt = (current.now || Date.now)();
       if (r.status === "Approved") r.expiresAt = r.decidedAt + 3600000;
@@ -336,6 +464,7 @@ function command(current, c) {
           r.expiresAt <= (current.now || Date.now)(),
         409,
       );
+      if (g.supplierTask) requireReview(current, g);
       (g.history ??= []).push({ ...r, status: "Expired" });
       g.requests[g.requests.indexOf(r)] = {
         id: (current.newId || randomUUID)(),
@@ -378,4 +507,13 @@ function access(current, group) {
     ).access(),
   );
 }
-module.exports = { command, worker, Denied, access };
+function cheapest(sheet, quantity) {
+  const [supplier, totalCents] = Object.entries(sheet)
+    .map(([name, [price, shipping]]) => [
+      name, price * quantity + shipping,
+    ])
+    .sort((a, b) => a[1] - b[1])[0];
+  return { supplier, totalCents };
+}
+
+module.exports = { command, worker, Denied, access, cheapest };
