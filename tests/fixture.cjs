@@ -6,8 +6,16 @@ module.exports = async function fixture(comparison) {
     require("node:path").join(require("node:os").tmpdir(), "zoke-"),
   );
   let server;
-  async function restart() {
+  async function restart(prepareStore) {
     if (server) await new Promise((resolve) => server.close(resolve));
+    if (prepareStore) {
+      const db = new (require("node:sqlite").DatabaseSync)(dir + "/zoke.sqlite");
+      try {
+        prepareStore(db);
+      } finally {
+        db.close();
+      }
+    }
     server = start(dir, 0, comparison);
     await once(server, "listening");
     return "http://127.0.0.1:" + server.address().port + "/";

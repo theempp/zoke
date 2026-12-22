@@ -17,6 +17,7 @@ const digest = hash(
     "replay.cjs",
     "browser.cjs",
     "../preview/sample.js",
+    "../identities.cjs",
     "../policy.cjs",
     "../server.cjs",
     "../preview/app.js",

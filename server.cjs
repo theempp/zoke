@@ -10,6 +10,7 @@ const {
   timingSafeEqual,
 } = require("node:crypto");
 const { command, Denied, access } = require("./policy.cjs");
+const { identify, pack, unpack, migrate } = require("./identities.cjs");
 const initial = require("./preview/sample.js");
 const secret = () => randomBytes(24).toString("base64url");
 const digest = (token) => createHash("sha256").update(token).digest("hex");
@@ -50,6 +51,15 @@ function openStore(dir, comparison) {
     }
     db.exec("PRAGMA user_version=1; COMMIT");
   }
+  // The isolated comparison fixture owns a separate deterministic schema.
+  if (!comparison) {
+    try {
+      migrate(db);
+    } catch (error) {
+      db.close();
+      throw error;
+    }
+  }
   if (db.prepare("SELECT count(*) AS n FROM workspaces").get().n) return db;
   const logins = {};
   db.exec("BEGIN");
@@ -65,7 +75,7 @@ function openStore(dir, comparison) {
       name,
       salt,
       scryptSync(password, salt, 64),
-      JSON.stringify(comparison ? comparison.seed(id) : initial()),
+      JSON.stringify(comparison ? comparison.seed(id) : pack(identify(initial()))),
     );
     const add = (kind, type, data) =>
       db
@@ -239,6 +249,10 @@ function start(dir, port = 0, comparison) {
         .get(hash, Date.now());
       if (!user) return send(401);
       const base = "/api/workspaces/" + user.id;
+      const readState = () => {
+        const stored = JSON.parse(user.state);
+        return comparison ? stored : unpack(stored);
+      };
       const info = {
         name: user.name,
         base,
@@ -254,7 +268,7 @@ function start(dir, port = 0, comparison) {
         return send(200);
       }
       if (get && resource === "state")
-        return send(200, { ...info, state: publicState(JSON.parse(user.state)) });
+        return send(200, { ...info, state: publicState(readState()) });
       if (resource === "state" && req.method === "PUT") return send(403);
       if (resource === "commands" && req.method === "POST") {
         if (body.version !== user.version) return send(409);
@@ -267,7 +281,7 @@ function start(dir, port = 0, comparison) {
         const current = {
           workspace: user.id,
           version: user.version,
-          state: JSON.parse(user.state),
+          state: readState(),
         };
         // Async research may overlap a revocation, handoff or sign-out.
         current.requireFresh = () => {
@@ -283,7 +297,7 @@ function start(dir, port = 0, comparison) {
           ? await comparison.execute(current, body.command)
           : command(current, body.command);
         current.requireFresh();
-        const data = JSON.stringify(state);
+        const data = JSON.stringify(comparison ? state : pack(state));
         if (Buffer.byteLength(data) > 1024 * 1024) return send(413);
         const result = db
           .prepare(
@@ -295,22 +309,22 @@ function start(dir, port = 0, comparison) {
       }
       if (get && resource === "access") {
         const group = searchParams.get("group");
-        if (!group || !/^\d+$/.test(group)) return send(400);
+        if (!group) return send(400);
         return send(
           200,
           access(
             {
               workspace: user.id,
               version: user.version,
-              state: JSON.parse(user.state),
+              state: readState(),
             },
-            Number(group),
+            /^\d+$/.test(group) ? Number(group) : group,
           ),
         );
       }
       if (get && resource === "search") {
         const q = (searchParams.get("q") || "").trim().toLowerCase();
-        const s = JSON.parse(user.state);
+        const s = readState();
         const entries = [
           ...s.groups.flatMap((g) => [g.name, g.job]),
           ...s.agents.flat(),

@@ -36,7 +36,7 @@ The [supplier API regression](../tests/supplier.cjs) runs against the normal SQL
 5. Send `finish` or `cancel` to close a task. Reads stop immediately. A project grant survives closure and restart. Send `nextTask` with just the same group number to start fresh. The server rechecks the researcher, membership, file and profile. Previous requests move to history. The new task inherits no approvals, delegation, assignments or checkpoint.
 6. Send `withdraw` for the project even between tasks to remove its grant. A new task-only grant also replaces an existing project grant. Turning off the researcher's profile source clears all their supplier grants, including idle ones. Re-enabling it restores none.
 
-The original sample uses profile-only quote access in Kite until the workspace starts its first scoped supplier task or the owner opts into remembered supplier access. After that, reads require an active task in the selected project. Existing tasks without a duration retain one-task access. Group numbers are stable because groups can only be appended until reset.
+The original sample uses profile-only quote access in Kite until the workspace starts its first scoped supplier task or the owner opts into remembered supplier access. After that, reads require an active task in the selected project. Existing tasks without a duration retain one-task access. Use the stable project ID when retaining a reference across workspace versions.
 
 ### Optional remembered supplier access
 
@@ -50,3 +50,17 @@ Remembered access starts off. Only the signed-in owner can opt in. Enabling quot
 | `revokeRememberedAccess` with the current consent `id` | Stop every task using that consent, clear its checkpoint and result, and invalidate pending and approved requests. Keep receipts, independent task and project grants, and conversation memory intact. |
 
 Explicitly consenting again creates a new ID and a new set of eligible projects. Prior exclusions apply only to the consent they were made under. Old tasks and decisions stay closed. Each new read and dry run checks the active task, project membership, file and profile again. Contact still requires its own exact, single-use approval.
+
+### Stable agent and project IDs
+
+The default server assigns UUIDs to agents and groups, including projects. The built-in Chief, researcher and Kite project keep their roles by ID. Renaming a person or creating another project with the same title cannot transfer authority. Reset creates new identities and invalidates old references.
+
+| API operation | Identity fields |
+| --- | --- |
+| Read state | Use `state.agentIds[i]` for the agent shown at position `i` and `state.groups[i].id` for a group or project. Team access also returns `agentId`. |
+| Send commands | Pass the UUID in `agent`, `actor`, `lead`, each member of `ids`, or `group` as applicable. New agents still use the next numeric position on creation. The server assigns their IDs. |
+| Read access or send a message | Use `?group=<project-uuid>` or a room key formed by prefixing the UUID with `a` for an agent or `g` for a group. |
+
+Existing clients can still use numeric positions with the current workspace version. The API keeps returning numeric membership and assignment fields for compatibility. Resolve them against the same response. All persisted relationships, including message rooms, grant exclusions and receipt actors, use stable IDs. New requests record the leader ID alongside the display name. Earlier requests keep the original name because it may be ambiguous.
+
+On first normal startup, the [SQLite migration](../identities.cjs) upgrades schema 1 to 2 in a single transaction and increments every existing workspace version. Refresh stale clients before submitting another command. Use the upgraded server with that store. The deterministic comparison adapter uses its own disposable schema. The [identity regression](../tests/identities.cjs) checks migration, rollback, duplicate names, reordered records, stale and foreign IDs, ownership of receipts and retries on the default server in the offline guest.

@@ -1,5 +1,6 @@
 const { randomUUID } = require("node:crypto");
 const { isDeepStrictEqual: equal } = require("node:util");
+const { identify } = require("./identities.cjs");
 const initial = require("./preview/sample.js");
 class Denied extends Error {
   constructor(status) {
@@ -17,6 +18,39 @@ const bool = (v) => typeof v === "boolean";
 function fields(object, keys) {
   requireThat(equal(Object.keys(object).sort(), keys.sort()), 400);
 }
+// A string is an opaque ID, never a name, a numeric slot or a request
+// to create an agent. Resolve it only against the authenticated workspace.
+function agentIndex(s, ref) {
+  if (typeof ref !== "string") return ref;
+  const slot = s.agentIds?.indexOf(ref);
+  requireThat(slot >= 0);
+  return slot;
+}
+
+function groupIndex(s, ref) {
+  if (typeof ref !== "string") return ref;
+  const slot = s.groups.findIndex(g => g.id === ref);
+  requireThat(slot >= 0);
+  return slot;
+}
+
+function resolveCommand(s, input) {
+  const c = { ...input };
+  if ("group" in c) c.group = groupIndex(s, c.group);
+  if (c.type === "profile" && "agent" in c) c.agent = agentIndex(s, c.agent);
+  if (c.type === "rememberSupplierAccess" && "actor" in c)
+    c.actor = agentIndex(s, c.actor);
+  if (c.type === "group" && Array.isArray(c.ids))
+    c.ids = c.ids.map(id => agentIndex(s, id));
+  if (["group", "coordinate"].includes(c.type) && "lead" in c)
+    c.lead = agentIndex(s, c.lead);
+  if (c.type === "message" && typeof c.room === "string" && /^[ag].{36}$/.test(c.room)) {
+    const ref = c.room.slice(1);
+    c.room = c.room[0] + (c.room[0] === "a" ? agentIndex(s, ref) : groupIndex(s, ref));
+  }
+  return c;
+}
+
 function leader(g) {
   return g.mode === "chief" ? 0 : g.mode === "leader" ? g.lead : null;
 }
@@ -69,12 +103,14 @@ function findRequest(g, id) {
 // Only the server constructs worker identities. A queued job retains its original
 // workspace, group, principal and version. No owner operations are exposed here.
 function worker(scope, current) {
-  const { workspace, version, group, actor } = scope;
+  const { workspace, version } = scope;
   const s = current.state;
   requireThat(
     workspace === current.workspace && version === current.version,
     403,
   );
+  const group = groupIndex(s, scope.group);
+  const actor = agentIndex(s, scope.actor);
   requireThat(index(group, s.groups) && index(actor, s.agents));
   const g = s.groups[group],
     lead = leader(g);
@@ -99,7 +135,7 @@ function worker(scope, current) {
   const preference = actor === 0 && s.memory ? "Short summaries" : null;
   return {
     access() {
-      return { name, quotes: canReadQuotes(), preference, coordinates: actor === lead };
+      return { name, agentId: s.agentIds?.[actor], quotes: canReadQuotes(), preference, coordinates: actor === lead };
     },
     context() {
       return structuredClone({
@@ -164,6 +200,7 @@ function worker(scope, current) {
         ...p,
         id: (current.newId || randomUUID)(),
         leader: name,
+        leaderId: s.agentIds?.[actor],
         revision: s.revision,
         status: "Pending",
       }));
@@ -269,8 +306,9 @@ function invalidateSupplier(g, stop) {
     if (["Pending", "Approved"].includes(r.status)) r.status = "Stale";
 }
 
-function command(current, c) {
+function command(current, input) {
   const s = current.state;
+  const c = resolveCommand(s, input);
   const check = (...args) => fields(c, ["type", ...args]);
   const group = () => {
     requireThat(index(c.group, s.groups));
@@ -382,6 +420,7 @@ function command(current, c) {
       (g.history ??= []).push({ ...r, status: "Stale" });
       g.requests[g.requests.indexOf(r)] = {
         id: randomUUID(), title: r.title, leader: s.agents[leader(g)][0],
+        leaderId: s.agentIds?.[leader(g)],
         revision: s.revision, status: "Pending",
         payload: { ...r.payload, recipient: c.recipient },
       };
@@ -389,7 +428,7 @@ function command(current, c) {
     }
     case "reset":
       check();
-      return initial();
+      return s.agentIds ? identify(initial()) : initial();
     case "settings":
       check("memory", "reminder");
       requireThat(bool(c.memory) && bool(c.reminder), 400);
@@ -416,6 +455,7 @@ function command(current, c) {
         400,
       );
       requireThat(i !== 0 || c.role === s.agents[0][1]);
+      if (i === s.agents.length && s.agentIds) s.agentIds.push(randomUUID());
       s.agents[i] = [c.name, c.role, c.task, c.source];
       s.colors[i] = c.color;
       if (i === 1 && !c.source) {
@@ -443,6 +483,7 @@ function command(current, c) {
       );
       const g = { ids, name, job, saved, project };
       coordination(g, c.mode, c.lead);
+      if (s.agentIds) g.id = randomUUID();
       s.groups.push(g);
       break;
     }
@@ -574,6 +615,7 @@ function command(current, c) {
         title: r.title,
         payload: r.payload,
         leader: s.agents[leader(g)][0],
+        leaderId: s.agentIds?.[leader(g)],
         revision: s.revision,
         status: "Pending",
       };
@@ -598,7 +640,8 @@ function command(current, c) {
   }
   return s;
 }
-function access(current, group) {
+function access(current, ref) {
+  const group = groupIndex(current.state, ref);
   const g = current.state.groups[group];
   requireThat(index(group, current.state.groups));
   const ids = new Set(g.ids);
