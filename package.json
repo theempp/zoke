@@ -4,6 +4,7 @@
   "version": "0.4.0",
   "scripts": {
     "test": "node tests/isolation.cjs && node tests/permissions.cjs && node tests/smoke.cjs && node tests/switch.cjs",
+    "compare": "comparison/offline.sh node comparison/suite.cjs",
     "captures": "node tests/smoke.cjs --captures",
     "start": "node server.cjs"
   },

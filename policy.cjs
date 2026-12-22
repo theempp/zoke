@@ -128,7 +128,7 @@ function worker(scope, current) {
       }
       g.requests = proposals().map((p) => ({
         ...p,
-        id: randomUUID(),
+        id: (current.newId || randomUUID)(),
         leader: name,
         revision: s.revision,
         status: "Pending",
@@ -140,12 +140,12 @@ function worker(scope, current) {
       requireThat(
         r.status === "Approved" &&
           r.revision === s.revision &&
-          Date.now() < r.expiresAt &&
+          (current.now || Date.now)() < r.expiresAt &&
           equal(r.payload, payload),
       );
       // Terminal local receipt. There is deliberately no network or tool dispatch.
       r.status = "Used";
-      r.receipt = { actor, at: Date.now(), dryRun: true };
+      r.receipt = { actor, at: (current.now || Date.now)(), dryRun: true };
     },
   };
 }
@@ -322,7 +322,7 @@ function command(current, c) {
       requireThat(r.revision === s.revision && r.status === "Pending", 409);
       requireThat(["Approved", "Declined"].includes(c.decision), 400);
       r.status = c.decision;
-      r.decidedAt = Date.now();
+      r.decidedAt = (current.now || Date.now)();
       if (r.status === "Approved") r.expiresAt = r.decidedAt + 3600000;
       break;
     }
@@ -333,12 +333,12 @@ function command(current, c) {
       requireThat(
         leader(g) !== null &&
           r.status === "Approved" &&
-          r.expiresAt <= Date.now(),
+          r.expiresAt <= (current.now || Date.now)(),
         409,
       );
       (g.history ??= []).push({ ...r, status: "Expired" });
       g.requests[g.requests.indexOf(r)] = {
-        id: randomUUID(),
+        id: (current.newId || randomUUID)(),
         title: r.title,
         payload: r.payload,
         leader: s.agents[leader(g)][0],

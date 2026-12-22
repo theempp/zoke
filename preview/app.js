@@ -70,13 +70,15 @@ function render() {
       )}</nav><div class="row"><small id="identity">${account.name}</small><small id="saving" role="status">${outstanding ? "Saving…" : ""}</small>${round("Settings", "Settings", "settings()")}</div>`;
   const body = {
     Home: () =>
+      (s.drive ? driveUpdates() : "") +
       s.groups
         .map((g, i) =>
           g.requests?.some((r) => r.status === "Pending")
             ? requestList(g, i)
             : "",
         )
-        .join("") + feed(),
+        .join("") +
+      feed(),
     Projects: () =>
       `<article>${btn("Search workspace", "searchWorkspace()", "soft") + btn("New project", "group([],true)", "blue", "Plus")}<hr><h2>Kite launch</h2><p>50 shirts · 3 colors</p><div class="row wrap">${[1, 2, 3].map(avatar).join("")}${btn("Project chat", "chat('g0')", "blue", "MessageCircle")}</div></article>` +
       feed() +
@@ -87,6 +89,7 @@ function render() {
     Chats: chats,
     Agents: () => roster() + teams(),
     Inbox: () =>
+      (s.drive ? driveUpdates(true) : "") +
       s.groups.map(requestList).join("") +
       `<article><h2>${status()}</h2>${btn("Kite supplier comparison", "review()", "tile", "ChevronRight")}</article>` +
       meeting(),
@@ -95,6 +98,20 @@ function render() {
   const box = $(".messages");
   if (box) box.scrollTop = box.scrollHeight;
 }
+dialog.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab") return;
+  const items = [
+    ...dialog.querySelectorAll(
+      "button,input,select,textarea,a[href],audio[controls]",
+    ),
+  ].filter((el) => !el.disabled && el.getClientRects().length);
+  const first = items[0],
+    last = items.at(-1);
+  if (first && document.activeElement === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});
 function modal(title, body, submit, action) {
   if (!dialog.open) {
     const trigger = document.activeElement;
@@ -326,6 +343,8 @@ async function showAccess(group) {
           `<hr><b>${esc(a.name)}</b>${a.coordinates ? " · Coordinator" : ""}<small>${a.quotes ? "Can read Kite quotes" : "No quote access"}${a.preference ? " · Short summaries" : ""}</small>`,
       )
       .join("");
+    if (s.groups[group].study)
+      box.insertAdjacentHTML("beforeend", drivePanel(group));
   } catch {
     box.textContent = "Couldn’t check access. Reload and try again.";
   }
@@ -351,6 +370,7 @@ function leaderPanel(g, i) {
         : "")
     );
   }
+  if (g.study && g.study.stage !== "review") return "";
   if (!["leader", "chief"].includes(g.mode)) return "";
   return `<article><h3>Leader permissions</h3><p>Leaders can assign tasks, coordinate teammates and ask for revisions. Spending, publishing and contacting anyone outside the team need your approval.</p><small>Try a fictional Kite launch. No external actions will run.</small>${btn("Simulate leader actions", `rehearse(${i})`, "blue tile", "ArrowRight")}</article>`;
 }
@@ -370,6 +390,19 @@ function reviewAction(i, j) {
   modal(
     esc(r.title),
     `<p>Requested by ${esc(r.leader)} for ${esc(g.name)}</p>${details}<small>${decisionStatus(r)} · Approval lasts one hour and covers one dry run. Nothing is paid, published or sent.</small>` +
+      (g.study &&
+      r.payload.kind === "contact" &&
+      (pending || approved) &&
+      coordinator(g) !== null &&
+      r.payload.recipient !== "orders@northmill.example"
+        ? btn(
+            "Change to orders@northmill.example",
+            "commit({type:'editRecipient',group:" +
+              i +
+              ",recipient:'orders@northmill.example'})",
+            "soft tile",
+          )
+        : "") +
       (decisionStatus(r) === "Expired" && coordinator(g) !== null
         ? btn(
             "Request new approval",
@@ -414,7 +447,7 @@ function chats() {
  ${g ? esc(g.job) : agent ? esc(agent[2]) : "1. Collected three quotes.<br>2. Compared quantities and shipping.<br>3. " + status()}
  ${room === "t" || room === "g0" ? btn("Supplier quotes", "review()", "tile", "FolderOpen") : ""}
  <div class="messages">${(s.messages[room] || []).map((m) => `<div class="${m.reply ? "soft" : "bubble"}">${esc(m.text)}</div>`).join("")}</div>
- <form class="row" onsubmit="send(event)"><input required pattern=".*\\S.*" aria-label="Message" placeholder="Write a message" maxlength="500"><button class="primary" aria-label="Send message">${icons.ArrowUp}</button></form><small style="margin-top:12px">Local rehearsal · ${room === "a0" ? "Scripted guidance" : "Messages stay on this device"}</small></article>${g ? groupAction(g, index) + leaderPanel(g, index) : ""}`;
+ <form class="row" onsubmit="send(event)"><input required pattern=".*\\S.*" aria-label="Message" placeholder="Write a message" maxlength="500"><button class="primary" aria-label="Send message">${icons.ArrowUp}</button></form><small style="margin-top:12px">Local rehearsal · ${room === "a0" ? "Scripted guidance" : "Messages stay on this device"}</small></article>${g?.study ? drivePanel(index) : ""}${g ? groupAction(g, index) + leaderPanel(g, index) : ""}`;
 }
 function send(e) {
   e.preventDefault();

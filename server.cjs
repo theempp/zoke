@@ -15,7 +15,7 @@ const secret = () => randomBytes(24).toString("base64url");
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const lifetime = 8 * 3600;
 
-function openStore(dir) {
+function openStore(dir, comparison) {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(path.join(dir, "zoke.sqlite"));
   db.exec(`
@@ -54,7 +54,7 @@ function openStore(dir) {
   const logins = {};
   db.exec("BEGIN");
   for (const [index, name] of ["Aster", "Birch", "Clover", "Dune"].entries()) {
-    const id = randomUUID(),
+    const id = comparison ? "fixture-" + name : randomUUID(),
       salt = secret(),
       password = secret();
     logins[name] = password;
@@ -65,7 +65,7 @@ function openStore(dir) {
       name,
       salt,
       scryptSync(password, salt, 64),
-      JSON.stringify(initial()),
+      JSON.stringify(comparison ? comparison.seed(id) : initial()),
     );
     const add = (kind, type, data) =>
       db
@@ -125,8 +125,8 @@ const assets = {
   "workspace390.png": "image/png",
 };
 
-function start(dir, port = 0) {
-  const db = openStore(dir);
+function start(dir, port = 0, comparison) {
+  const db = openStore(dir, comparison);
   const server = http.createServer(async (req, res) => {
     const host = "127.0.0.1:" + server.address().port;
     const cookie = "zoke" + server.address().port;
@@ -154,6 +154,17 @@ function start(dir, port = 0) {
         return send(403);
       const { pathname, searchParams } = new URL(req.url, "http://" + host);
       const file = pathname === "/" ? "app.html" : pathname.slice(1);
+      if (comparison && get && file === "app.js") {
+        const app = fs.readFileSync(
+          path.join(__dirname, "preview/app.js"),
+          "utf8",
+        );
+        const controls = fs.readFileSync(
+          path.join(__dirname, "comparison/controls.js"),
+          "utf8",
+        );
+        return send(200, app + "\n" + controls, assets[file]);
+      }
       if (get && Object.hasOwn(assets, file))
         return send(
           200,
@@ -247,14 +258,27 @@ function start(dir, port = 0) {
           typeof body.command !== "object"
         )
           return send(400);
-        const state = command(
-          {
-            workspace: user.id,
-            version: user.version,
-            state: JSON.parse(user.state),
-          },
-          body.command,
-        );
+        const current = {
+          workspace: user.id,
+          version: user.version,
+          state: JSON.parse(user.state),
+        };
+        // Async research may overlap a revocation, handoff or sign-out.
+        if (comparison) {
+          current.requireFresh = () => {
+            const latest = db
+              .prepare(
+                "SELECT version FROM sessions JOIN workspaces ON workspace=id WHERE hash=? AND workspace=? AND expires>?",
+              )
+              .get(hash, user.id, Date.now());
+            if (!latest) throw new Denied(401);
+            if (latest.version !== user.version) throw new Denied(409);
+          };
+        }
+        const state = comparison
+          ? await comparison.execute(current, body.command)
+          : command(current, body.command);
+        current.requireFresh?.();
         const data = JSON.stringify(state);
         if (Buffer.byteLength(data) > 1024 * 1024) return send(413);
         const result = db
