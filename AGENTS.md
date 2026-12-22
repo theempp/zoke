@@ -11,3 +11,7 @@ Before sending a long answer, roadmap, comparison or multi-part handoff, automat
 ## PC continuation
 
 For the Zoki implementation roadmap, start with [the PC handoff](docs/Zoki-PC-handoff.md). Install the OpenAI Agents SDK only on Enzo's PC. Avoid dependency changes that install it on this Mac.
+
+## Regroup across chats
+
+For a project meeting, checkpoint or cross-chat debrief, use [Zoke Regroup](.agents/skills/zoke-regroup/SKILL.md). Before parallel implementation, read [the meeting record](docs/Zoke-regroup.md) and check the latest remote version, branch, owner and overlapping paths. Report drift before editing shared contracts. Update the record when ownership or decisions change. Keep private context out of Git.
