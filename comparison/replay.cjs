@@ -22,6 +22,7 @@ const digest = hash(
     "../preview/app.js",
     "controls.js",
     "guard.cjs",
+    "isolation.cjs",
     "../package-lock.json",
   ]
     .map((f) => fs.readFileSync(__dirname + "/" + f))

@@ -10,7 +10,7 @@ function run(args) {
     process.exit(result.status || 1);
   return result.status;
 }
-if (run(["--test", "comparison/policy.test.cjs"])) process.exit(1);
+if (run(["--test", "comparison/policy.test.cjs", "comparison/isolation.test.cjs"])) process.exit(1);
 for (const [order, engines] of [
   ["first", ["javascript", "sdk"]],
   ["reverse", ["sdk", "javascript"]],

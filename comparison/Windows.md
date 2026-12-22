@@ -1,0 +1,11 @@
+# Windows 11 comparison
+
+Use a disposable Windows 11 guest on Enzo’s PC. Keep the host connected. The launcher checks isolation and cannot disconnect a machine itself. Never disable networking on the host.
+
+1. Inventory Git, Node 26, npm, Chrome and any existing checkout. Keep existing work intact. For a fresh checkout run `git clone -b codex/windows-comparison AYZO2-Windows.bundle AYZO2-Windows` beside the bundle. Work from the new folder. If using an existing repository, fetch the bundle branch into a separate worktree.
+2. In the guest with networking available, install Chrome and Node 26 if missing. Run `npm ci` in the root. Verify Playwright with `npm ls playwright`. Snapshot before SDK staging. Do not transfer accounts, API keys, browser profiles or private stores.
+3. Remove the guest's virtual network adapters through the hypervisor. In the disconnected guest run `node comparison/windows.cjs`. Expect all four baseline tests and 12 JavaScript cases to pass twice, then exit 2 for the missing SDK. Save private/comparison separately before the next run. Check the app manually with `npm start` at http://127.0.0.1:4371/ using guest-only fictional logins. Stop it before replay.
+4. Return to the connected staging snapshot. Only on this PC, inside comparison/, check `npm view @openai/agents version engines peerDependencies` and select a compatible exact version. If no manifest exists, create package.json containing `{"name":"zoke-comparison","private":true}`. Run `npm install --save-exact --ignore-scripts --engine-strict @openai/agents@VERSION` replacing VERSION. Verify `npm ls @openai/agents` and restore with `npm ci --ignore-scripts` there. Preserve this manifest and lockfile. Check that neither root manifest changed.
+5. Remove guest adapters again. Rerun step 3 from the root. Keep the console log and private/comparison/scorecard.md with both replay orders. Exit 0 requires matching results. Exit 2 means incomplete. Treat any failed check, timeout or unexpected network result as a blocker. Keep JavaScript until review. The fake model does not establish native SDK resume behavior.
+
+The offline launcher requires loopback and rejects any visible external address. It checks a child TCP denial before each script. The guest boundary provides isolation. A network error by itself cannot prove isolation.

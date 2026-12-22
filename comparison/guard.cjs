@@ -1,26 +1,16 @@
-// sandbox-exec blocks non-loopback sockets for this process and descendants.
+// The isolated environment blocks non-loopback sockets for this process and descendants.
 // This second layer detects even a caught connection attempt by a Node adapter.
 const { Socket } = require("node:net");
 const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
+const { probe } = require("./isolation.cjs");
+let sandbox;
 const ports = new Set();
 let attempts = 0;
 function guard() {
-  assert.equal(process.env.ZOKE_OFFLINE, "1", "Use comparison/offline.sh");
+  assert.equal(process.env.ZOKE_OFFLINE, "1", "Use the offline launcher");
   assert.equal(process.env.OPENAI_AGENTS_DISABLE_TRACING, "1");
   assert(!process.env.OPENAI_API_KEY);
-  const probe = spawnSync(
-    process.execPath,
-    [
-      "-e",
-      `
-    const s=require("node:net").connect(443,"192.0.2.1");
-    s.on("error",e=>process.exit(e.code==="EPERM"?0:1));
-    s.on("connect",()=>process.exit(1));`,
-    ],
-    { timeout: 2500 },
-  );
-  assert.equal(probe.status, 0, "OS sandbox failed");
+  sandbox = probe();
   const connect = Socket.prototype.connect;
   Socket.prototype.connect = function (...args) {
     const a = Array.isArray(args[0]) ? args[0] : args;
@@ -43,6 +33,6 @@ function allow(url) {
 }
 function verify() {
   assert.equal(attempts, 0);
-  return { sandbox: "EPERM", nodeAttempts: attempts };
+  return { sandbox, nodeAttempts: attempts };
 }
 module.exports = { guard, allow, verify };

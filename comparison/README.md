@@ -24,3 +24,5 @@ The macOS sandbox denies outbound non-loopback connections to the runner and its
 Based on AYZO2 v0.4 at `dc21758`. The comparison reuses the owner commands and approval rules in policy.cjs. No old profile grant is converted into a remembered grant. The file picker, research controls and recipient edit are rehearsal controls. The shared dialog keyboard handler now cycles focus inside an open dialog.
 
 Checked against [Zoke design library](../references/README.md) entries **Visual system**, **Projects and chat** and **Home**. The file and decision dialogs keep the white surface, dark labels and single blue action at 390 × 930 and 1440 × 930. The group keeps the roster and message thread. Home shows the latest research result per project. The existing v0.4 supplier card remains separate from the simulated Drive task.
+
+For Windows 11 use the [disconnected guest instructions](Windows.md).
