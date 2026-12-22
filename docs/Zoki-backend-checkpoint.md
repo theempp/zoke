@@ -1,5 +1,24 @@
 # Zoki backend checkpoint · 22 December 2026
 
+## PC · M01 leadership safety · 22 December 2026
+
+Local review on `codex/zoki-backend` from `536a948` (code `e623fd0`). Project Control checked through `86b8c3a`. Earlier checkpoints below are historical.
+
+**Reproduction.** With supplier access fixed, the old server accepted Chief’s queued North Mill contact as Mira when retried against the latest version. The new [identity test](../tests/identities.cjs) now expects 409 with the old workspace version and 403 with the current version. The fixture covers 50 shirts for $425 including $25 shipping.
+
+**Option A.** A chat message leaves leadership alone. Send `reviewLeadership` with the same group, mode and lead as `coordinate` to read both IDs, names and the workspace version. Discard to cancel. Confirm with `coordinate` at that version. Chief stays on the team. Assignment, task, pending decisions, history and grants survive. Delegation clears. Outstanding approvals become stale, including older approvals with no bound actor. Request a fresh decision with `rehearse`. Approval defaults to the current proposal leader. For a delegate or a pending proposal inherited from another leader, supply the exact current `actorId` on `decide`. Only the approved actor can use it.
+
+**Evidence.** Windows Sandbox with networking disabled, Node 26.15.1. Parent and child loopback passed, external IPv4 and IPv6 returned ENETUNREACH, guard recorded zero unexpected Node attempts. Offline baseline passed before edits. Final passes included `node tests/identities.cjs`, `node tests/supplier.cjs` and `npm test` in the guarded guest. Local logs are under `private/results/` in baseline-start, baseline-red2 and baseline-check.
+
+- Isolation and permissions passed for four owners, Chrome smoke passed at 1440 and 390 px, and all 12 browser switches passed.
+- Fixed-grant sequence took 305 ms including two SQLite reopens. Ten committed workspace updates measured by the version delta, excluding login/session writes and fixture preparation. Preview and cancellation left the version unchanged.
+- Competing simulated dispatches and competing verifications each returned 200/409. The persisted attempt stayed in Verify after a second leadership change and restart. Unknown or client-asserted success could not resend or create a receipt. Trusted fixture confirmation yielded exactly one dry-run receipt attributed to Mira across another restart. The supplier suite also raced ordinary dry runs.
+- Only the test fixture enables uncertain dispatch via an injected set of confirmed attempt IDs. Verification is explicit. No external delivery, spending, live provider recovery, SDK replay or production store test. Existing UI does not call the new preview or supply inherited actor IDs. Inbox and Board should use one request ID. Their combined flow and named confirmation UI remain unverified.
+
+**Regroup.** PC should review actor selection and the confirmation contract before integration. Mac should review Glass Home on desktop and mobile at `0dfde9e` per docs/home-study.md. Keep the `69f7450` sample thumbnail and asset list separate from backend command edits in server.cjs. Hold Home integration, event feed, SDK, comparison, live services and deployment. Project Control should compare both tips again before combining work.
+
+## Historical backend checkpoint
+
 The JavaScript backend on `codex/zoki-backend` is ready for review. The last implementation commit is `5e5544a`. The branch starts from the Windows comparison at `f682e2e`. The Home and avatar work is separate. This checkpoint includes no UI changes, deployment or SDK migration.
 
 ## Saved work

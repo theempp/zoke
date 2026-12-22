@@ -59,12 +59,13 @@ module.exports = async function drafts({ send, state, reopen }) {
   assert.deepEqual(restored.payload, payment.payload);
   await send(use(payment), 403);
   await send(use(restored), 403);
-  await send(approve(restored));
+  await send({ ...approve(restored), actorId: state().agentIds[team().delegate] });
   await reopen();
   assert.equal(state().approved, true);
   assert.deepEqual(requests().slice(1), [post, contact]);
   assert.deepEqual(otherRequests(), untouched);
   await send(use(payment), 403);
+  await send(use(restored), 403);
   await send(use(restored, true));
   const used = requests()[0];
   await send(edit(used, { amountCents: 2600 }), 409);
@@ -94,7 +95,7 @@ module.exports = async function drafts({ send, state, reopen }) {
   await send(use(restored), 403);
   await send(use(post), 403);
   await send(use(dependent, true), 403);
-  const attempts = await Promise.all([send(use(independent), null), send(use(independent, true), null)]);
+  const attempts = await Promise.all([send(use(independent), null), send(use(independent), null)]);
   assert.deepEqual(attempts.map(r => r.status).sort(), [200, 409]);
   await reopen();
   await send(use(independent), 403);

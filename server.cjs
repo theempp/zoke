@@ -141,7 +141,7 @@ function publicState(state) {
   return state;
 }
 
-function start(dir, port = 0, comparison) {
+function start(dir, port = 0, comparison, confirmedAttempts) {
   const db = openStore(dir, comparison);
   const server = http.createServer(async (req, res) => {
     const host = "127.0.0.1:" + server.address().port;
@@ -282,6 +282,7 @@ function start(dir, port = 0, comparison) {
           workspace: user.id,
           version: user.version,
           state: readState(),
+          confirmedAttempts,
         };
         // Async research may overlap a revocation, handoff or sign-out.
         current.requireFresh = () => {
@@ -297,6 +298,8 @@ function start(dir, port = 0, comparison) {
           ? await comparison.execute(current, body.command)
           : command(current, body.command);
         current.requireFresh();
+        if (!comparison && body.command.type === "reviewLeadership")
+          return send(200, { version: user.version, ...state });
         const data = JSON.stringify(comparison ? state : pack(state));
         if (Buffer.byteLength(data) > 1024 * 1024) return send(413);
         const result = db

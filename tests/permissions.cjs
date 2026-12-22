@@ -148,7 +148,10 @@ const { worker, Denied, command } = require("../policy.cjs");
       await apply(run(requests[0]), 403);
       await apply(run(requests[0], true), 403);
       await apply(mode(1));
-      const [payment, publish, contact] = requests;
+      await apply(run(requests[0]), 403);
+      await apply(rehearse);
+      const [payment, publish, contact] = state.groups[0].requests;
+      for (const r of [payment, publish, contact]) await apply(decide(r));
       // Handoff cleared delegation. Race only requests that could each succeed.
       await apply(run(payment, true), 403);
       const results = await Promise.all([
@@ -181,7 +184,7 @@ const { worker, Denied, command } = require("../policy.cjs");
       await apply({ ...decide(renewed[0], "Declined"), group: 1 });
       await apply({ ...run(renewed[0]), group: 1 }, 403);
       await apply({ ...decide(renewed[1]), group: 1 });
-      await apply({ ...decide(renewed[2]), group: 1 });
+      await apply({ ...decide(renewed[2]), group: 1, actorId: state.agentIds[state.groups[1].delegate] });
       await apply({ ...run(renewed[2], true), group: 1 });
       const livePost = state.groups[1].requests[1];
       const expired = structuredClone(state);

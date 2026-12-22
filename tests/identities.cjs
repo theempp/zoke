@@ -51,12 +51,14 @@ function legacy(workspace) {
   for (const r of [used, pending])
     apply("decide", { group: 2, id: r.id, decision: "Approved" });
   apply("dryRun", { group: 2, id: used.id, payload: used.payload, delegated: false });
+  delete pending.approvedActorId;
   return state;
 }
 
 async function run() {
   checkRollback();
-  const app = await fixture();
+  const confirmed = new Set();
+  const app = await fixture(undefined, confirmed);
   let url, cookie, base, state, version;
   async function request(path, body, status = 200) {
     const res = await fetch(new URL(path, url), {
@@ -100,6 +102,7 @@ async function run() {
     const [chief, mira, otis, lumi, kite, paused, decisions, excluded] = original;
     assert.equal(group(paused).supplierTask.stage, "paused");
     assert(!("checkpoint" in group(paused).supplierTask));
+    before.groups[2].requests[1].status = "Stale";
     assert.deepEqual(group(decisions).requests, JSON.parse(JSON.stringify(before.groups[2].requests)));
     const [used, approved] = group(decisions).requests;
     const dry = (r, target = decisions) => ({
@@ -177,12 +180,89 @@ async function run() {
     assert.throws(() => worker({ ...scope, actor: foreign }, current), Denied);
     const access = await request(base + "/access?group=" + paused);
     assert.deepEqual(access.data.filter(a => a.quotes).map(a => a.agentId), [mira]);
-    await send(dry(approved));
+    await send(dry(approved), 403);
+    await send({ type: "rehearse", group: decisions });
+    const replacement = group(decisions).requests[1];
+    await send({ type: "decide", group: decisions, id: replacement.id, decision: "Approved" });
+    await send(dry(replacement));
     await send(dry(approved), 403);
     await send({ type: "quote", price: 25, note: null, revision: 1 });
     await send({ type: "research", group: paused });
     assert.equal(group(paused).supplierTask.result.totalCents, 42500);
     await send({ type: "research", group: kite });
+    const started = performance.now(), firstVersion = version;
+    const team = () => group(kite);
+    const decision = () => team().requests[0];
+    const approve = () => send({ type: "decide", group: kite, id: decision().id, decision: "Approved" });
+    const chiefMode = { type: "coordinate", group: kite, mode: "chief", lead: null };
+    const transfer = { ...chiefMode, mode: "leader", lead: mira };
+    const review = { type: "rehearse", group: kite };
+    await send(chiefMode);
+    await send(review);
+    await approve();
+    const queued = dry(decision(), kite);
+    const grants = () => [state.agents, state.rememberedSupplier, team().supplierTask, team().supplierGrant];
+    const fixed = grants(), originalTeam = team();
+    assert.deepEqual(team().supplierTask.result,
+      { supplier: "North Mill", quantity: 50, totalCents: 42500, revision: 1 });
+    await send({ type: "message", room: "g" + kite, text: "Mira, take the conversation." });
+    assert.deepEqual(team(), originalTeam);
+    const queuedVersion = version;
+    const preview = { ...transfer, type: "reviewLeadership" };
+    await send({ ...preview, lead: foreign }, 403);
+    const result = await send(preview);
+    assert.deepEqual(result.data, { version, from: { id: chief, name: "Same" }, to: { id: mira, name: "Mira" } });
+    // Cancel by discarding the preview. Reload to prove nothing persisted.
+    await request(base + "/state");
+    assert.equal(version, queuedVersion);
+    assert.deepEqual(team(), originalTeam);
+    await send(transfer);
+    await send(queued, 409, queuedVersion);
+    await send(queued, 403);
+    assert.deepEqual(grants(), fixed);
+    assert.equal(team().delegate, undefined);
+    assert.ok(team().ids.includes(0));
+    assert.deepEqual(team().assignment, originalTeam.assignment);
+
+    await send(review);
+    assert.notEqual(decision().id, queued.id);
+    assert.deepEqual(decision().payload, queued.payload);
+    assert.equal(decision().leaderId, mira);
+    const retry = dry(decision(), kite);
+    await send(retry, 403);
+    await send({ type: "decide", group: kite, id: retry.id, decision: "Approved", actorId: chief }, 403);
+    await approve();
+    assert.equal(decision().approvedActorId, mira);
+    await send(queued, 403);
+    const dispatch = { ...retry, type: "simulateUncertainDispatch" };
+    const competing = await Promise.all([send(dispatch, null), send(dispatch, null)]);
+    assert.deepEqual(competing.map(r => r.status).sort(), [200, 409]);
+    const attempt = decision().attempt;
+    await send(chiefMode);
+    const verify = { type: "verifyDispatch", group: kite, id: retry.id };
+    await send({ ...verify, confirmed: true }, 400);
+    await send(verify, 409);
+    const waiting = version;
+    await login(0, await app.restart());
+    assert.equal(version, waiting);
+    assert.equal(decision().status, "Verify");
+    assert.deepEqual(decision().attempt, attempt);
+    assert.equal(decision().receipt, undefined);
+    await send(retry, 403);
+    await send(dispatch, 403);
+    await send(verify, 409);
+    confirmed.add(attempt.id);
+    const checks = await Promise.all([send(verify, null), send(verify, null)]);
+    assert.deepEqual(checks.map(r => r.status).sort(), [200, 409]);
+    await login(0, await app.restart());
+    await send(verify, 409);
+    await send(retry, 403);
+    assert.deepEqual(grants(), fixed);
+    assert.equal([...team().history, ...team().requests].filter(r => r.receipt).length, 1);
+    assert.deepEqual(decision().receipt, { actor: state.agentIds.indexOf(mira), at: attempt.at, dryRun: true });
+    assert.equal(version - firstVersion, 10);
+    console.log("M01 fixed grants, one Mira receipt", Math.round(performance.now() - started),
+      "ms,", version - firstVersion, "workspace updates");
     await send({ type: "finish", group: paused });
     await send({ type: "nextTask", group: paused });
     await send({ type: "nextTask", group: extra });

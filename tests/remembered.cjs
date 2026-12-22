@@ -114,8 +114,7 @@ module.exports = async function remembered({
     await project(5, "dryRun", { ...old, delegated }, 403);
   const fresh = await approve(5);
   assert.notEqual(fresh.id, old.id);
-  const race = await Promise.all([false, true].map(delegated =>
-    project(5, "dryRun", { ...fresh, delegated }, null)));
+  const race = await Promise.all([1, 2].map(() => project(5, "dryRun", fresh, null)));
   assert.deepEqual(race.map(r => r.status).sort(), [200, 409]);
   await reopen();
   await project(5, "dryRun", fresh, 403);

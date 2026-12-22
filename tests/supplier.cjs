@@ -69,7 +69,9 @@ async function run() {
     await act("coordinate", { mode: "leader", lead: 2 });
     assert.deepEqual(use(), pending);
     await send(pending, 403);
-    await approve();
+    const queuedApproval = { id: pending.id, decision: "Approved" };
+    await act("decide", queuedApproval, 403);
+    await act("decide", { ...queuedApproval, actorId: state.agentIds[2] });
     await send({ ...pending, delegated: true }, 403);
     const reviewed = team().requests[0];
     await act("editProposal", { id: reviewed.id, revision: reviewed.revision,
@@ -163,9 +165,9 @@ async function run() {
       await project(1, "dryRun", { id: old.id, payload: old.payload, delegated }, 403);
     const contact = state.groups[1].requests[0];
     await project(1, "decide", { id: contact.id, decision: "Approved" });
-    const attempt = { id: contact.id, payload: contact.payload, delegated: true };
-    const attempts = await Promise.all([true, false].map(delegated =>
-      project(1, "dryRun", { ...attempt, delegated }, null)));
+    const attempt = { id: contact.id, payload: contact.payload, delegated: false };
+    await project(1, "dryRun", { ...attempt, delegated: true }, 403);
+    const attempts = await Promise.all([1, 2].map(() => project(1, "dryRun", attempt, null)));
     assert.deepEqual(attempts.map(r => r.status).sort(), [200, 409]);
     await login(await app.restart());
     await project(1, "dryRun", attempt, 403);

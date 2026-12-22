@@ -1,7 +1,7 @@
 const start = require("../server.cjs");
 const { once } = require("node:events");
 const fs = require("node:fs");
-module.exports = async function fixture(comparison) {
+module.exports = async function fixture(comparison, confirmedAttempts) {
   const dir = fs.mkdtempSync(
     require("node:path").join(require("node:os").tmpdir(), "zoke-"),
   );
@@ -16,7 +16,7 @@ module.exports = async function fixture(comparison) {
         db.close();
       }
     }
-    server = start(dir, 0, comparison);
+    server = start(dir, 0, comparison, confirmedAttempts);
     await once(server, "listening");
     return "http://127.0.0.1:" + server.address().port + "/";
   }

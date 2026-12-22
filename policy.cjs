@@ -42,7 +42,7 @@ function resolveCommand(s, input) {
     c.actor = agentIndex(s, c.actor);
   if (c.type === "group" && Array.isArray(c.ids))
     c.ids = c.ids.map(id => agentIndex(s, id));
-  if (["group", "coordinate"].includes(c.type) && "lead" in c)
+  if (["group", "coordinate", "reviewLeadership"].includes(c.type) && "lead" in c)
     c.lead = agentIndex(s, c.lead);
   if (c.type === "message" && typeof c.room === "string" && /^[ag].{36}$/.test(c.room)) {
     const ref = c.room.slice(1);
@@ -111,6 +111,8 @@ function quoteRevision(s, payload) {
 function upgradeDrafts(s) {
   for (const g of s.groups) {
     for (const r of [...(g.requests || []), ...(g.history || [])]) {
+      // Older approvals did not identify the executor. Never infer one from a name.
+      if (r.status === "Approved" && !r.approvedActorId) r.status = "Stale";
       if (Object.hasOwn(r, "draftId")) continue;
       if (r.revision !== s.revision && ["Pending", "Approved"].includes(r.status))
         r.status = "Stale";
@@ -287,11 +289,11 @@ function worker(scope, current) {
         // Refresh only stale items. Keep decisions, receipts and handoff
         // restrictions on every other item, including terminal ones.
         g.requests = g.requests.map(r => r.status === "Stale"
-          ? pendingRequest(current, g, g.supplierTask ? drafts[0] : r, r)
+          ? pendingRequest(current, g, g.supplierTask && r.quoteRevision !== s.revision ? drafts[0] : r, r)
           : r);
       }
     },
-    dryRun(id, payload) {
+    dryRun(id, payload, uncertain = false) {
       if (g.supplierTask) requireReview(current, g);
       const coordinator = leader(g);
       requireThat(coordinator !== null &&
@@ -299,10 +301,17 @@ function worker(scope, current) {
       const r = findRequest(g, id);
       requireThat(
         r.status === "Approved" &&
+          r.approvedActorId === (s.agentIds?.[actor] ?? actor) &&
           currentDraft(s, r) &&
           (current.now || Date.now)() < r.expiresAt &&
           equal(r.payload, payload),
       );
+      if (uncertain) {
+        requireThat(current.confirmedAttempts && g.supplierTask && payload.kind === "contact");
+        r.status = "Verify";
+        r.attempt = { id: randomUUID(), at: (current.now || Date.now)() };
+        return;
+      }
       // Terminal local receipt. There is deliberately no network or tool dispatch.
       r.status = "Used";
       r.receipt = { actor, at: (current.now || Date.now)(), dryRun: true };
@@ -355,7 +364,7 @@ function supplierAccess(current, g) {
 function startSupplier(current, group, duration) {
   const g = current.state.groups[group];
   requireThat(!g.supplierTask?.active &&
-    !g.requests?.some(r => ["Pending", "Approved"].includes(r.status)), 409);
+    !g.requests?.some(r => ["Pending", "Approved", "Verify"].includes(r.status)), 409);
   const file = current.workspace + "/suppliers";
   if (duration === "project") g.supplierGrant = { group, actor: 1, file };
   if (duration === "task") {
@@ -574,6 +583,13 @@ function command(current, input) {
       check("group");
       group().saved = true;
       break;
+    case "reviewLeadership": {
+      check("group", "mode", "lead");
+      const g = group(), candidate = { ...g };
+      coordination(candidate, c.mode, c.lead);
+      const person = i => i === null ? null : { id: s.agentIds[i], name: s.agents[i][0] };
+      return { from: person(leader(g)), to: person(leader(candidate)) };
+    }
     case "coordinate": {
       check("group", "mode", "lead");
       const g = group(),
@@ -582,6 +598,8 @@ function command(current, input) {
       const after = leader(g);
       if (before === after) break;
       delete g.delegate;
+      for (const r of g.requests || [])
+        if (r.status === "Approved") r.status = "Stale";
       if (before !== null && !g.ids.includes(before)) g.ids.push(before);
       const update =
         after === null
@@ -667,18 +685,27 @@ function command(current, input) {
       break;
     }
     case "decide": {
-      check("group", "id", "decision");
+      const explicit = Object.hasOwn(c, "actorId");
+      check("group", "id", "decision", ...(explicit ? ["actorId"] : []));
+      if (explicit) requireThat(typeof c.actorId === "string" && c.decision === "Approved", 400);
       const r = findRequest(group(), c.id);
       requireThat(r.status === "Pending" && currentDraft(s, r), 409);
       requireThat(["Approved", "Declined"].includes(c.decision), 400);
       if (c.decision === "Approved" && group().supplierTask)
         requireReview(current, group());
+      if (c.decision === "Approved") {
+        const g = group(), lead = leader(g);
+        // Pending proposals survive a transfer. An old implicit approval
+        // must not silently select the new coordinator.
+        requireThat(explicit || !s.agentIds || r.leaderId === s.agentIds[lead]);
+        const actor = explicit ? agentIndex(s, c.actorId) : lead;
+        requireThat(index(lead, s.agents) && (actor === lead || actor === g.delegate));
+        r.approvedActorId = s.agentIds?.[actor] ?? actor;
+        r.approvedRevision = r.revision;
+      }
       r.status = c.decision;
       r.decidedAt = (current.now || Date.now)();
-      if (r.status === "Approved") {
-        r.approvedRevision = r.revision;
-        r.expiresAt = r.decidedAt + 3600000;
-      }
+      if (r.status === "Approved") r.expiresAt = r.decidedAt + 3600000;
       break;
     }
     case "renew": {
@@ -702,11 +729,22 @@ function command(current, input) {
       r.status = "Revoked";
       break;
     }
+    case "verifyDispatch": {
+      check("group", "id");
+      const r = findRequest(group(), c.id);
+      requireThat(r.status === "Verify", 409);
+      // Only trusted simulator evidence can resolve a lost acknowledgement.
+      requireThat(current.confirmedAttempts?.has(r.attempt.id), 409);
+      r.receipt = { actor: agentIndex(s, r.approvedActorId), at: r.attempt.at, dryRun: true };
+      r.status = "Used";
+      break;
+    }
+    case "simulateUncertainDispatch":
     case "dryRun": {
       check("group", "id", "payload", "delegated");
       requireThat(bool(c.delegated), 400);
       const g = group();
-      agent(c.delegated ? g.delegate : leader(g)).dryRun(c.id, c.payload);
+      agent(c.delegated ? g.delegate : leader(g)).dryRun(c.id, c.payload, c.type === "simulateUncertainDispatch");
       break;
     }
     default:

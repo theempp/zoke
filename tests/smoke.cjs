@@ -143,6 +143,8 @@ const { chromium } = require("playwright");
       const after = await snapshot();
       const { delegate, ...previous } = before.groups[1];
       assert.equal(delegate, 1);
+      assert.equal(previous.requests[1].status, "Approved");
+      previous.requests[1].status = "Stale";
       assert.deepEqual(after.groups[1], { ...previous, lead: 1 });
       assert.deepEqual(after.groups[0], before.groups[0]);
       assert.deepEqual(after.messages.g1.slice(0, -1), before.messages.g1);
@@ -179,7 +181,7 @@ const { chromium } = require("playwright");
       assert.equal(joint.lead, null);
       assert.deepEqual(
         joint.requests.map((r) => r.status),
-        ["Declined", "Approved", "Declined"],
+        ["Declined", "Stale", "Declined"],
       );
       await click("Reuse team");
       if ((await mode.inputValue()) !== "collaborative") throw Error("default");
@@ -246,7 +248,10 @@ const { chromium } = require("playwright");
       await click("Collaborative");
       await mode.selectOption("chief");
       await click("Save changes");
+      await click("Request fresh decisions");
       await click("Inbox");
+      await click("Publish a post · Pending");
+      await click("Approve this action");
       await click("Publish a post · Approved");
       await click("Dry run once");
       await click("Publish a post · Used");
