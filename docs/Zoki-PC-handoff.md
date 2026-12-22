@@ -36,4 +36,17 @@ The [supplier API regression](../tests/supplier.cjs) runs against the normal SQL
 5. Send `finish` or `cancel` to close a task. Reads stop immediately. A project grant survives closure and restart. Send `nextTask` with just the same group number to start fresh. The server rechecks the researcher, membership, file and profile. Previous requests move to history. The new task inherits no approvals, delegation, assignments or checkpoint.
 6. Send `withdraw` for the project even between tasks to remove its grant. A new task-only grant also replaces an existing project grant. Turning off the researcher's profile source clears all their supplier grants, including idle ones. Re-enabling it restores none.
 
-The original sample uses profile-only quote access in Kite until the workspace starts its first scoped supplier task. After that, reads require an active task in the selected project. Existing tasks without a duration retain one-task access. Group numbers are stable because groups can only be appended until reset. Remembered access across projects remains comparison-only.
+The original sample uses profile-only quote access in Kite until the workspace starts its first scoped supplier task or the owner opts into remembered supplier access. After that, reads require an active task in the selected project. Existing tasks without a duration retain one-task access. Group numbers are stable because groups can only be appended until reset.
+
+### Optional remembered supplier access
+
+Remembered access starts off. Only the signed-in owner can opt in. Enabling quote access on a profile or changing conversation memory never grants cross-project access. The [remembered access tests](../tests/remembered.cjs) exercise these commands through the default server.
+
+| Owner command | Effect |
+| --- | --- |
+| `rememberSupplierAccess` with `actor: 1`, `file: "<workspace-id>/suppliers"` and `consent: true` | Save permission for this researcher and this fictional file across existing and future projects in the workspace. The server returns the ID in `state.rememberedSupplier.id`. Consent alone starts no task. |
+| `nextTask` with `group` | Prefer an independent project grant. Otherwise use current consent for eligible projects where researcher 1 is a member. Each task stays bound to the grant it started with. |
+| `withdraw` with `group` | Stop this project's work and exclude it from the current consent, including between tasks. Choosing a task-only grant also excludes the project from automatic reuse. Other projects keep their permissions. |
+| `revokeRememberedAccess` with the current consent `id` | Stop every task using that consent, clear its checkpoint and result, and invalidate pending and approved requests. Keep receipts, independent task and project grants, and conversation memory intact. |
+
+Explicitly consenting again creates a new ID and a new set of eligible projects. Prior exclusions apply only to the consent they were made under. Old tasks and decisions stay closed. Each new read and dry run checks the active task, project membership, file and profile again. Contact still requires its own exact, single-use approval.

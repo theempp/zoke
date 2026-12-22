@@ -22,11 +22,11 @@ async function run() {
     if (res.headers.has("set-cookie")) cookie = res.headers.get("set-cookie").split(";")[0];
     return { data, status: res.status };
   }
-  async function login(address) {
+  async function login(address, account = 0) {
     url = address;
     guard.allow(url);
     cookie = "";
-    const [name, password] = app.users[0];
+    const [name, password] = app.users[account];
     await request("/api/login", { name, password });
     base = (await request("/api/session")).data.base;
     await request(base + "/state");
@@ -201,6 +201,13 @@ async function run() {
     await act("research", {}, 403);
     await act("nextTask", {}, 403);
     console.log("Project boundaries, restart, new task, downgrade and revocation passed", guard.verify());
+
+    await require("./remembered.cjs")({
+      send, project, allow, profile, quotes, file,
+      state: () => state,
+      reopen: async (account = 0) => login(await app.restart(), account),
+    });
+    console.log("Remembered consent, independent revocation and retries passed", guard.verify());
   } finally {
     await app.close();
   }

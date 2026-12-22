@@ -84,14 +84,17 @@ function worker(scope, current) {
   const canReadQuotes = () => {
     if (s.agents[actor][3] !== true) return false;
     const job = g.supplierTask;
-    // Preserve the original sample's profile-only access before first use.
-    if (!job) return group === 0 && !s.groups.some(team => team.supplierTask);
-    return job.active && job.id === taskId && job.actor === actor &&
-      job.file === workspace + "/suppliers" && g.ids.includes(actor) &&
-      (job.group ?? 0) === group && (group === 0 || g.project === true) &&
-      (job.duration === "project"
-        ? projectAllowed(current, group)
-        : job.duration === "task" || (group === 0 && job.duration === undefined));
+    // Once scoped access is used, revocation must never restore the
+    // original sample's profile-only quote access.
+    if (!job) return group === 0 && !Object.hasOwn(s, "rememberedSupplier") &&
+      !s.groups.some(team => team.supplierTask);
+    if (!job.active || job.id !== taskId || job.actor !== actor ||
+        (job.group ?? 0) !== group || !supplierEligible(current, group, job))
+      return false;
+    if (job.duration === "remember")
+      return rememberedAllowed(current, group) && job.consentId === s.rememberedSupplier.id;
+    if (job.duration === "project") return projectAllowed(current, group);
+    return job.duration === "task" || (group === 0 && job.duration === undefined);
   };
   const preference = actor === 0 && s.memory ? "Short summaries" : null;
   return {
@@ -185,13 +188,36 @@ function worker(scope, current) {
 }
 // Group slots are append-only until workspace reset. Kite is the built-in
 // project and predates the project flag on owner-created groups.
-function projectAllowed(current, group) {
+function supplierEligible(current, group, grant) {
   const g = current.state.groups[group];
-  const grant = g.supplierGrant;
   return (group === 0 || g.project === true) &&
-    grant?.group === group && grant.actor === 1 && g.ids.includes(grant.actor) &&
+    grant?.actor === 1 && g.ids.includes(grant.actor) &&
     grant.file === current.workspace + "/suppliers" &&
     current.state.agents[grant.actor][3] === true;
+}
+
+function projectAllowed(current, group) {
+  const grant = current.state.groups[group].supplierGrant;
+  return grant?.group === group && supplierEligible(current, group, grant);
+}
+
+function rememberedAllowed(current, group) {
+  const consent = current.state.rememberedSupplier;
+  return supplierEligible(current, group, consent) &&
+    !consent.excludedGroups.includes(group);
+}
+
+// A narrower local choice must not fall back to the workspace consent.
+function excludeRemembered(current, group) {
+  if (rememberedAllowed(current, group))
+    current.state.rememberedSupplier.excludedGroups.push(group);
+}
+
+function revokeRemembered(s) {
+  // null distinguishes revoked consent from an untouched legacy workspace.
+  s.rememberedSupplier = null;
+  for (const g of s.groups)
+    if (g.supplierTask?.duration === "remember") invalidateSupplier(g, true);
 }
 
 function supplierAccess(current, g) {
@@ -209,7 +235,10 @@ function startSupplier(current, group, duration) {
     !g.requests?.some(r => ["Pending", "Approved"].includes(r.status)), 409);
   const file = current.workspace + "/suppliers";
   if (duration === "project") g.supplierGrant = { group, actor: 1, file };
-  else delete g.supplierGrant;
+  if (duration === "task") {
+    delete g.supplierGrant;
+    excludeRemembered(current, group);
+  }
   if (g.requests) (g.history ??= []).push(...g.requests);
   delete g.requests;
   delete g.delegate;
@@ -218,6 +247,8 @@ function startSupplier(current, group, duration) {
     id: randomUUID(), active: true, actor: 1, group, file,
     duration, stage: "ready",
   };
+  if (duration === "remember")
+    g.supplierTask.consentId = current.state.rememberedSupplier.id;
   supplierAccess(current, g);
 }
 
@@ -256,27 +287,49 @@ function command(current, c) {
       current,
     );
   switch (c.type) {
+    case "rememberSupplierAccess": {
+      check("actor", "file", "consent");
+      requireThat(c.consent === true && c.actor === 1 &&
+        c.file === current.workspace + "/suppliers" && s.agents[1][3] === true);
+      requireThat(!s.rememberedSupplier, 409);
+      s.rememberedSupplier = {
+        id: randomUUID(), actor: c.actor, file: c.file,
+        grantedAt: (current.now || Date.now)(), excludedGroups: [],
+      };
+      break;
+    }
+    case "revokeRememberedAccess": {
+      check("id");
+      requireThat(s.rememberedSupplier && s.rememberedSupplier.id === c.id);
+      revokeRemembered(s);
+      break;
+    }
     case "grant": {
       check("group", "file", "duration");
-      const g = group();
-      requireThat(c.file === current.workspace + "/suppliers" &&
-        g.ids.includes(1) && s.agents[1][3] === true);
-      requireThat((c.group === 0 || g.project === true) &&
-        ["task", "project"].includes(c.duration));
+      group();
+      requireThat(["task", "project"].includes(c.duration) &&
+        supplierEligible(current, c.group, { actor: 1, file: c.file }));
       startSupplier(current, c.group, c.duration);
       break;
     }
     case "nextTask": {
       check("group");
-      group();
-      requireThat(projectAllowed(current, c.group));
-      startSupplier(current, c.group, "project");
+      const g = group();
+      // Bind the task to exactly one source of authority for its lifetime.
+      if (g.supplierGrant) {
+        requireThat(projectAllowed(current, c.group));
+        startSupplier(current, c.group, "project");
+      } else {
+        requireThat(rememberedAllowed(current, c.group));
+        startSupplier(current, c.group, "remember");
+      }
       break;
     }
     case "withdraw": {
       check("group");
       const g = group();
-      requireThat(g.supplierTask?.active || g.supplierGrant);
+      requireThat(g.supplierTask?.active || g.supplierGrant || rememberedAllowed(current, c.group));
+      excludeRemembered(current, c.group);
       delete g.supplierGrant;
       invalidateSupplier(g, true);
       break;
@@ -366,6 +419,7 @@ function command(current, c) {
       s.agents[i] = [c.name, c.role, c.task, c.source];
       s.colors[i] = c.color;
       if (i === 1 && !c.source) {
+        if (s.rememberedSupplier) revokeRemembered(s);
         for (const g of s.groups) {
           delete g.supplierGrant;
           invalidateSupplier(g, true);
