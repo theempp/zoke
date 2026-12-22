@@ -6,7 +6,7 @@ Goal: changing leaders cannot silently authorize an old command or duplicate a s
 
 | Owner | Last verified | Next action |
 | --- | --- | --- |
-| PC backend | Assigned · codex/zoki-backend 536a948, same code as e623fd0 | One writer in a separate checkout. Run baseline and isolate leadership with grants unchanged in tests/identities.cjs. Own policy.cjs, server.cjs, persistence and backend tests. |
+| PC backend | Chat launched in isolated checkout · tests pending · codex/zoki-backend 536a948, same code as e623fd0 | One writer in a separate checkout. Run baseline and isolate leadership with grants unchanged in tests/identities.cjs. Own policy.cjs, server.cjs, persistence and backend tests. |
 | Mac Home | codex/zoke-home-study 0dfde9e, Glass sample at 69f7450 | Check local edits and branch first. Review sample Home at desktop and mobile widths against docs/home-study.md. Report one issue or recommendation before building. |
 | Project Control | main · this record | Reconcile checkpoints and flag conflicts. Keep live integration, event feed, deployment and SDK changes on hold. |
 
