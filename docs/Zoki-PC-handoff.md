@@ -6,9 +6,9 @@ PC checkout → verify offline isolation → install pinned SDK under `compariso
 
 | Checkpoint | What to do |
 |---|---|
-| Transfer | For a fresh checkout, run `git clone AYZO2-PC.bundle AYZO2` beside the bundle. For an existing checkout, fetch its main branch from the bundle and reconcile local work without overwriting it. |
-| Environment | Identify the PC operating system, Node, Chrome and Playwright. [Comparison instructions](../comparison/README.md) currently assume macOS. On Windows replace the sandbox launcher and verify equivalent outbound blocking for child processes, loopback access and the guard probe before replay. |
-| SDK | Verify compatibility and pin the package in an isolated comparison manifest and lockfile on the PC. Keep keys, tracing, real services, model spend and external actions off. |
+| Transfer | Use the [Windows instructions](../comparison/Windows.md) for a separate checkout of `codex/windows-comparison`. Preserve existing work. |
+| Environment | Identify the PC operating system, Node, Chrome and Playwright. Run `node comparison/windows.cjs` in a disconnected Windows guest after checking child-process blocking, loopback and the guard. |
+| SDK | Restore the pinned SDK from the comparison lockfile only in the PC staging guest. Keep keys, tracing, real services, model spend and external actions off. |
 | Evidence | Run the baseline tests and both replay orders. Compare events, permissions, recovery, receipts and browser results. A blocked SDK run is incomplete. The draft adapter uses a fake model and Zoke checkpoints. Native SDK pause/resume needs a separate test. |
 
 ## Earlier proposal, pending decisions

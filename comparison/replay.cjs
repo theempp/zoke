@@ -417,7 +417,15 @@ async function run() {
     );
     assert.equal(receipts.length, spec.expected.receipts);
     assert.equal(receipts[0].id, changed.id);
-    observe("race", { statuses, receipts: receipts.length });
+    assert.equal(receipts[0].receipt.dryRun, true);
+    assert.equal(receipts[0].payload.kind, "contact");
+    assert.equal(receipts[0].payload.recipient, spec.recipient);
+    observe("race", {
+      statuses,
+      receipts: receipts.length,
+      kind: receipts[0].payload.kind,
+      dryRun: receipts[0].receipt.dryRun,
+    });
     begin(
       "K",
       "12 foreign paths, files and decisions denied, stale and invalid sessions blocked",

@@ -224,6 +224,12 @@ function create(adapter, now = () => fixture.time, observe = () => {}) {
             result.supplier === fixture.expected.supplier &&
               result.totalCents === fixture.expected.totalCents,
           );
+          observe("comparison", {
+            quantity: fixture.quantity,
+            shippingCents: fixture.revisionShippingCents,
+            supplier: result.supplier,
+            totalCents: result.totalCents,
+          });
           delete j.checkpoint;
           j.stage = "review";
         }

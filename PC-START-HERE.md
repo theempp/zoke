@@ -1,8 +1,8 @@
 # Continue Zoki (AYZO2) on Enzo’s Windows 11 PC
 
-The implementation plan is approved. Begin execution now on `codex/windows-comparison` in https://github.com/theempp/zoke.git. Preserve local work and use a separate worktree if needed. No bundle is required.
+The approved plan was completed on `codex/windows-comparison` in https://github.com/theempp/zoke.git. Preserve local work and use a separate worktree if needed. No bundle is required.
 
-Read any applicable AGENTS.md, then docs/Zoki-PC-handoff.md, comparison/Windows.md, comparison/README.md and README.md. Use the Windows instructions for platform-specific steps. The Mac baseline passed all 12 JavaScript scenarios. Windows and SDK execution remain unverified.
+Read any applicable AGENTS.md, then docs/Zoki-PC-handoff.md, comparison/Windows.md, comparison/README.md and README.md. Use the Windows instructions for platform-specific steps. The Mac baseline passed all 12 JavaScript scenarios. See the [Windows results and recommendation](comparison/README.md) before repeating the checks below.
 
 1. Inspect the PC, existing checkout and available virtualization. Install missing development prerequisites. Use a disposable Windows guest for testing. Keep the host connected.
 2. Follow comparison/Windows.md to stage dependencies, disconnect the guest and verify isolation. Require local connections to work and external connections from child processes to be blocked. Stop replay if isolation is uncertain.

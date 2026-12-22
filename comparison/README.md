@@ -1,10 +1,28 @@
 # Zoke offline comparison
 
-Run `npm run compare` from AYZO2 on macOS with Node 26, Playwright and local Chrome. The comparison runs under `sandbox-exec` and never installs dependencies. Exit 0 means the two runs agree, 1 indicates a test failure and 2 indicates a missing SDK. Run the ordinary v0.4 regression tests with `comparison/offline.sh npm test`.
+**Keep JavaScript pending review.** The SDK is isolated under `comparison/` on the Windows PC. The root application has no SDK dependency. Use the [Windows guest procedure](Windows.md) for the paired run.
 
-**Current decision** — Keep the existing JavaScript workflow while the SDK is unavailable. The SDK adapter is a draft. No SDK behavior, package compatibility or maintenance advantage has been verified. Stage the pinned SDK and its lockfile separately under this directory before testing it. The root app has no SDK dependency.
+## Windows findings · 22 December 2026
+
+The test guest ran Windows 11 build 26100.10253 with Node 26.15.1, npm 11.21.3, Playwright 1.66.1 and Chrome 159.0.8154.113. Networking was disabled when each replay guest started. Loopback worked in parent and child processes. Both received `ENETUNREACH` for external IPv4 and IPv6 probes.
+
+| Check | Result |
+|---|---|
+| Workspace | Started on loopback with fictional logins. Checked setup, Projects, Team access and Inbox, signed out and stopped the server. |
+| Baseline | Four regression programs and 11 unit tests passed. JavaScript passed 24/24 across two orders. The absent SDK produced 24 blocked entries and exit 2. |
+| Paired run | 48/48 passed, zero blocked, exit 0. Each engine matched the baseline across 387 events per run, including permissions, state fingerprints and recovery. |
+| Browser | Both engines passed at 1440 × 930 and 390 × 930 with 12 account switches per replay and zero unexpected Node TCP or page requests. |
+| Case J | North Mill won at $425 for 50 shirts including $25 shipping. After the leader and recipient changed, the old approval failed. Two simultaneous attempts to use the new approval returned 200 and 409. One dry-run contact receipt survived restart and retry. |
+
+The decision screenshots matched byte for byte at both widths. The file-access screenshots differed only on a blurred background button below the dialog. The suite compares behavior and layout checks. Screenshot hashes were checked separately.
+
+**Case D diagnosis.** Revoking access before the specialist read caused the SDK to wrap Zoke’s `Denied` in `ToolCallError`. The server returned 500 instead of 409. The adapter now rethrows only the underlying Zoke exception from that wrapper. A separate offline check preserved genuine 403 and 409 denials and left a lookalike error wrapped.
+
+**Maintenance.** The JavaScript adapter has 13 nonblank, non-comment lines versus 76 for the SDK. The separate lockfile adds 27 installed packages, including Agents SDK 0.25.0 and its peer Zod 4.6.7. Both paths rely on Zoke for checkpoints, permission checks and retry protection. The scripted SDK showed no recovery advantage here. Test native SDK pause and resume separately before considering a switch.
 
 ## Reproduce the checks
+
+On macOS use `npm run compare` for the JavaScript baseline under `sandbox-exec` with Node 26, Playwright and local Chrome. Run the ordinary v0.4 regression tests with `comparison/offline.sh npm test`. Keep SDK installation on the Windows PC. The launcher exits 0 for matching runs, 1 for failure and 2 for an incomplete comparison.
 
 - The server receives the comparison option only from a test fixture. The default workspace started by `npm start` retains its original grant behavior. Each fixture uses a temporary SQLite directory, four fictional accounts and a loopback port. The fixture deletes the temporary store when it closes.
 - The test runner starts JavaScript then SDK, followed by SDK then JavaScript in new processes. It compares state fingerprints and event sequences after each pass. The fixture freezes business time, request IDs, replies and file data. Sessions and passwords stay random and out of reports. A blocked SDK entry never counts as a pass.
@@ -24,5 +42,3 @@ The macOS sandbox denies outbound non-loopback connections to the runner and its
 Based on AYZO2 v0.4 at `dc21758`. The comparison reuses the owner commands and approval rules in policy.cjs. No old profile grant is converted into a remembered grant. The file picker, research controls and recipient edit are rehearsal controls. The shared dialog keyboard handler now cycles focus inside an open dialog.
 
 Checked against [Zoke design library](../references/README.md) entries **Visual system**, **Projects and chat** and **Home**. The file and decision dialogs keep the white surface, dark labels and single blue action at 390 × 930 and 1440 × 930. The group keeps the roster and message thread. Home shows the latest research result per project. The existing v0.4 supplier card remains separate from the simulated Drive task.
-
-For Windows 11 use the [disconnected guest instructions](Windows.md).

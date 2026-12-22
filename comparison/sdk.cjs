@@ -1,8 +1,10 @@
 // The runner stops at each specialist result. On resume, reconstruct the
 // task from the server checkpoint, never replay an old tool result or scope.
+const { Denied } = require("../policy.cjs");
 const {
   Agent,
   Runner,
+  ToolCallError,
   Usage,
   tool,
   setTracingDisabled,
@@ -55,11 +57,20 @@ module.exports = async function sdk({ delegate, checkpoint, observe }) {
   });
   const runner = new Runner({ tracingDisabled: true });
   if (checkpoint) observe("resume");
-  const run = await runner.run(
-    coordinator,
-    checkpoint ? "Resume with revised shipping" : "Compare 50 shirts",
-    { maxTurns: 1 },
-  );
+  let run;
+  try {
+    run = await runner.run(
+      coordinator,
+      checkpoint ? "Resume with revised shipping" : "Compare 50 shirts",
+      { maxTurns: 1 },
+    );
+  } catch (error) {
+    // Preserve only genuine policy errors, never a model-provided status.
+    if (error instanceof ToolCallError && error.error instanceof Denied) {
+      throw error.error;
+    }
+    throw error;
+  }
   const result = JSON.parse(run.finalOutput);
   if (!result.supplier) {
     observe("pause");
