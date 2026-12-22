@@ -2,7 +2,7 @@
 
 ## 22 December 2026 · PC and Mac regroup
 
-Use main for coordination. Fetch origin and read this record from any checkout with `git show origin/main:docs/Zoke-regroup.md`. Run `$zoke-regroup` in the meeting chat. This record supersedes the open leadership question and dirty checkout note in the Home study at 363a140. It covers four recent project chats on two hosts plus Git checkpoints. It does not establish the state of every remote working directory.
+Use main for coordination. Fetch origin and read this record from any checkout with `git show origin/main:docs/Zoke-regroup.md`. Run `$regroup` in the meeting chat. This record supersedes the open leadership question and dirty checkout note in the Home study at 363a140. It covers four recent project chats on two hosts plus Git checkpoints. It does not establish the state of every remote working directory.
 
 ### Shared decisions
 
@@ -22,3 +22,9 @@ Glass is approved. Home comes first, one screen at a time on desktop and mobile.
 One PC backend chat owns policy.cjs, server.cjs, persistence and regression tests from e623fd0 in a dedicated worktree. Keep design and comparison chats read-only on those files. Before starting, check the remote tip and current tests. Reconcile AGENTS.md and this record deliberately at integration. Do not merge full historical branches to recover individual notes.
 
 Test one supplier task across a leadership change. Cancel must preserve authority. Confirm must reject queued commands from the former leader. Restart must preserve pending decisions, require fresh approval for a new actor and produce only one dry-run receipt on retry. Measure transaction count and elapsed time against the same fixture before optimizing. Defer the proposed event feed until this contract is verified. No new implementation started at this meeting.
+
+## 22 December 2026 · Regroup follow-up
+
+Reviewed four accessible PC and Mac project chats and fetched Git tips. The comparison checkout and screen worktree are clean. The PC listener process is present. End-to-end Telegram delivery remains unverified. The previous Mac audit and archived Windows prototype are historical evidence only.
+
+Keep one PC backend writer on codex/zoki-backend at e623fd0. The recommendation is unchanged, with a narrower first test. In tests/identities.cjs, access is revoked before leadership changes. The test covers stale access, competing retries and restart, but cannot isolate the effect of a leadership change alone. Keep access constant and test cancel, confirm and queued actions. Require fresh approval for the new actor, retained history and a single receipt across restart. Then measure latency and database writes on that scenario, address demonstrated bottlenecks and expose verified events to Glass Home. No feature work or regression rerun this meeting.

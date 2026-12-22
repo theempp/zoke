@@ -1,4 +1,0 @@
-interface:
-  display_name: "Zoke Regroup"
-  short_description: "Reconcile chats, Git versions and backend priorities"
-  default_prompt: "Use $zoke-regroup to debrief Zoke, reconcile parallel work and recommend one backend milestone."

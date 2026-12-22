@@ -1,5 +1,5 @@
 ---
-name: zoke-regroup
+name: regroup
 description: Run Enzo’s Zoke cross-chat meeting on requests to regroup, debrief, sync PC and Mac, checkpoint parallel work or reconcile conflicting versions. Use for project coordination and drift recovery, not ordinary feature edits.
 ---
 
