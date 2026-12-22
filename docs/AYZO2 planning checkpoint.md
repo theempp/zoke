@@ -1,6 +1,6 @@
 # AYZO2 · Interview checkpoint · 21 December 2026
 
-**Paused at question 12.** Keep Grok Bot as the reference. Ask one short question at a time in a pop-up with the recommended choice first. Planning only. No implementation, migration, live operations or pilots. Dicktator is a separate agency.
+**Decision 15 settled.** Enzo authorized a local, clickable workspace and landing draft with fictional data. Keep Grok Bot as a reference. Ask one short question at a time with the recommendation first. No migration, live operations or pilots. Dicktator remains separate.
 
 AYZO2 helps someone go from “I have an idea” to a useful result with a team they create. A beginner can get advice or discover a direction. A person with a specific job can get straight to work. Keep the next action obvious, use plain language and reveal details when needed.
 
@@ -19,6 +19,10 @@ AYZO2 helps someone go from “I have an idea” to a useful result with a team 
 | 9. Workspace-wide suggestions | Wherever + opens, use that person’s approved memories, preferences, rules, projects and ongoing work across their workspace. Keep the four testers separate. |
 | 10. Job-specific access | A new specialist can read the job, selected project sources and relevant approved preferences. It must ask before expanding access. |
 | 11. Self-directed setup | Users learn by experimenting. They choose how to configure agents, install and use skills, connect tools and organize work. Chief teaches when asked. No preset team leader was chosen. |
+| 12. Group chat first | Start a group chat, select agents and describe the job. Saving the team for later is optional. |
+| 13. Team coordination | Collaborative is the default. Users can switch to Team leader and choose a member, switch to Chief, or return to Collaborative at any time. |
+| 14. Leader authority | Team leaders can assign tasks, coordinate agents and request revisions independently. They must get user approval before spending money, publishing anything or contacting anyone outside the team. |
+| 15. Automatic handoff | When leadership changes, the new leader inherits the conversation, assignments, progress and pending decisions automatically. The former leader stays as a regular team member. |
 
 **The key distinction.** A person could open + inside a clothing project and see a suggestion for their real estate work. This decision covers how AYZO suggests work. Seeing a suggestion gives the new specialist no additional access. Keep account access, permission to take external actions, approval of an exact draft and approval of each lasting memory separate.
 
@@ -54,11 +58,6 @@ Research is complete. See the [guide comparison](AYZO2%20guide%20comparison.md) 
 
 ## Still open
 
-- **Question 12 (unanswered).** How should users bring agents together for a job?
-  - **A (recommended).** Start a group chat, add agents, describe how they should work together and optionally save the team for reuse.
-  - **B.** Create a reusable team and define roles before starting.
-  - **C.** Mention agents in any chat for a single task.
-- Team leadership remains open. Do not assume Chief leads.
-- Define Chief’s limits, naming, profiles, cross-project membership, solo, duo, trio and superhero behavior, and team handoffs.
+- Define Chief’s limits, naming, profiles, cross-project membership, solo, duo, trio and superhero behavior, and cross-team handoffs.
 - Decide how reminders and approvals appear, how to capture, redact and retain media, and how to report bugs privately.
 - Select the first pilot job, models, provider budgets, connectors, voice behavior, reliability checks, migration list and release milestones. The founder brief in the original AYZO repository retains earlier project history.

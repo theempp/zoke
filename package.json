@@ -1,0 +1,12 @@
+{
+  "name": "zoke-local-preview",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "test": "node --check preview/app.js && node --check preview/icons.js && node tests/smoke.cjs",
+    "captures": "node tests/smoke.cjs --captures"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

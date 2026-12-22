@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Zoke · A workspace for your AI team</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      color: #f8f9ff;
+      background: #0d111a;
+      --blue: #9fbfff;
+    }
+    header {
+      background: none;
+      border-color: #ffffff20;
+      padding: 22px 6%;
+    }
+    header a:hover,
+    footer a:hover {
+      background: #ffffff15;
+    }
+    header .logo:hover {
+      background: none;
+    }
+    header .logo svg {
+      color: #aaccff;
+    }
+    .hero {
+      padding: 85px 6% 100px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(
+        ellipse 76% 60% at 80% 83%,
+        #204fa966,
+        transparent
+      );
+    }
+    .intro {
+      max-width: 1220px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 5%;
+      align-items: center;
+    }
+    h1 {
+      font-size: clamp(56px, 5.8vw, 90px);
+      line-height: 0.98;
+      letter-spacing: -0.066em;
+      margin: 26px 0;
+    }
+    em {
+      font-style: normal;
+      color: #a7caff;
+    }
+    p {
+      font-size: 19px;
+      line-height: 1.5;
+      color: #b3bbca;
+      max-width: 415px;
+    }
+    .light {
+      color: #101722;
+      background: #f5f8ff;
+      padding: 16px 21px;
+      margin: 18px 0;
+      border-radius: 30px;
+    }
+    .light:hover {
+      background: #bad5ff;
+    }
+    small {
+      color: #adb9d1;
+    }
+    picture {
+      display: block;
+      margin-right: -22%;
+      transform: perspective(1800px) rotateY(-8deg) rotateZ(1.5deg);
+      border: 1px solid #ffffff40;
+      padding: 9px;
+      border-radius: 25px;
+      background: #ffffff12;
+      box-shadow: 0 32px 100px #02060d88;
+    }
+    img {
+      display: block;
+      width: 100%;
+      border-radius: 16px;
+    }
+    section {
+      padding: 70px 6%;
+      border-top: 1px solid #ffffff26;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6%;
+      max-width: 1220px;
+      margin: auto;
+    }
+    h2 {
+      font-size: 32px;
+      letter-spacing: -1.2px;
+      margin: 18px 0;
+    }
+    .steps p {
+      font-size: 17px;
+    }
+    footer {
+      padding: 48px 6%;
+      background: #171e2a;
+    }
+    footer p {
+      max-width: 560px;
+      font-size: 16px;
+    }
+    .platform {
+      border: 1px solid #ffffff35;
+      padding: 15px 22px;
+      border-radius: 16px;
+      min-width: 154px;
+    }
+    @media (max-width: 850px) {
+      header {
+        padding: 17px 5%;
+      }
+      header a {
+        font-size: 13px;
+        padding: 8px;
+      }
+      .intro,
+      .steps {
+        display: block;
+      }
+      .hero {
+        padding: 36px 6% 55px;
+      }
+      h1 {
+        font-size: clamp(48px, 11vw, 70px);
+      }
+      picture {
+        margin: 38px 0 0;
+        transform: none;
+      }
+      p {
+        font-size: 17px;
+      }
+      section {
+        padding: 38px 6%;
+      }
+      .steps div {
+        margin-bottom: 30px;
+      }
+      .platform {
+        min-width: 0;
+        flex: 1;
+        padding: 12px;
+      }
+    }
+  </style>
+  <header>
+    <a href="index.html" class="logo">Zoke</a>
+    <div class="row">
+      <a href="#steps">How it works</a><a href="#download">Downloads</a>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="intro">
+      <div>
+        <small>Private browser preview</small>
+        <h1>Give your<br />AI team <em>a job.</em></h1>
+        <p>
+          Pick your agents, follow their work in one feed and make the calls
+          that need you.
+        </p>
+        <a class="light" href="app.html#start">Try the sample workspace</a>
+        <small>Fictional project · No sign-in required</small>
+      </div>
+      <picture
+        ><source media="(max-width:540px)" srcset="workspace390.png" />
+        <img
+          src="workspace1440.png"
+          alt="Mira asks for a missing shipping cost in the Kite launch feed."
+      /></picture>
+    </div>
+  </div>
+  <section id="steps">
+    <div class="steps">
+      <div>
+        <small>01 / Start a project</small>
+        <h2>Describe the job.</h2>
+        <p>
+          Try a first run of 50 shirts. Ask a researcher to compare three
+          suppliers and choose which quotes to share.
+        </p>
+      </div>
+      <div>
+        <small>02 / Work together</small>
+        <h2>Bring in a planner.</h2>
+        <p>
+          Start a group chat to work out how delivery dates affect the launch.
+          Save the team for the next drop.
+        </p>
+      </div>
+      <div>
+        <small>03 / Make a decision</small>
+        <h2>Check the numbers.</h2>
+        <p>
+          Fill in a missing shipping cost and see which quote wins. Approve the
+          draft or send it back for changes.
+        </p>
+      </div>
+    </div>
+  </section>
+  <footer id="download" class="row spread wrap">
+    <div>
+      <h2>Zoke for desktop</h2>
+      <p>
+        Installers are still in development. The sample workspace runs in your
+        browser and stores changes on this device.
+      </p>
+    </div>
+    <div class="row">
+      <div class="platform">macOS<small>Coming later</small></div>
+      <div class="platform">Windows<small>Coming later</small></div>
+    </div>
+    <a href="app.html#start">Try the sample workspace</a>
+  </footer>
+  <script src="icons.js"></script>
+  <script>
+    document
+      .querySelector(".logo")
+      .insertAdjacentHTML(
+        "afterbegin",
+        `<svg aria-hidden="true" width="36" height="36" viewBox="-25 -25 50 50" fill="currentColor">${Array.from({ length: 6 }, (_, i) => `<ellipse cy="-11" rx="8" ry="12" transform="rotate(${60 * i}) rotate(28 0 -11)"/>`).join("")}<circle r="13"/><g fill="#101722"><ellipse cx="-4" rx="2.1" ry="3.9"/><ellipse cx="4" rx="2.1" ry="3.9"/></g></svg>`,
+      );
+    document
+      .querySelectorAll('a[href="app.html#start"]')
+      .forEach((a) => a.insertAdjacentHTML("beforeend", icons.ArrowRight));
+  </script>
+</html>

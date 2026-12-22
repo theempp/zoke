@@ -2,7 +2,7 @@
 
 AYZO2 helps people find an idea, learn how to pursue it and put AI agents to work on it. The same product supports starting a business, building a personal project, learning a skill or making something creative.
 
-**Eleven decisions settled.** Users direct setup and can ask Chief for guidance. New specialists can read their job, selected project sources and relevant approved preferences. They must ask before reading more. See the [planning checkpoint](AYZO2%20planning%20checkpoint.md) for question 12 on forming teams. Planning only.
+**Fifteen decisions settled.** Users direct setup and can ask Chief for guidance. Specialists start with job-specific access. Users form groups in chat and can save teams. Collaborative is the default. Users can switch to Team leader and choose a member, switch to Chief, or return to Collaborative at any time. Team leaders can assign tasks, coordinate agents and request revisions independently. They must get user approval before spending money, publishing anything or contacting anyone outside the team. When leadership changes, the new leader inherits the conversation, assignments, progress and pending decisions automatically. The former leader stays as a regular team member. The [local prototype](../preview/app.html) uses fictional data. See the [checkpoint](AYZO2%20planning%20checkpoint.md).
 
 # In scope
 
@@ -42,7 +42,7 @@ AYZO2 helps people find an idea, learn how to pursue it and put AI agents to wor
 
 # Open questions
 
-- What information can a new agent read by default once the user chooses a job? Access to connected apps and permission to act remain separate. How should Home display pending decisions and reminders?
+- Access to connected apps and permission to act remain separate. How should Home display pending decisions and reminders?
 
 - How should names, roles, Chief, team sizes, tools and approved memories work when one agent joins several projects?
 
