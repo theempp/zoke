@@ -7,35 +7,10 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const initial = () => ({
-  agents: [
-    ["Chief", "Personal assistant", "Help me decide what to do next"],
-    ["Mira", "Researcher", "Compare three suppliers"],
-    ["Otis", "Launch planner", "Plan the first drop"],
-    ["Lumi", "Designer", "Prepare three shirt colors"],
-  ],
-  groups: [
-    {
-      name: "Kite launch",
-      ids: [1, 2, 3],
-      job: "Plan our first run of 50 shirts.",
-      saved: true,
-    },
-  ],
-  messages: {},
-  price: null,
-  approved: false,
-  revision: 1,
-  notes: [],
-  reminder: true,
-  memory: false,
-  colors: [0, 1, 2, 3],
-});
-const key = "zoke.sample.v1";
-let s = JSON.parse(localStorage.getItem(key) || "null") || initial(),
+let s,
+  account,
   page = "Home",
   room = "g0";
-const save = () => localStorage.setItem(key, JSON.stringify(s));
 const btn = (text, action, cls = "", icon = "") =>
   `<button class="${cls}" type="button" onclick="${action}">${icons[icon] || ""}${text}</button>`;
 const round = (icon, title, action) =>
@@ -64,16 +39,15 @@ const meeting = () =>
     ? `<article><small>Reminder</small><h3>Launch check-in</h3><div class="row line">${icons.CalendarDays} Friday at 10 AM</div>${btn("Open project", "chat('g0')", "", "MessageCircle")}${btn("Dismiss", "dismiss()", "muted")}</article>`
     : "";
 function dismiss() {
-  s.reminder = false;
-  render();
+  commit({ type: "settings", memory: s.memory, reminder: false });
 }
 const status = () =>
   s.approved ? "Approved" : s.price === null ? "Needs input" : "Review draft";
 function feed() {
   return `<article><div class="row">${idline(1)}<b class="tag">${status()}</b></div>
 <div class="post"><small>Kite launch</small><h2>Three suppliers for the first drop</h2><p>${s.price === null ? "I compared quotes for 50 shirts. North Mill has the lowest base price, but I still need its shipping cost." : recommend()}</p></div>
-<img class="banner" src="shirts.svg" alt="Kite shirt samples in ivory, blue and navy">
-<div class="row spread wrap" style="margin-top:18px">${btn("Thread · " + (s.messages.t || []).length, "chat('t')", "", "MessageCircle")}${btn(s.approved ? "View decision" : "Compare quotes", "review()", "primary", "ArrowRight")}</div></article>
+<img class="banner" src="${account.base}/thumbnail" alt="Kite shirt samples in ivory, blue and navy">
+<div class="row wrap"><a href="${account.base}/attachment" onclick="showMedia(event)">Quote sheet</a><a href="${account.base}/recording" onclick="showMedia(event)">Sample audio</a></div><div class="row spread wrap" style="margin-top:18px">${btn("Thread · " + (s.messages.t || []).length, "chat('t')", "", "MessageCircle")}${btn(s.approved ? "View decision" : "Compare quotes", "review()", "primary", "ArrowRight")}</div></article>
 <article><div class="row">${idline(2)}<small>Kite launch</small></div><h2 class="post">First drop schedule</h2><p>Allow two weeks for production and three days to check the fit and photograph each color.</p>${btn("Discuss the plan", "chat('g0')", "soft", "MessageCircle")}</article>`;
 }
 function go(p) {
@@ -82,7 +56,6 @@ function go(p) {
   window.scrollTo(0, 0);
 }
 function render() {
-  save();
   $("header").innerHTML =
     `<a href="index.html" class="logo">${face()}Zoke</a><nav>${Object.entries({
       Home: "House",
@@ -94,7 +67,7 @@ function render() {
       .map(([p, k]) => btn(p, "go('" + p + "')", page === p ? "blue" : "", k))
       .join(
         "",
-      )}</nav><div class="row"><small>Local sample</small>${round("Settings", "Settings", "settings()")}</div>`;
+      )}</nav><div class="row"><small id="identity">${account.name}</small><small id="saving" role="status">${outstanding ? "Saving…" : ""}</small>${round("Settings", "Settings", "settings()")}</div>`;
   const body = {
     Home: () =>
       s.groups
@@ -105,7 +78,7 @@ function render() {
         )
         .join("") + feed(),
     Projects: () =>
-      `<article>${btn("New project", "group([],true)", "blue", "Plus")}<hr><h2>Kite launch</h2><p>50 shirts · 3 colors</p><div class="row wrap">${[1, 2, 3].map(avatar).join("")}${btn("Project chat", "chat('g0')", "blue", "MessageCircle")}</div></article>` +
+      `<article>${btn("Search workspace", "searchWorkspace()", "soft") + btn("New project", "group([],true)", "blue", "Plus")}<hr><h2>Kite launch</h2><p>50 shirts · 3 colors</p><div class="row wrap">${[1, 2, 3].map(avatar).join("")}${btn("Project chat", "chat('g0')", "blue", "MessageCircle")}</div></article>` +
       feed() +
       s.groups
         .slice(1)
@@ -188,22 +161,20 @@ function profile(i, job = "") {
         ? "<small>Permanent personal assistant</small>"
         : field("Role", "role", role)) +
       field("Assignment", "task", task) +
-      check(
-        "source",
-        "Include Kite supplier quotes",
-        source || (i === 1 && source === undefined),
-      ) +
+      check("source", "Include Kite supplier quotes", source) +
       "<small>Job only unless selected. No connected apps or external actions.</small>",
     fresh ? "Create agent" : "Save profile",
     (d) => {
-      s.agents[n] = [
-        d.get("name"),
-        d.get("role") || role,
-        d.get("task"),
-        d.has("source"),
-      ];
-      s.colors[n] = Number(d.get("color"));
       if (fresh) page = "Agents";
+      return commit({
+        type: "profile",
+        agent: n,
+        name: d.get("name"),
+        role: d.get("role") || role,
+        task: d.get("task"),
+        source: d.has("source"),
+        color: Number(d.get("color")),
+      });
     },
   );
 }
@@ -254,24 +225,6 @@ function coordination(data) {
 function coordinator(g) {
   return g.mode === "chief" ? 0 : g.mode === "leader" ? g.lead : null;
 }
-function changeCoordinator(i, next) {
-  const g = s.groups[i];
-  const before = coordinator(g);
-  const after = coordinator(next);
-  // Work, decisions and the conversation belong to the group, never to a leader.
-  Object.assign(g, next);
-  if (before === after) return;
-  if (before !== null && !g.ids.includes(before)) g.ids.push(before);
-  const update =
-    after === null
-      ? "The team now works collaboratively."
-      : s.agents[after][0] + " now coordinates this team.";
-  const previous =
-    before === null
-      ? ""
-      : " " + s.agents[before][0] + " remains a team member.";
-  (s.messages["g" + i] ??= []).push({ reply: true, text: update + previous });
-}
 function editMode(i) {
   const g = s.groups[i];
   modal(
@@ -279,7 +232,7 @@ function editMode(i) {
     coordinationFields +
       "<small>Changing leaders keeps the conversation, assignments, progress and decisions together. The outgoing leader stays on the team.</small>",
     "Save changes",
-    (data) => changeCoordinator(i, coordination(data)),
+    (data) => commit({ type: "coordinate", group: i, ...coordination(data) }),
   );
   setupModes(g);
 }
@@ -319,15 +272,19 @@ function group(ids = [], project = false) {
           : "Choose at least two agents.";
         return false;
       }
-      s.groups.push({
-        project,
-        name: d.get("name"),
-        ids: members,
-        ...coordination(d),
-        job: d.get("job"),
-        saved: d.has("save"),
-      });
-      chat("g" + (s.groups.length - 1));
+      const nextRoom = "g" + s.groups.length;
+      return commit(
+        {
+          type: "group",
+          project,
+          name: d.get("name"),
+          ids: members,
+          ...coordination(d),
+          job: d.get("job"),
+          saved: d.has("save"),
+        },
+        () => chat(nextRoom),
+      );
     },
   );
   setupModes();
@@ -335,7 +292,7 @@ function group(ids = [], project = false) {
 const groupAction = (g, i) =>
   g.saved
     ? btn("Reuse team", `group(s.groups[${i}].ids)`)
-    : btn("Save team", `s.groups[${i}].saved=true;render()`);
+    : btn("Save team", `commit({type:'saveTeam',group:${i}})`);
 const groupCard = (g, i) =>
   `<article><h3>${esc(g.name)}</h3><p>${esc(g.job)}</p>${btn("Open chat", `chat('g${i}')`, "soft", "MessageCircle")}${groupAction(g, i)}</article>`;
 const teams = () =>
@@ -350,52 +307,32 @@ function chat(r) {
   room = r;
   go("Chats");
 }
-const sampleRequests = [
-  ["Spend $20", "Pay North Mill $20 USD for one sample shirt."],
-  [
-    "Publish a post",
-    "Publish on the public Kite page",
-    "Our first collection comes in ivory, blue and navy.",
-  ],
-  [
-    "Contact a supplier",
-    "Email samples@northmill.example",
-    "Can you confirm shipping for 50 shirts?",
-  ],
-];
 function rehearse(i) {
-  const g = s.groups[i];
-  const id = coordinator(g);
-  if (id === null || g.requests) return;
-  const member = g.ids.find((n) => n !== id);
-  const leader = s.agents[id][0];
-  const log = (s.messages["g" + i] ??= []);
-  if (member !== undefined) {
-    const name = s.agents[member][0];
-    g.assignment = {
-      assignee: member,
-      task: "First draft",
-      progress: "Revision requested",
-    };
-    for (const text of [
-      `Assigned the first draft to ${name}.`,
-      `Scheduled a team review after ${name} finishes.`,
-      `Asked ${name} to revise the draft before review.`,
-    ])
-      log.push({ reply: true, text: leader + " · Sample work — " + text });
+  commit({ type: "rehearse", group: i });
+}
+const decisionStatus = (r) =>
+  r.status === "Approved" && r.expiresAt <= Date.now() ? "Expired" : r.status;
+async function showAccess(group) {
+  modal(
+    "Team access",
+    '<p>Members can read this group’s job and conversation. Connected apps and external tools are off.</p><div id="access">Checking permissions…</div>',
+  );
+  const box = $("#access");
+  try {
+    const members = await request(account.base + "/access?group=" + group);
+    box.innerHTML = members
+      .map(
+        (a) =>
+          `<hr><b>${esc(a.name)}</b>${a.coordinates ? " · Coordinator" : ""}<small>${a.quotes ? "Can read Kite quotes" : "No quote access"}${a.preference ? " · Short summaries" : ""}</small>`,
+      )
+      .join("");
+  } catch {
+    box.textContent = "Couldn’t check access. Reload and try again.";
   }
-  g.requests = sampleRequests.map(([title, detail, copy]) => ({
-    leader,
-    title,
-    detail,
-    copy,
-    status: "Pending",
-  }));
-  render();
 }
 function requestList(g, i) {
   if (!g.requests) return "";
-  return `<article><h3>${esc(g.name)} · Sample requests</h3><small>Requested by ${esc(g.requests[0].leader)}. Each decision applies only to that action.</small>${g.requests.map((r, j) => btn(esc(r.title) + " · " + r.status, `reviewAction(${i},${j})`, "tile", r.status === "Pending" ? "Clock" : "ChevronRight")).join("")}</article>`;
+  return `<article><h3>${esc(g.name)} · Sample requests</h3><small>Requested by ${esc(g.requests[0].leader)}. Each decision applies only to that action.</small>${g.requests.map((r, j) => btn(esc(r.title) + " · " + decisionStatus(r), `reviewAction(${i},${j})`, "tile", r.status === "Pending" ? "Clock" : "ChevronRight")).join("")}</article>`;
 }
 function leaderPanel(g, i) {
   if (g.requests) {
@@ -408,38 +345,72 @@ function leaderPanel(g, i) {
     const pending = g.requests.filter((r) => r.status === "Pending").length;
     return (
       `<article><h3>Work in progress</h3><small>${owner} · ${pending} pending</small>${task ? `<hr><b>${esc(task.task)} · ${esc(s.agents[task.assignee][0])}</b><small>${esc(task.progress)}</small>` : ""}</article>` +
-      requestList(g, i)
+      requestList(g, i) +
+      (lead !== null && g.requests.some((r) => r.status === "Stale")
+        ? btn("Request fresh decisions", "rehearse(" + i + ")", "blue")
+        : "")
     );
   }
   if (!["leader", "chief"].includes(g.mode)) return "";
   return `<article><h3>Leader permissions</h3><p>Leaders can assign tasks, coordinate teammates and ask for revisions. Spending, publishing and contacting anyone outside the team need your approval.</p><small>Try a fictional Kite launch. No external actions will run.</small>${btn("Simulate leader actions", `rehearse(${i})`, "blue tile", "ArrowRight")}</article>`;
 }
 function reviewAction(i, j) {
-  const r = s.groups[i].requests[j],
-    pending = r.status === "Pending";
+  const g = s.groups[i],
+    r = g.requests[j],
+    pending = r.status === "Pending",
+    approved = decisionStatus(r) === "Approved";
+  const details = Object.entries(r.payload)
+    .map(
+      ([key, value]) =>
+        `<p><b>${esc(key === "amountCents" ? "Amount" : key[0].toUpperCase() + key.slice(1))}</b><br>${esc(key === "amountCents" ? money(value / 100) : value)}</p>`,
+    )
+    .join("");
+  const canRun =
+    approved && coordinator(g) !== null && Date.now() < r.expiresAt;
   modal(
     esc(r.title),
-    `<p>Requested by ${esc(r.leader)} for ${esc(s.groups[i].name)}</p><p>${esc(r.detail)}</p>${r.copy ? `<blockquote>${esc(r.copy)}</blockquote>` : ""}<small>Local sample · ${r.status}. Nothing will be paid, published or sent.</small>${pending ? btn("Decline", `decideAction(${i},${j},false)`, "tile") : ""}`,
+    `<p>Requested by ${esc(r.leader)} for ${esc(g.name)}</p>${details}<small>${decisionStatus(r)} · Approval lasts one hour and covers one dry run. Nothing is paid, published or sent.</small>` +
+      (decisionStatus(r) === "Expired" && coordinator(g) !== null
+        ? btn(
+            "Request new approval",
+            `commit({type:'renew',group:${i},id:'${r.id}'})`,
+            "blue",
+          )
+        : pending
+          ? btn("Decline", `decideAction(${i},${j},false)`, "tile")
+          : approved
+            ? `<p>Valid until ${new Date(r.expiresAt).toLocaleString()}</p>` +
+              btn(
+                "Revoke approval",
+                `commit({type:'revoke',group:${i},id:'${r.id}'})`,
+                "soft",
+              ) +
+              (canRun
+                ? btn("Dry run once", `dryRun(${i},${j})`, "primary")
+                : "")
+            : ""),
     pending ? "Approve this action" : "",
-    () => {
-      decideAction(i, j, true);
-      return false;
-    },
+    () => decideAction(i, j, true),
   );
 }
 function decideAction(i, j, approved) {
-  const r = s.groups[i].requests[j];
-  if (r.status !== "Pending") return;
-  r.status = approved ? "Approved" : "Declined";
-  dialog.close();
-  render();
+  return commit({
+    type: "decide",
+    group: i,
+    id: s.groups[i].requests[j].id,
+    decision: approved ? "Approved" : "Declined",
+  });
+}
+function dryRun(i, j) {
+  const { id, payload } = s.groups[i].requests[j];
+  return commit({ type: "dryRun", group: i, id, payload, delegated: false });
 }
 function chats() {
   const index = Number(room.slice(1)),
     agent = room.startsWith("a") ? s.agents[index] : null,
     g = room.startsWith("g") ? s.groups[index] : null;
   return `<article><div class="row">${agent ? idline(index) : `<div class="grow"><h2>${g ? esc(g.name) : "Supplier thread"}</h2><small>${(g ? [...new Set(g.mode === "chief" ? [...g.ids, 0] : g.ids)] : [1]).map((i) => esc(s.agents[i][0])).join(", ")}</small></div>`}</div><hr>
- ${g ? modeButton(g, index) : ""}
+ ${g ? modeButton(g, index) + btn("Team access", `showAccess(${index})`, "soft tile") : ""}
  ${g ? esc(g.job) : agent ? esc(agent[2]) : "1. Collected three quotes.<br>2. Compared quantities and shipping.<br>3. " + status()}
  ${room === "t" || room === "g0" ? btn("Supplier quotes", "review()", "tile", "FolderOpen") : ""}
  <div class="messages">${(s.messages[room] || []).map((m) => `<div class="${m.reply ? "soft" : "bubble"}">${esc(m.text)}</div>`).join("")}</div>
@@ -448,21 +419,9 @@ function chats() {
 function send(e) {
   e.preventDefault();
   const text = e.target.querySelector("input").value;
-  const log = (s.messages[room] ??= []);
-  log.push({ text });
-  if (room === "a0")
-    log.push({
-      reply: true,
-      text: /group|team/i.test(text)
-        ? "Choose New group chat, pick two agents and tell them how to split the work. Save the team to use it again."
-        : s.price === null
-          ? "Start with the missing shipping cost in Inbox. Open the comparison and enter a sample amount to see the total."
-          : "Open the supplier comparison in Inbox. Check the totals and decide whether to revise or approve the draft.",
-    });
-  if (room === "a0" && s.memory)
-    log.at(-1).text = log.at(-1).text.split(". ")[0] + ".";
-  render();
-  $(" .row input[aria-label=Message]").focus();
+  commit({ type: "message", room, text }, () =>
+    $("input[aria-label=Message]").focus(),
+  );
 }
 const money = (v) => "$" + v.toFixed(2);
 const quotes = () => [
@@ -500,14 +459,17 @@ function review() {
         ? ""
         : "Approve version " + s.revision,
     (d) => {
-      if (missing) {
-        s.price = Number(d.get("price"));
-        save();
-        render();
-        review();
-        return false;
-      }
-      s.approved = true;
+      return missing
+        ? commit(
+            {
+              type: "quote",
+              price: Number(d.get("price")),
+              note: null,
+              revision: s.revision,
+            },
+            review,
+          )
+        : commit({ type: "approveDraft", revision: s.revision });
     },
   );
 }
@@ -519,25 +481,32 @@ function revise() {
       "<small>A new version requires fresh approval.</small>",
     "Save revision",
     (d) => {
-      s.price = Number(d.get("price"));
-      s.notes.push("v" + ++s.revision + " · " + d.get("note"));
-      s.approved = false;
+      return commit({
+        type: "quote",
+        price: Number(d.get("price")),
+        note: d.get("note"),
+        revision: s.revision,
+      });
     },
   );
 }
 function settings() {
   modal(
-    "Sample settings",
+    account.name + " · Local sample",
     btn("Set up your workspace", "welcome()", "tile", "CircleHelp") +
-      "<p>Use fictional details only. This browser stores your changes locally.</p>" +
+      "<p>Use fictional details only. Changes are saved to your private workspace on this Mac.</p>" +
       check("reminder", "Show Friday reminder", s.reminder) +
       check("memory", "Remember a preference for short summaries", s.memory) +
       "<small>Sample preference only. No model, device alerts or connected apps.</small><hr>" +
+      btn("Sign out", "signOut()", "blue") +
       btn("Reset sample data", "resetSample()", "soft", "RotateCcw"),
     "Save settings",
     (d) => {
-      s.memory = d.has("memory");
-      s.reminder = d.has("reminder");
+      return commit({
+        type: "settings",
+        memory: d.has("memory"),
+        reminder: d.has("reminder"),
+      });
     },
   );
 }
@@ -549,17 +518,11 @@ function welcome() {
       '<label>Start with<select name="start"><option>Kite launch</option><option>New project</option><option>New agent</option></select></label>',
     "Continue",
     (d) => {
-      s.agents[0][0] = d.get("chief");
-      render();
-      if (d.get("start") === "New project") {
-        group([], true);
-        return false;
-      }
-      if (d.get("start") === "New agent") {
-        add();
-        return false;
-      }
-      page = "Home";
+      return commit({ type: "rename", name: d.get("chief") }, () => {
+        if (d.get("start") === "New project") group([], true);
+        else if (d.get("start") === "New agent") add();
+        else go("Home");
+      });
     },
   );
 }
@@ -569,15 +532,9 @@ function resetSample() {
     "<p>This removes your local edits, agents and conversations.</p>",
     "Restore original sample",
     () => {
-      s = initial();
       page = "Home";
       room = "g0";
+      return commit({ type: "reset" });
     },
   );
-}
-render();
-
-if (location.hash === "#start") {
-  welcome();
-  history.replaceState(null, "", location.href.split("#")[0]);
 }

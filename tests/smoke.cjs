@@ -3,8 +3,11 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const fixture = await require("./fixture.cjs")();
+  const { url, users } = fixture;
   try {
-    const p = await browser.newPage();
+    const context = await browser.newContext();
+    const p = await context.newPage();
     p.setDefaultTimeout(5000);
     p.on("requestfailed", (r) => {
       // Chrome may cancel the speculative desktop fallback on mobile.
@@ -15,11 +18,11 @@ const { chromium } = require("playwright");
         r.failure()?.errorText === "net::ERR_ABORTED"
       )
         return;
-      console.error("Failed resource", r.url(), r.failure());
+      console.error("Failed resource", r.method(), r.url(), r.failure());
       process.exitCode = 1;
     });
     p.on("request", (r) => {
-      if (!r.url().startsWith("file:") && !r.url().startsWith("data:")) {
+      if (!r.url().startsWith(url) && !r.url().startsWith("data:")) {
         console.error("Unexpected network request");
         process.exitCode = 1;
       }
@@ -28,16 +31,31 @@ const { chromium } = require("playwright");
       console.error(e);
       process.exitCode = 1;
     });
-    const url =
-      "file://" + require("path").resolve(__dirname, "../preview") + "/";
+
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
     const fill = (label, val) => p.getByLabel(label, { exact: true }).fill(val);
-    for (const width of [1440, 390]) {
+    for (const [i, [name, password]] of users.entries()) {
+      const width = i % 2 ? 390 : 1440;
       await p.setViewportSize({ width, height: 930 });
       await p.goto(url + "app.html");
-      await p.evaluate(() => localStorage.clear());
-      await p.reload();
+
+      await fill("Username", name);
+      await fill("Password", password);
+      await click("Sign in");
+      await p.locator("#identity").waitFor();
+      assert.equal(await p.locator("#identity").innerText(), name);
+      await p.locator(".banner").evaluate((img) => img.decode());
+      require("node:fs").mkdirSync("private", { recursive: true });
+      await p.screenshot({ path: "private/v04-home" + width + ".png" });
+      await p.getByText("Quote sheet", { exact: true }).click();
+      await p.locator("#sheet").getByText(new RegExp(name)).waitFor();
+      await p.keyboard.press("Escape");
+      await p.getByText("Sample audio", { exact: true }).click();
+      await p.waitForFunction(
+        () => document.querySelector("audio")?.duration === 1,
+      );
+      await p.keyboard.press("Escape");
       if (captures)
         await p.screenshot({
           path: __dirname + "/../preview/workspace" + width + ".png",
@@ -82,6 +100,7 @@ const { chromium } = require("playwright");
       await p.locator('select[name="lead"]').selectOption("2");
       await click("Save changes");
       await click("Save team");
+      await p.evaluate(() => pending);
       await p.reload();
       await click("Chats");
       await click("Kite production");
@@ -97,6 +116,7 @@ const { chromium } = require("playwright");
       await click("Decline");
       await click("Publish a post · Pending");
       await click("Approve this action");
+      await p.evaluate(() => pending);
       await p.reload();
       await click("Inbox");
       await click("Spend $20 · Declined");
@@ -108,16 +128,22 @@ const { chromium } = require("playwright");
       await click("Chats");
       await click("Kite production");
       const snapshot = () =>
-        p.evaluate(() => JSON.parse(localStorage.getItem("zoke.sample.v1")));
+        p.evaluate(async () => {
+          await pending;
+          return (await request(account.base + "/state")).state;
+        });
       const before = await snapshot();
       await click("Team leader · Otis");
       await p.locator('select[name="lead"]').selectOption("1");
       await click("Save changes");
+      await p.evaluate(() => pending);
       await p.reload();
       await click("Chats");
       await click("Kite production");
       const after = await snapshot();
-      assert.deepEqual(after.groups[1], { ...before.groups[1], lead: 1 });
+      const { delegate, ...previous } = before.groups[1];
+      assert.equal(delegate, 1);
+      assert.deepEqual(after.groups[1], { ...previous, lead: 1 });
       assert.deepEqual(after.groups[0], before.groups[0]);
       assert.deepEqual(after.messages.g1.slice(0, -1), before.messages.g1);
       await p
@@ -179,6 +205,7 @@ const { chromium } = require("playwright");
       await p.keyboard.press("Escape");
       await click("Projects");
       await p.getByText("Project A").waitFor();
+      await p.evaluate(() => pending);
       await p.goto(url + "index.html");
       const selectedImage = await p
         .locator("picture img")
@@ -202,12 +229,78 @@ const { chromium } = require("playwright");
         throw Error("landing");
       await p.getByText("Downloads").click();
       await p.getByText("Try the sample workspace").last().click();
-      await p.getByText("Local sample").waitFor();
+      await p.locator("#identity").waitFor();
       await click("Continue");
       await p.getByRole("heading", { name: "Home" }).waitFor();
-      console.log(width, "OK");
+      await click("Projects");
+      await click("Search workspace");
+      await fill("Projects, agents, messages and notes", "sample order.");
+      await click("Search");
+      await p
+        .locator("#results")
+        .getByText("Please check the sample order.")
+        .waitFor();
+      await p.keyboard.press("Escape");
+      await click("Chats");
+      await click("Kite production");
+      await click("Collaborative");
+      await mode.selectOption("chief");
+      await click("Save changes");
+      await click("Inbox");
+      await click("Publish a post · Approved");
+      await click("Dry run once");
+      await click("Publish a post · Used");
+      assert.equal(await p.getByText("Dry run once").count(), 0);
+      await p.keyboard.press("Escape");
+      await click("Chats");
+      await click("Kite launch");
+      await click("Team access");
+      await p.getByText("No quote access").first().waitFor();
+      await p.keyboard.press("Escape");
+      await p
+        .getByRole("button", { name: "Mira Researcher", exact: true })
+        .first()
+        .click();
+      await p.getByLabel("Include Kite supplier quotes").check();
+      await click("Save profile");
+      await click("Team access");
+      await p.getByText("Can read Kite quotes").waitFor();
+      await p.keyboard.press("Escape");
+      await click("Collaborative");
+      await mode.selectOption("chief");
+      await click("Save changes");
+      await click("Simulate leader actions");
+      await click("Spend $20 · Pending");
+      await click("Approve this action");
+      await click("Spend $20 · Approved");
+      await p.screenshot({ path: "private/v04-review" + width + ".png" });
+      await click("Revoke approval");
+      await click("Spend $20 · Revoked");
+      assert.equal(await p.getByText("Dry run once").count(), 0);
+      await p.keyboard.press("Escape");
+      await click("Home");
+      const other = await p.context().newPage();
+      await other.goto(url);
+      await other.locator("#identity").waitFor();
+      await click("Chats");
+      await fill("Message", "Saved in first tab");
+      await click("Send message");
+      await p.evaluate(() => pending);
+      await other.getByRole("button", { name: "Dismiss", exact: true }).click();
+      await other.getByText("Another tab saved changes first.").waitFor();
+      await other.getByText("Reload saved work").click();
+      await other.getByText("Launch check-in").waitFor();
+      await other.getByRole("button", { name: "Chats", exact: true }).click();
+      await other.getByText("Saved in first tab").waitFor();
+      await click("Settings");
+      await click("Sign out");
+      await p.getByLabel("Username").waitFor();
+      await other.getByLabel("Username").waitFor();
+      await other.close();
+      console.log(name, width, "OK");
     }
   } finally {
     await browser.close();
+    await fixture.close();
   }
 })();

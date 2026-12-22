@@ -1,0 +1,381 @@
+const { randomUUID } = require("node:crypto");
+const { isDeepStrictEqual: equal } = require("node:util");
+const initial = require("./preview/sample.js");
+class Denied extends Error {
+  constructor(status) {
+    super("Command denied");
+    this.status = status;
+  }
+}
+function requireThat(ok, status = 403) {
+  if (!ok) throw new Denied(status);
+}
+const index = (n, list) => Number.isInteger(n) && n >= 0 && n < list.length;
+const string = (v, max = 90) =>
+  typeof v === "string" && v.trim() && v.length <= max;
+const bool = (v) => typeof v === "boolean";
+function fields(object, keys) {
+  requireThat(equal(Object.keys(object).sort(), keys.sort()), 400);
+}
+function leader(g) {
+  return g.mode === "chief" ? 0 : g.mode === "leader" ? g.lead : null;
+}
+function coordination(g, mode, lead) {
+  requireThat(["chief", "leader", "collaborative"].includes(mode), 400);
+  requireThat(mode === "leader" ? g.ids.includes(lead) : lead === null);
+  Object.assign(g, { mode, lead });
+}
+function log(s, room, text, reply = true) {
+  (s.messages[room] ??= []).push(reply ? { text, reply } : { text });
+}
+function proposals() {
+  return [
+    {
+      title: "Spend $20",
+      payload: {
+        kind: "payment",
+        amountCents: 2000,
+        currency: "USD",
+        payee: "North Mill",
+        purpose: "One sample shirt",
+      },
+    },
+    {
+      title: "Publish a post",
+      payload: {
+        kind: "publish",
+        channel: "Kite page",
+        audience: "Public",
+        content: "Our first collection comes in ivory, blue and navy.",
+      },
+    },
+    {
+      title: "Contact a supplier",
+      payload: {
+        kind: "contact",
+        channel: "Email",
+        recipient: "samples@northmill.example",
+        content: "Can you confirm shipping for 50 shirts?",
+      },
+    },
+  ];
+}
+function findRequest(g, id) {
+  const r = g.requests?.find((r) => r.id === id);
+  requireThat(r, 403);
+  return r;
+}
+
+// Only the server constructs worker identities. A queued job retains its original
+// workspace, group, principal and version. No owner operations are exposed here.
+function worker(scope, current) {
+  const { workspace, version, group, actor } = scope;
+  const s = current.state;
+  requireThat(
+    workspace === current.workspace && version === current.version,
+    403,
+  );
+  requireThat(index(group, s.groups) && index(actor, s.agents));
+  const g = s.groups[group],
+    lead = leader(g);
+  requireThat(g.ids.includes(actor) || actor === lead);
+  const name = s.agents[actor][0];
+  const quotes = group === 0 && s.agents[actor][3] === true;
+  const preference = actor === 0 && s.memory ? "Short summaries" : null;
+  return {
+    access() {
+      return { name, quotes, preference, coordinates: actor === lead };
+    },
+    context() {
+      return structuredClone({
+        job: g.job,
+        assignment: g.assignment,
+        conversation: s.messages["g" + group] || [],
+        pending: (g.requests || [])
+          .filter((r) => r.status === "Pending")
+          .map((r) => r.title),
+        preference,
+      });
+    },
+    source(key) {
+      requireThat(key === "quotes" && quotes);
+      return {
+        northMill: 8,
+        shipping: s.price,
+        ridge: 8.5,
+        ridgeShipping: 12,
+        field: 9,
+        fieldShipping: 0,
+      };
+    },
+    rehearse() {
+      requireThat(actor === lead && !g.requests);
+      const member = g.ids.find((n) => n !== actor);
+      if (member !== undefined) {
+        const assignee = s.agents[member][0];
+        g.delegate = member;
+        g.assignment = {
+          assignee: member,
+          task: "First draft",
+          progress: "Revision requested",
+        };
+        for (const text of [
+          `Assigned the first draft to ${assignee}.`,
+          "Scheduled a team review after " + assignee + " finishes.",
+          `Asked ${assignee} to revise the draft before review.`,
+        ])
+          log(s, "g" + group, name + " · Sample work — " + text);
+      }
+      g.requests = proposals().map((p) => ({
+        ...p,
+        id: randomUUID(),
+        leader: name,
+        revision: s.revision,
+        status: "Pending",
+      }));
+    },
+    dryRun(id, payload) {
+      requireThat(lead !== null && (actor === lead || actor === g.delegate));
+      const r = findRequest(g, id);
+      requireThat(
+        r.status === "Approved" &&
+          r.revision === s.revision &&
+          Date.now() < r.expiresAt &&
+          equal(r.payload, payload),
+      );
+      // Terminal local receipt. There is deliberately no network or tool dispatch.
+      r.status = "Used";
+      r.receipt = { actor, at: Date.now(), dryRun: true };
+    },
+  };
+}
+function command(current, c) {
+  const s = current.state;
+  const check = (...args) => fields(c, ["type", ...args]);
+  const group = () => {
+    requireThat(index(c.group, s.groups));
+    return s.groups[c.group];
+  };
+  const agent = (actor) =>
+    worker(
+      {
+        workspace: current.workspace,
+        version: current.version,
+        group: c.group,
+        actor,
+      },
+      current,
+    );
+  switch (c.type) {
+    case "reset":
+      check();
+      return initial();
+    case "settings":
+      check("memory", "reminder");
+      requireThat(bool(c.memory) && bool(c.reminder), 400);
+      s.memory = c.memory;
+      s.reminder = c.reminder;
+      break;
+    case "rename":
+      check("name");
+      requireThat(string(c.name), 400);
+      s.agents[0][0] = c.name;
+      break;
+    case "profile": {
+      check("agent", "name", "role", "task", "source", "color");
+      const i = c.agent;
+      requireThat(
+        (index(i, s.agents) || i === s.agents.length) &&
+          string(c.name) &&
+          string(c.role) &&
+          string(c.task) &&
+          bool(c.source) &&
+          Number.isInteger(c.color) &&
+          c.color >= 0 &&
+          c.color < 5,
+        400,
+      );
+      requireThat(i !== 0 || c.role === s.agents[0][1]);
+      s.agents[i] = [c.name, c.role, c.task, c.source];
+      s.colors[i] = c.color;
+      break;
+    }
+    case "group": {
+      check("ids", "name", "job", "mode", "lead", "saved", "project");
+      const { ids, name, job, saved, project } = c;
+      requireThat(
+        bool(project) &&
+          bool(saved) &&
+          string(name) &&
+          string(job) &&
+          Array.isArray(ids) &&
+          ids.length >= (project ? 1 : 2) &&
+          new Set(ids).size === ids.length &&
+          ids.every((n) => index(n, s.agents)),
+        400,
+      );
+      const g = { ids, name, job, saved, project };
+      coordination(g, c.mode, c.lead);
+      s.groups.push(g);
+      break;
+    }
+    case "saveTeam":
+      check("group");
+      group().saved = true;
+      break;
+    case "coordinate": {
+      check("group", "mode", "lead");
+      const g = group(),
+        before = leader(g);
+      coordination(g, c.mode, c.lead);
+      const after = leader(g);
+      if (before === after) break;
+      delete g.delegate;
+      if (before !== null && !g.ids.includes(before)) g.ids.push(before);
+      const update =
+        after === null
+          ? "The team now works collaboratively."
+          : s.agents[after][0] + " now coordinates this team.";
+      log(
+        s,
+        "g" + c.group,
+        update +
+          (before === null
+            ? ""
+            : " " + s.agents[before][0] + " remains a team member."),
+      );
+      break;
+    }
+    case "message": {
+      check("room", "text");
+      const { room, text } = c;
+      requireThat(
+        string(text, 500) &&
+          typeof room === "string" &&
+          (room === "t" ||
+            (/^[ag](0|[1-9]\d*)$/.test(room) &&
+              index(
+                Number(room.slice(1)),
+                room[0] === "a" ? s.agents : s.groups,
+              ))),
+        400,
+      );
+      log(s, room, text, false);
+      if (room === "a0") {
+        const answer = /group|team/i.test(text)
+          ? "Choose New group chat, pick two agents and tell them how to split the work. Save the team to use it again."
+          : !s.agents[0][3] ||
+              (!s.groups[0].ids.includes(0) && leader(s.groups[0]) !== 0)
+            ? "Open Inbox to see what needs a decision. You can review the supplier comparison there."
+            : s.price === null
+              ? "Start with the missing shipping cost in Inbox. Open the comparison and enter a sample amount to see the total."
+              : "Open the supplier comparison in Inbox. Check the totals and decide whether to revise or approve the draft.";
+        log(s, room, s.memory ? answer.split(". ")[0] + "." : answer);
+      }
+      break;
+    }
+    case "quote": {
+      check("revision", "price", "note");
+      requireThat(c.revision === s.revision, 409);
+      requireThat(
+        Number.isFinite(c.price) &&
+          c.price >= 0 &&
+          c.price <= 9999 &&
+          Number(c.price.toFixed(2)) === c.price,
+        400,
+      );
+      if (s.price === null) requireThat(c.note === null, 400);
+      else {
+        requireThat(string(c.note), 400);
+        s.notes.push("v" + ++s.revision + " · " + c.note);
+      }
+      s.price = c.price;
+      s.approved = false;
+      for (const g of s.groups)
+        if (g.requests) {
+          for (const r of g.requests)
+            if (["Pending", "Approved"].includes(r.status)) r.status = "Stale";
+        }
+      break;
+    }
+    case "approveDraft":
+      check("revision");
+      requireThat(
+        c.revision === s.revision && s.price !== null && !s.approved,
+        409,
+      );
+      s.approved = true;
+      break;
+    case "rehearse": {
+      check("group");
+      const g = group();
+      if (g.requests?.some((r) => r.status === "Stale")) {
+        (g.history ??= []).push(...g.requests);
+        delete g.requests;
+      }
+      agent(leader(g)).rehearse();
+      break;
+    }
+    case "decide": {
+      check("group", "id", "decision");
+      const r = findRequest(group(), c.id);
+      requireThat(r.revision === s.revision && r.status === "Pending", 409);
+      requireThat(["Approved", "Declined"].includes(c.decision), 400);
+      r.status = c.decision;
+      r.decidedAt = Date.now();
+      if (r.status === "Approved") r.expiresAt = r.decidedAt + 3600000;
+      break;
+    }
+    case "renew": {
+      check("group", "id");
+      const g = group(),
+        r = findRequest(g, c.id);
+      requireThat(
+        leader(g) !== null &&
+          r.status === "Approved" &&
+          r.expiresAt <= Date.now(),
+        409,
+      );
+      (g.history ??= []).push({ ...r, status: "Expired" });
+      g.requests[g.requests.indexOf(r)] = {
+        id: randomUUID(),
+        title: r.title,
+        payload: r.payload,
+        leader: s.agents[leader(g)][0],
+        revision: s.revision,
+        status: "Pending",
+      };
+      break;
+    }
+    case "revoke": {
+      check("group", "id");
+      const r = findRequest(group(), c.id);
+      requireThat(r.status === "Approved", 409);
+      r.status = "Revoked";
+      break;
+    }
+    case "dryRun": {
+      check("group", "id", "payload", "delegated");
+      requireThat(bool(c.delegated), 400);
+      const g = group();
+      agent(c.delegated ? g.delegate : leader(g)).dryRun(c.id, c.payload);
+      break;
+    }
+    default:
+      throw new Denied(403);
+  }
+  return s;
+}
+function access(current, group) {
+  const g = current.state.groups[group];
+  requireThat(index(group, current.state.groups));
+  const ids = new Set(g.ids);
+  if (g.mode === "chief") ids.add(0);
+  return [...ids].map((actor) =>
+    worker(
+      { workspace: current.workspace, version: current.version, actor, group },
+      current,
+    ).access(),
+  );
+}
+module.exports = { command, worker, Denied, access };
