@@ -42,3 +42,7 @@ A fresh agent saw Zoke Research and all 15 Superpowers entries, then used projec
 | Connections | Defuddle extracted sample text and Knap rendered sample data. Obsidian Headless help worked. Desktop wrapper present, app closed. No vault checks or sync. ScrapeCreators credential unavailable. The optional upstream Bash audit passed syntax only. No cloud scan. |
 
 Next owner is PC coordination. In a fresh chat on this branch, try “Catch me up” and verify the answer separates local and published work before considering adoption elsewhere. Keep Mac paused and Foundation the sole app writer.
+
+## 23 December 2026 UTC · Command interview
+
+PC workflow owner on codex/zoke-five-crews from 0b3a575 matching origin. Added the opt-in Grill Me interview, metadata, source pin, MIT license and guidance. Node 24.20.0, `node --test tools/crews.test.cjs` passed 8/8 after the new check failed before installation. `node tools/handoff.test.cjs` passed. Fresh-context simulation started only on the explicit branding request. Catch-up, critique, explanation and cancellation stayed outside the interview. The new brief remains pending. Audience and ownership were test questions only. No desktop UI test, brand decisions or app changes. Keep existing holds. Enzo can start a real round when ready.

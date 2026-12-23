@@ -7,6 +7,8 @@ description: Use when Enzo asks the Command crew to catch up, regroup, debrief, 
 
 ## Command crew
 
+For an explicit `$grill-me`, `/grill-me` or “grill me on…” request, read [Grill Me](../grill-me/SKILL.md) and run only that interview. Skip it for routine planning, critique, catch-up and mentions. This also applies to the user-level grilling skill.
+
 **Ketchup catch-up** (adapted from Cursor pstack). For “catch me up” stay read-only after entry checks. Compare the last verified baseline with the owner's branch, current status and relevant handoffs. Check local main with `git show main:docs/Zoke-regroup.md` where available. Say what changed for Enzo, current goal, PC and Mac evidence, blockers and unknowns. For every decision still waiting on Enzo give the choice, recommendation, tradeoff and what it unlocks. Say when none remain. End with one safe action. Use project visual-brief. Reserve the full meeting below for cross-chat reconciliation.
 
 Use EGM only on request for complex specs or drift. Use context-engineering for a large handoff. Keep the goal, authority, evidence, failures and next check when shortening it.

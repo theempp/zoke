@@ -38,10 +38,10 @@ test('the development workflow accounts for the full Superpowers catalog', () =>
   assert.match(rules, /Superpowers is the primary development workflow/);
 });
 
-test('seven opt-in specialists and third-party files match their pins', () => {
+test('eight opt-in specialists and third-party files match their pins', () => {
   const lock = JSON.parse(read('docs/crew-sources.json'));
   const expected = ['accessibility-engineering', 'api-and-interface-design',
-    'code-review-and-quality', 'context-engineering', 'no-ai-slop',
+    'code-review-and-quality', 'context-engineering', 'grill-me', 'no-ai-slop',
     'performance-optimization', 'source-driven-development'];
   assert.deepEqual(lock.flatMap(s => s.skills).sort(), expected);
   for (const source of lock) {
@@ -66,4 +66,11 @@ test('seven opt-in specialists and third-party files match their pins', () => {
       }
     }
   }
+});
+
+test('Command requires an explicit Grill Me request', () => {
+  assert.match(rules, /explicit.*Grill Me/i);
+  assert.match(read('.agents/skills/regroup/SKILL.md'), /grill-me/);
+  assert.match(read('.agents/skills/grill-me/SKILL.md'), /disable-model-invocation: true/);
+  assert.match(read('.agents/skills/grill-me/agents/openai.yaml'), /allow_implicit_invocation: false/);
 });

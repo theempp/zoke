@@ -34,7 +34,7 @@ After entry checks, read the **one lead** below matching the requested outcome. 
 
 | Crew | Requested outcome | Lead |
 | --- | --- | --- |
-| Command | Catch me up, reconcile work, identify decisions or plan ownership | [Regroup](.agents/skills/regroup/SKILL.md) |
+| Command | Explicit Grill Me interviews, catch me up, reconcile work, identify decisions or plan ownership | [Regroup](.agents/skills/regroup/SKILL.md) |
 | Design | Critique a screen, choose a visual direction or simulate a flow | [Zoke Design System](.agents/skills/zoke-design-system/SKILL.md) |
 | Engineering | Build, diagnose for repair, refactor or optimize code | [Zoke Engineering](.agents/skills/zoke-engineering/SKILL.md) |
 | Intelligence | Research public facts, trends or relationships, edit audience copy | [Zoke Research](.agents/skills/zoke-research/SKILL.md) |

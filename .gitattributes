@@ -7,3 +7,4 @@
 .agents/skills/accessibility-engineering/** -text -whitespace
 .agents/skills/no-ai-slop/** -text -whitespace
 docs/third-party/** -text -whitespace
+.agents/skills/grill-me/** -text
