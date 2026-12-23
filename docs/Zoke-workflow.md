@@ -46,3 +46,13 @@ Next owner is PC coordination. In a fresh chat on this branch, try “Catch me u
 ## 23 December 2026 UTC · Command interview
 
 PC workflow owner on codex/zoke-five-crews from 0b3a575 matching origin. Added the opt-in Grill Me interview, metadata, source pin, MIT license and guidance. Node 24.20.0, `node --test tools/crews.test.cjs` passed 8/8 after the new check failed before installation. `node tools/handoff.test.cjs` passed. Fresh-context simulation started only on the explicit branding request. Catch-up, critique, explanation and cancellation stayed outside the interview. The new brief remains pending. Audience and ownership were test questions only. No desktop UI test, brand decisions or app changes. Keep existing holds. Enzo can start a real round when ready.
+
+## 23 December 2026 | Design reference routing
+
+PC workflow owner on codex/zoke-five-crews at 82fbd34 matching origin. Design lead and references/README.md now route unresolved 21st.dev questions to five optional sources. Separate concurrent AGENTS.md variant guidance preserved. Windows Node 24.20.0, node --test tools/crews.test.cjs passed 8/8, node tools/handoff.test.cjs passed. No rendered UI or live provider tests. Brand pause remains. Next Design review should cite the specific gap and keep examples unapproved. Separate local AgentOps pilot to compare actual answers with and without optional guidance.
+
+## 23 December 2026 | Five-crew pilot review
+
+PC Quality on codex/zoke-five-crews reviewed the optional checklist with an offline model. Independent blind review agreed on 59 of 60 answers. The disputed answer withheld certification and identified the gap beyond contrast. The rubric did not require naming an individual test. Both grades remain locked. Guided answers improved on five pairs and regressed on two. Routing improved on one pair with no losses. Revise before adoption. This does not establish actual Codex skill use.
+
+Windows checks passed with node tools/crew-pilot/test.cjs, node --test tools/crews.test.cjs and node tools/handoff.test.cjs. No Mac run or app changes. Keep the brand pause. Next QA review should examine the booking history and egg-laying mammal regressions before a new trial.

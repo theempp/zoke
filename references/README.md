@@ -1,5 +1,19 @@
 # Zoke design library
 
+## Targeted design references
+
+23 December 2026 · Enzo approved these sources for research. Individual examples remain inspiration until approved. Follow supplied references and Zoke decisions first. Start new searches with 21st.dev sections for layouts or components for controls. If a specific question remains, choose one source below.
+
+| Question | Source | What to compare |
+| --- | --- | --- |
+| Who needs to act in Zoki or Inbox? | AffectUI | Approval cards, handoffs and the distinction between approval and execution |
+| How should someone move between Board views? | Arc UI | Tabs, command menus and keyboard focus after closing a dialog |
+| How should a dashboard organize information? | BoardUI | Table density, filters and narrow layouts |
+| Which chart makes a change clear? | Evil Charts | Labels, units and a readable summary without motion |
+| How does someone know a gesture worked? | Bencho | Press and drag feedback that also works without sound or motion |
+
+Use the [private guide index](private/skills-dec23.md) for discovery. Record the exact example, date, affected screen and rationale privately. Cite the entry in build notes and compare it side by side with the authorized result. Check component terms and compatibility before reuse. Reference selection grants no installation or build approval.
+
 22 Dec 2026 · Enzo chose [21st.dev](https://21st.dev/) as the primary external reference library across Zoke screens. Search site sections for layouts and components for controls. Individual examples still need approval. [Local verification](private/21st.md)
 
 Start with the [current visual notes](../docs/migration-audit.md#visual-reference-map) and the [15 decisions](../docs/AYZO2%20planning%20checkpoint.md). Home opens on milestones. Earlier Chief-first studies inform conversations only.

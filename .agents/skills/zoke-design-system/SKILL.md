@@ -7,6 +7,8 @@ description: Use for Zoke visual decisions, reference capture, Home layout, avat
 
 ## Design crew
 
+When 21st.dev leaves a specific question open, use [Targeted design references](../../../references/README.md#targeted-design-references) to choose one additional source. Respect any active brand review pause.
+
 Critique the requested surface against decisions and supplied evidence first. For new external examples start with 21st.dev sections for layout and components for controls. For simulation use zoke-interactive-preview. Use awesome-design-md for system examples, ui-ux-pro-max for targeted checks, frontend-design for authorized construction and packaged impeccable:impeccable for critique. For requested motion choose animate, choreograph, the relevant GSAP skill or animation-performance according to the problem. Reserve unslop for explicit polish requests.
 
 **Boundary** — A critique grants no approval or build permission. Keep missing evidence visible and separate studies from decisions. Send compliance audits to Quality and app changes to Foundation.
