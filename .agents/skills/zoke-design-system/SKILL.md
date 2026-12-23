@@ -5,6 +5,14 @@ description: Use for Zoke visual decisions, reference capture, Home layout, avat
 
 # Zoke Design System
 
+## Design crew
+
+Critique the requested surface against decisions and supplied evidence first. For new external examples start with 21st.dev sections for layout and components for controls. For simulation use zoke-interactive-preview. Use awesome-design-md for system examples, ui-ux-pro-max for targeted checks, frontend-design for authorized construction and packaged impeccable:impeccable for critique. For requested motion choose animate, choreograph, the relevant GSAP skill or animation-performance according to the problem. Reserve unslop for explicit polish requests.
+
+**Boundary** — A critique grants no approval or build permission. Keep missing evidence visible and separate studies from decisions. Send compliance audits to Quality and app changes to Foundation.
+
+**Evidence** — Cite the reference entry, specific mismatch, effect and proposed check. For example, if a Home post opens with individual tasks, promote the outcome and put the tasks in its thread. Verify the hierarchy at phone and desktop widths when renders exist.
+
 1. Apply the reference workflow in AGENTS.md immediately. Read references/README.md, its relevant sources, docs/AYZO2 planning checkpoint.md and the latest explicit decisions. Use docs/home-study.md and docs/avatars/README.md with default.png. If missing on Windows, inspect the shared design commit with e.g. `git show 2ecbabb:docs/avatars/README.md` and `git show 2ecbabb:references/README.md`. For binary inspection use Git archive into a temporary directory. Check newer decisions on origin/codex/zoke-home-study. Mark absent private sources missing. Never merge for reference access.
 2. Keep Home milestone-first. Group one outcome, author, files and action per post. Put steps, evidence and replies in the thread. Keep blockers near decisions, project chat reachable and roster below the feed on narrow screens. Treat Needs you as a study until approved.
 3. Reuse the locked sheet in order across setup, roster and chat. Sky blue dragon, lavender bunny, turquoise fox, lime crocodile, apricot mammoth, coral triceratops, vanilla rook, green clover. Solid plush bodies, ivory eyes, matching half lids and glossy pupils looking viewer-left. No mouths, brows, spots or letters. Preserve tusks and trunk, flat crocodile face. Check circular crops at 32/48/80 px and stable identity across surfaces. Flag missing artwork instead of regenerating it.

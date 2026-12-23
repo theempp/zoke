@@ -24,3 +24,21 @@ Keep a private pilot log per repeated task using the table below. Use one existi
 | Dec 22 PC full QA | unknown | unknown | pending | 8/8 accounted, 7 passed | 0 local, published trees differ | isolated guest summary |
 
 From main run node tools/check-skills.cjs with the second checkout directory as its argument. This compares instructions only. Inspect referenced helpers and device-specific assets separately.
+
+## 23 December 2026 UTC · PC workflow handoff
+
+PC coordination prepared [five crews](Zoke-crews.md) on codex/zoke-five-crews from HEAD and upstream origin/main d9efd11. The setup commit contains only project instructions, skills, licenses, documentation and workflow tests. Publish this branch separately. Local main 69f95ae and Foundation b5e28cd over a462c08 remain separate. Project Control on main retains the brand pause. No Mac verification, app edits, integration, SDK, deployment, feed or live operations. The shared main record stays with its owner.
+
+Windows PC, Node 24.20.0 and Python 3.13. Before installation the project lacked a research lead and separate read-only review. All seven contract checks failed. After installation `node --test tools/crews.test.cjs` passed 7/7, including on a staged copy. A deliberately changed specialist failed the copy's hash check. `node tools/handoff.test.cjs` passed. Comparing with Foundation via `node tools/check-skills.cjs <backend-checkout>` flagged the expected twelve differences, four revised leads and eight additions. No sync attempted.
+
+A fresh agent saw Zoke Research and all 15 Superpowers entries, then used project instructions to classify five ordinary, five pressured and five unrelated requests correctly in one batch. The seven opt-in specialists were absent from automatic discovery as intended. A separate reviewer loaded code-review-and-quality directly. These were prompted trials. Automatic routing in a new desktop chat and savings remain unmeasured.
+
+| Check | Observation |
+| --- | --- |
+| Command | Catch-up distinguished the local PC work, unverified Mac and pending brand brief. No prior feature-branch baseline. |
+| Design and Quality | Home critique followed decision 2. A disposable HTML page in Playwright 1.66.1 and Chrome 159 at 390 and 1440 px exposed adjacent 16 px controls. At 32 px both targeted axe checks passed. Tab and reverse Tab worked with no overflow or unexpected requests. See [W3C SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), retrieved via Firecrawl on 23 December. No full accessibility, app or physical-device pass. |
+| Independent review and Engineering | An independent probe and replay reproduced a free-shipping total of 32 instead of 20. On a separate copy `node --test invoice.test.cjs` went from 2/4 to 4/4 after applying the default only to omitted shipping. The reviewed original stayed unchanged. |
+| Research | Graphify 0.9.93 traced a synthetic call to its source line. Last30Days 4.8.1 returned six Hacker News results for accessibility in 30 days. One source proves retrieval only. Review identified an extra company lookup and reserved topic commands. Excluding the resolver sources reduced the offline probe from one call to zero. Research-only mode returned the literal topic in the mock. `python -B tools/test_public_trends.py` passed 3/3. |
+| Connections | Defuddle extracted sample text and Knap rendered sample data. Obsidian Headless help worked. Desktop wrapper present, app closed. No vault checks or sync. ScrapeCreators credential unavailable. The optional upstream Bash audit passed syntax only. No cloud scan. |
+
+Next owner is PC coordination. In a fresh chat on this branch, try “Catch me up” and verify the answer separates local and published work before considering adoption elsewhere. Keep Mac paused and Foundation the sole app writer.

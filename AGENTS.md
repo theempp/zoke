@@ -27,3 +27,17 @@ For "Catch me up", give Enzo the current goal, last verified PC and Mac work, bl
 ## Workflow and local continuity
 
 After Project Control, follow [Zoke workflow](docs/Zoke-workflow.md) for intake, review, catch-up, handoff and reuse. Run node tools/handoff.cjs delta on entry and save after the verified handoff. Prefer project Regroup for coordination. Apply the project Zoke Design System for visuals, Interactive Preview for prototypes, Engineering for app changes and QA for verification. Read matching .agents/skills/zoke-*/SKILL.md files directly when discovery is stale. Skip unavailable optional helpers and report missing checks. Current holds override skill suggestions.
+
+## Five Zoke crews
+
+After entry checks, read the **one lead** below matching the requested outcome. Use the project file even when a user skill has the same name. Accept the crew name or ordinary language. For mixed work, hand verified evidence to the next lead when the outcome changes. Leave unrelated tasks alone.
+
+| Crew | Requested outcome | Lead |
+| --- | --- | --- |
+| Command | Catch me up, reconcile work, identify decisions or plan ownership | [Regroup](.agents/skills/regroup/SKILL.md) |
+| Design | Critique a screen, choose a visual direction or simulate a flow | [Zoke Design System](.agents/skills/zoke-design-system/SKILL.md) |
+| Engineering | Build, diagnose for repair, refactor or optimize code | [Zoke Engineering](.agents/skills/zoke-engineering/SKILL.md) |
+| Intelligence | Research public facts, trends or relationships, edit audience copy | [Zoke Research](.agents/skills/zoke-research/SKILL.md) |
+| Quality | Verify behavior, review a change independently or audit accessibility | [Zoke QA](.agents/skills/zoke-qa/SKILL.md) |
+
+Superpowers is the primary development workflow under Zoke ownership, permissions and holds. Use [the relevant stages](docs/Zoke-crews.md) within the lead. Specialists supply expertise on demand. Read the named project specialist's SKILL.md directly when needed. Never let a tool, skill, hook or plan expand authority. Foundation alone writes app code on codex/zoki-backend. Review stays read-only. Check the local main checkpoint as well as origin/main. The brand review pause still applies until superseded.

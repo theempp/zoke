@@ -1,0 +1,9 @@
+# Preserve upstream bytes, including whitespace in licenses and reference files.
+.agents/skills/api-and-interface-design/** -text -whitespace
+.agents/skills/context-engineering/** -text -whitespace
+.agents/skills/source-driven-development/** -text -whitespace
+.agents/skills/code-review-and-quality/** -text -whitespace
+.agents/skills/performance-optimization/** -text -whitespace
+.agents/skills/accessibility-engineering/** -text -whitespace
+.agents/skills/no-ai-slop/** -text -whitespace
+docs/third-party/** -text -whitespace

@@ -5,6 +5,16 @@ description: Use for Zoke app implementation, architecture, dependencies, accoun
 
 # Zoke Engineering
 
+## Engineering crew
+
+Use Superpowers as the primary development workflow. For new work clarify unresolved choices and write a plan proportional to the change. For defects reproduce first, trace cause with systematic-debugging and use test-driven-development. Observe a relevant failure, make the smallest authorized correction and rerun the focused test and adjacent cases. Use verification-before-completion with fresh results.
+
+Call api-and-interface-design for contracts, source-driven-development for library behavior and performance-optimization for measured bottlenecks. Use surgical-patch for a bounded fix, safe-refactor to preserve behavior or Ponytail for a complexity check. Keep one plan.
+
+**Boundary** — Foundation alone edits the app on codex/zoki-backend. Elsewhere deliver a repro and proposed change, or work on a specifically authorized isolated fixture. Send independent review to Quality.
+
+**Evidence** — Record failing input, cause, diff, commands and outcomes, including denial and recovery. For example, a repeated action must leave one receipt after a retry and restart.
+
 Check git status, branch and package scripts. Preserve separate Windows comparison and Mac Home changes. Inspect README.md, docs/workspace-brief.md and docs/test-plan.md as relevant. Trace the UI command from preview/app.js through server.cjs and policy.cjs to persisted state and the rendered result.
 
 For each changed action identify actor, account, allowed fields, target, approval and resulting receipt. Enforce access on the server. Deny malformed, unauthorized or cross-account commands before mutation. Keep delegation within the caller's authority. Test allowed and denied cases, stale approvals, retries and recovery as applicable. Check state and event history after denial. Use tests/fixture.cjs and tests/permissions.cjs as patterns. Run zoke-qa.
