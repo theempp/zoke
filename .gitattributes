@@ -8,3 +8,9 @@
 .agents/skills/no-ai-slop/** -text -whitespace
 docs/third-party/** -text -whitespace
 .agents/skills/grill-me/** -text
+.agents/skills/browser-use/** -text -whitespace
+.agents/skills/cloud/** -text -whitespace
+.agents/skills/open-source/** -text -whitespace
+.agents/skills/qa/** -text -whitespace
+.agents/skills/remote-browser/** -text -whitespace
+.agents/skills/x402/** -text -whitespace
