@@ -1,5 +1,27 @@
 # Zoke Project Control
 
+## PC Regroup | 23 December 2026 UTC | Learning and crew decisions
+
+Command owns this record on local main from 69f95ae over origin/main d9efd11. This updates the branch and design status below. All five leads are accounted for. The goal is more tasks completed correctly on the first attempt with fewer corrections, within existing permissions. Measure time and cost per successful task. A learned preference cannot authorize an action.
+
+| Owner | Evidence and boundary |
+| --- | --- |
+| Command | PC five-crews and its fetched upstream now match at 0068de0, including the separate skills checkpoint d6a2f62. Earlier unpublished status is stale. The previous crew checks passed 8/8. |
+| Design | Home 01 Pulse at f6ace53 and Projects Timeline selected. Reviews 02 Queue structure selected. Richer Reviews and Team explorations have no confirmed final selection here. Daybreak and Nova remain paused. No broad brand or app approval. |
+| Engineering | Foundation alone writes the app on codex/zoki-backend. Offline V1 b5e28cd is local over a462c08. Earlier screens 1–5 at 2631f95 remain separate. No fresh V1 verification. |
+| Intelligence | Offline routing reached 32/32 on fresh synthetic questions with independent labels and 96/96 on development replays. This supersedes earlier routing scores only. No adoption. |
+| Quality | Answers stayed at 21/32 with 0/8 operational controls correct, including a wrong shift lead and a false approval. Grade independently authored questions separately for routing and answer correctness. |
+
+### Learning evidence and proposed decision
+
+The isolated deterministic Windows Sandbox simulation reduced wrong rule acceptances from 24 to 4 in 56 related trials. It repaired 28, paused 16 and left 8 clean cases correct. Four shared errors passed when every input agreed on the same wrong answer. Earlier 56 scenarios matched and 24 original checks passed. Pausing prevented action but left valid work unfinished. No recovery after a pause or real-world learning was demonstrated. No app connection.
+
+Recommendation for Enzo to decide before further trials: allow automatic recovery only when fresh independent evidence resolves the conflict and current permissions still allow the task. Otherwise keep the prior rule, flag the uncertainty and leave the task paused. Count recovery only if the right result occurs once without duplicate action or new approval. Require improvement on unseen tasks with no false approvals, wrong owners or access violations. Track unnecessary pauses separately. This is a proposal, not authority to run tests or change behavior.
+
+### Scope and holds
+
+PC review used git fetch origin, git status -sb, node tools/handoff.cjs delta, node .agents/skills/regroup/scripts/snapshot.cjs, branch notes and available project handoffs. Four existing PC checkouts were clean. No new experiment or app test. Mac Home last reported at 04ef2f3 against fetched 0dfde9e, unverified on device. Compare preview/app.js and server.cjs before any future integration. Keep Mac work, app changes, integration, SDK, feed, publishing, deployment and live actions paused. Next owner is Enzo for the recovery decision. Quality owns proposed independent evaluation after discussion only.
+
 ## PC checkpoint | 23 December 2026 UTC | Brand review next
 
 Enzo paused Design Studio and the Nova walkthrough for a fresh branding discussion. Wait for the new brief. No layout chosen. Prior Glass and avatar decisions remain on record. The 73 static proposals and backup stay private. Chrome width checks passed at 320, 390, 900 and 1440 px with node check.cjs. No physical phone check. No product changes during design review.
