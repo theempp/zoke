@@ -1,5 +1,17 @@
 # Zoke Project Control
 
+## PC checkpoint | 23 December 2026 UTC | Brand review next
+
+Enzo paused Design Studio and the Nova walkthrough for a fresh branding discussion. Wait for the new brief. No layout chosen. Prior Glass and avatar decisions remain on record. The 73 static proposals and backup stay private. Chrome width checks passed at 320, 390, 900 and 1440 px with node check.cjs. No physical phone check. No product changes during design review.
+
+Main owns coordination from d9efd11. Foundation remains sole app writer on codex/zoki-backend, local b5e28cd over a462c08. Existing offline V1 work checkpointed without rerunning tests. Approval does not confirm execution. Keep Mac, integration, implementation, SDK, event feed, publishing and live actions paused. Next owner is Enzo for the brand brief.
+
+## PC Stage B follow-up | 22 December 2026 | Local session refresh
+
+PC app owner on codex/zoki-backend at a462c08, aligned with upstream before local edits to preview/session.js, tests/smoke.cjs and the backend checkpoint. Main d9efd11 owns this coordination record. Local chat history and Git checked. All six project skills discovered and matched. Use the backend worktree, the separate desktop clone is seven commits behind. No running project server identified. Mac Home remains unverified at reported 04ef2f3 versus remote 0dfde9e. Home rendering and server assets overlap in preview/app.js and server.cjs, both untouched.
+
+Returning focus to Inbox or Board now checks for newer saved decisions. Ran python private/workflow_full.py (npm run test:full) in disconnected Windows Sandbox, Node 26.15.1. Expected and observed 8/8 passed, exit 0. Four accounts at 390 and 1440 px, 12 switches. With simulated window focus in independent Chrome profiles, Inbox closed an outdated review, matched Board's saved approval for Mira and showed Stale after the next handoff. No physical device test. Next PC check should race two independent reviews and verify one saved outcome after reload. Keep Mac work, integration, SDK, event feed, deployment and live actions paused. No push.
+
 ## PC Stage B | 22 December 2026 | Inbox and Board
 
 Supersedes local-only holds below for confirmation, shared team decisions and this push. PC backend owner on codex/zoki-backend from 5809efc. Open Board from Projects or Inbox. Both views use one list and the same decision ID. An inherited request names the new leader before approval. No approval without a leader. Old leader approvals become stale. Follows planning decisions 13 and 14 and the existing Inbox controls. No new external assets.
