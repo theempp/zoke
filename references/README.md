@@ -1,5 +1,7 @@
 # Zoke design library
 
+22 Dec 2026 · Enzo chose [21st.dev](https://21st.dev/) as the primary external reference library across Zoke screens. Search site sections for layouts and components for controls. Individual examples still need approval. [Local verification](private/21st.md)
+
 Start with the [current visual notes](../docs/migration-audit.md#visual-reference-map) and the [15 decisions](../docs/AYZO2%20planning%20checkpoint.md). Home opens on milestones. Earlier Chief-first studies inform conversations only.
 
 [Original files on this Mac](originals/) · [276 distinct web links with source locations](local-links.md) · [46 earlier design examples and annotations](legacy-review.md) · [Grok Bot field guide](../docs/AYZO2%20Grok%20guide%20index.md)
@@ -40,3 +42,5 @@ For each new item record the date, exact link or original file, Enzo’s feedbac
 ## Coding tools research
 
 22 Dec 2026 · [Local video reference](private/LiF75cnpSKM.md). Workflow comparison only. No build changes.
+
+[PC workflow research, 22 December 2026](private/workflow-7721858068224478495.md) is local inspiration only. No screen changes approved.
