@@ -62,3 +62,37 @@ Windows checks passed with node tools/crew-pilot/test.cjs, node --test tools/cre
 PC Quality on codex/zoke-five-crews from 5fe48d9 matching upstream. All 64 masked bodies have a grade and reason. Python verified exact key coverage and Get-FileHash independently confirmed the SHA-256 lock. Evidence stays private. The coordinating reviewer owns comparison after verifying the digest. No unmasking here.
 
 Saved the four pending pilot tool, test and documentation files with this checkpoint. Windows, Node 24.20.0. git diff --cached --check passed. Pilot code review and test execution remain outside this blind review. No app or Mac changes. Brand pause remains.
+
+## 23 December 2026 | Routing repair and fresh comparison
+
+PC Engineering and QA, codex/zoke-five-crews 070ab58 over origin 5fe48d9. Changed only experimental checklist prompts and regression tests plus this note. Windows Node 24, Python 3.13. node tools/crew-pilot/test.cjs failed before the prompt edit and passed after. node --test tools/crews.test.cjs passed 8/8. Offline replay reproduced both wrong routes and corrected both with explicit conditional guidance.
+
+Private pilot commands from its directory were python -B replay11/run.py and python -B batch11/setup.py followed by run.py, mask.py, grade.py and join.py under batch11. Frozen 30 fresh questions, 120 completions, 68 masked bodies manually self-graded and locked before joining. No retries or unknowns. Answers/routes out of 30 were unguided 17/14, C5 16/15, previous 17/14 and revised 17/17. Revised beat C5 without losses but tied previous answers and exchanged two wins for two losses against unguided. Keep experimental. Next PC QA should check ownership and timing evidence regressions on fresh cases. No independent second review or live routing check. App, brand and Mac holds preserved.
+
+## 23 December 2026 | Ownership and timing retest
+
+PC Engineering and independent QA on codex/zoke-five-crews at 070ab58, one ahead of origin. Windows Node 24 and Python 3.13. Local changes limited to the experimental checklist, tests and this record. The general reminder caused irrelevant hold and missing evidence claims. Added conditional ownership and timing cues. node tools/crew-pilot/test.cjs failed before and passed after. node --test tools/crews.test.cjs passed 8/8. Offline python -B replay12/run.py confirmed both original failures and both corrections.
+
+From the private pilot directory ran python -B batch12/setup.py (one duplicate rejected and replaced before inference), then run.py and mask.py. Independent reviewer locked 70 masked grades before python -B batch12/verify.py and join.py. All 120 completions on 30 fresh questions scored without unknowns. Correct answers/routes were unguided 16/16, C5 19/16, prior 20/17 and revised 20/22. Versus prior, five routing gains without loss, one answer gain and one loss. A shift handoff invented Foundation as owner. A timing audit quoted measurements but approved a maximum breach. No adoption. Next PC QA trial should check shift boundaries and per-run caps on unseen cases. No live routing or Mac verification. All holds preserved.
+
+## 23 December 2026 | Routing alone
+
+PC QA, codex/zoke-five-crews d4cfc2d two ahead of upstream. Preserved local checklist and test edits. Windows Python 3.13, offline. From the private pilot directory ran python -B batch13/setup.py then run.py. Windows default decoding failed on masking. Used python -X utf8 -B batch13/check.py then mask.py and join.py with unchanged inputs. Verified all 30 fresh four-way prompt sets, 120 completions without retries and an independent lock on 102 distinct masked answers before comparison.
+
+Correct routes and answers out of 30 were neither 15/16, routing alone 21/15, guidance alone 10/17 (one unknown route), both 23/18. Routing alone gained seven routes but lost an optimization request to None and changed a correct silent-letter example to an incorrect one. Both retained the routing loss. No adoption. Next PC QA should test explicit scoped routing only with no fallback reminder on unmatched questions. Single offline model, no live or Mac checks. Holds unchanged.
+
+## 23 December 2026 | Targeted routing without fallback
+
+PC QA on codex/zoke-five-crews d4cfc2d two ahead of upstream. Windows Python 3.13 offline. Preserved existing checklist and test edits. Ran python -X utf8 -B batch14/setup.py from the private pilot directory, then run.py, mask.py, check.py and join.py. Verified the independent grading digest before joining. All 90 requests completed, 56 distinct masked bodies graded, no unknowns. All 13 unmatched prompts and responses matched the unguided control.
+
+Correct routes and answers out of 30 were unguided 15/16, routing with fallback 22/16 and targeted only 24/15. Against unguided, nine routing gains without losses, one answer loss. Timing verdict was correct but claimed unobserved content quality. Fails the no-answer-loss rule. No adoption. Next QA trial should separate crew selection from the answer prompt and test on fresh cases. No app, live routing or Mac checks. Existing holds preserved.
+
+## 23 December 2026 | Separate requests
+
+PC QA on codex/zoke-five-crews d4cfc2d two ahead of origin. Preserved local pilot edits. Private Windows Python 3.13 offline experiment only. Ran python -X utf8 -B batch15/setup.py then run.py, mask.py and join.py after verifying the independent lock. 30 fresh questions, 120 successful requests, 71 masked bodies, zero unknowns. Verified isolated answer inputs contained only fixed task guidance and the original question. Correct routes and answers were base 16/15, targeted 21/16, separate 26/15. Five route gains without losses against targeted, but two answer losses and one gain. All four Intelligence routes missed. No adoption. Next QA should test Intelligence classification and preserve answer quality before rollout. No app, live or Mac tests. Holds preserved.
+
+## 23 December 2026 | Intelligence routing only
+
+PC QA on codex/zoke-five-crews d4cfc2d two ahead of origin. Preserved existing changes. Private Windows Python 3.13 offline trial. A reminder fixed three of four old failures. Direct classification fixed four. From the private pilot directory ran python -X utf8 -B batch16/setup.py (one duplicate replaced before inference), run.py, mask.py, select_crew.py and join.py. Applied a deterministic text rule to the same route outputs. Verified independent grade digest and exact answer request parity with prior settings except fresh questions. All 30 repeated answers identical, 17 passed. Routing improved 25 to 28 of 30, Intelligence 1 to 4 of 4, no losses or unknowns. Two arithmetic questions still routed Engineering. Recommend pilot use only. Next QA should check ambiguous non-research requests containing headline or public report. No live routing, app or Mac changes. Holds preserved.
+
+Checkpoint supplement. Saved the Intelligence rule as a standalone offline pilot helper in tools/crew-pilot/select-crew.cjs. Pass an empty cue for unmatched tasks. Node replay matched both prior sets of route changes across 60 inputs. node tools/crew-pilot/test.cjs passed. No live integration.

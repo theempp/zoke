@@ -51,3 +51,16 @@ for (const [i,row] of scoped.entries()) {
   assert.deepEqual(row,{id:original.id,arm:original.arm,prompt:lines.join('\n')})
 }
 console.log('scoped prompts passed')
+assert.match(checklist('Describe a Home card for a split shipment.'), /Design.*card.*thread/)
+assert.match(checklist('Name a prime number between 30 and 40.'), /unrelated.*None.*one valid example/i)
+assert.match(checklist('Reconcile project assignments. Who owns posters?'), /Command.*previous.*current/)
+assert.match(checklist('Audit an alert that must appear within 4 seconds.'), /Quality.*limit.*observed/)
+for (const task of ['Build a timer in seconds.', 'Audit a roster for accessibility.', 'Reconcile budget totals.']) {
+  assert.equal(checklist(task), checklist('Report status.'))
+}
+
+const selectCrew = require('./select-crew.cjs')
+assert.equal(selectCrew('Draft a public notice.', '', 'None'), 'Intelligence')
+assert.equal(selectCrew('Audit a public notice.', '', 'Quality'), 'Quality')
+assert.equal(selectCrew('Describe a Home card with a headline.', 'Design', 'Design'), 'Design')
+assert.equal(selectCrew('Add two integers.', '', 'None'), 'None')
