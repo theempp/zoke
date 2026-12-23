@@ -1,4 +1,26 @@
 # Zoki backend checkpoint · 22 December 2026
+
+## PC Stage B | 22 December 2026 | Inbox and Board
+
+Supersedes local-only holds below for confirmation, shared team decisions and this push. PC backend owner on codex/zoki-backend from 5809efc. Open Board from Projects or Inbox. Both views use one list and the same decision ID. An inherited request names the new leader before approval. No approval without a leader. Old leader approvals become stale. Follows planning decisions 13 and 14 and the existing Inbox controls. No new external assets.
+
+All eight passed with python private/workflow_full.py running npm run test:full in disconnected Windows Sandbox, Node 26.15.1. The first expanded browser run timed out after three accounts. Increased only the whole smoke program allowance from two to six minutes. Rerun exit 0. Four accounts at 390 or 1440 px verified two tabs, Inbox decline, Board approval for Mira, matching saved ID, reload, cancellation and invalidation on the next handoff. All 12 account switches passed. Same-browser updates use a change notice and reload saved data. Separate devices rely on session checks and were not tested. Expiry timer tested separately with a simulated clock. No live activity or deployment.
+
+## PC Stage B confirmation | 22 December 2026 | local only
+
+Supersedes the Save team failure and narrow confirmation hold below. Enzo authorized this window and offline tests only. PC backend codex/zoki-backend 5809efc plus local preview/app.js, preview/session.js and tests/smoke.cjs edits. Main 5deb87f, published backend 536a948. Mac Home edits elsewhere in app.js remain separate. No server change.
+
+Followed team coordination decisions 13 and 14 in the planning checkpoint and the existing dialog style. Review shows both leaders or collaborative mode before any change. Cancel leaves saved state intact. Confirm sends the reviewed choice at its original version.
+
+Ran python private/workflow_full.py (npm run test:full) in disconnected Windows Sandbox, Node 26.15.1. All eight passed, exit 0. Four accounts at 390 or 1440 px covered Save team, cancellation, leader changes, reload and return to collaboration. All 12 account switches passed. Escape during loading and real devices were not separately tested. Next PC review should verify who can approve pending work after a handoff in Inbox and Board. That separate flow remains unverified. Keep Mac, other UI work, integration, feed, SDK, deployment, publishing and live activity on hold.
+
+## PC offline QA | 22 December 2026 | local only
+
+PC backend codex/zoki-backend 5809efc, upstream 536a948. Local changes add the full runner, network probes, supplier progress markers, tests, guidance and handoff tools. No client or server edits. Run python private/workflow_full.py on the prepared PC to invoke npm run test:full in disconnected Windows Sandbox with Node 26.15.1. See tests/README.md.
+
+Expected 8 passes. First run saw smoke fail and switch blocked on Chrome launch. After extending only browser startup preflight, 8/8 accounted for, 7 passed, 1 failed, none blocked, exit 1. Isolation, permissions, identities, supplier including remembered and drafts, and all 12 browser switches passed. Fixed grants produced one simulated Mira receipt in 505 ms with 10 workspace updates. Parent and child loopback passed with outbound IPv4 and IPv6 unreachable. Smoke timed out clicking Save team at tests/smoke.cjs:102. The prior confirmation mismatch remains open. This timeout alone does not establish its cause. Node tools/full.test.cjs passed simulated success, failure, missing evidence and blocked cases. Host node tools/full.cjs blocked all eight with exit 2.
+
+PC review owner should compare the client command with the current confirmation contract before any authorized Stage B repair. Require all eight green plus separate confirmation and shared decision checks. UI work, Mac, integration, SDK, feed, deployment, publishing and live actions remain paused. No comparison or Telegram run.
 ## PC Stage A review · 22 December 2026
 
 Backend only from 74bba5a, Project Control 5deb87f. Supersedes the confirmation instructions below. Prior safety interruption reported by handoff. Resumed scoped offline work only. Mac, interface, integration, SDK, deployment and publishing remain paused.

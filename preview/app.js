@@ -53,9 +53,27 @@ function feed() {
 function go(p) {
   page = p;
   render();
+  if (decisionPage()) refreshDecisions();
   window.scrollTo(0, 0);
 }
+let expiryTimer;
+function trackDecisionExpiry() {
+  clearTimeout(expiryTimer);
+  if (!decisionPage()) return;
+  const now = Date.now();
+  const expiry = Math.min(...s.groups.flatMap(g =>
+    (g.requests || []).filter(r => r.status === "Approved" && r.expiresAt > now)
+      .map(r => r.expiresAt),
+  ));
+  if (!Number.isFinite(expiry)) return;
+  expiryTimer = setTimeout(() => {
+    if (failed || !decisionPage()) return;
+    if (dialog.dataset.decision) dialog.close();
+    render();
+  }, expiry - now);
+}
 function render() {
+  trackDecisionExpiry();
   $("header").innerHTML =
     `<a href="index.html" class="logo">${face()}Zoke</a><nav>${Object.entries({
       Home: "House",
@@ -80,6 +98,7 @@ function render() {
         .join("") +
       feed(),
     Projects: () =>
+      boardLink() +
       `<article>${btn("Search workspace", "searchWorkspace()", "soft") + btn("New project", "group([],true)", "blue", "Plus")}<hr><h2>Kite launch</h2><p>50 shirts · 3 colors</p><div class="row wrap">${[1, 2, 3].map(avatar).join("")}${btn("Project chat", "chat('g0')", "blue", "MessageCircle")}</div></article>` +
       feed() +
       s.groups
@@ -88,9 +107,13 @@ function render() {
         .join(""),
     Chats: chats,
     Agents: () => roster() + teams(),
+    Board: () =>
+      btn("Back to Inbox", "go('Inbox')", "soft") +
+      (decisions() || "<article>No team requests yet.</article>"),
     Inbox: () =>
+      boardLink() +
       (s.drive ? driveUpdates(true) : "") +
-      s.groups.map(requestList).join("") +
+      decisions() +
       `<article><h2>${status()}</h2>${btn("Kite supplier comparison", "review()", "tile", "ChevronRight")}</article>` +
       meeting(),
   }[page]();
@@ -249,9 +272,39 @@ function editMode(i) {
     coordinationFields +
       "<small>Changing leaders keeps the conversation, assignments, progress and decisions together. The outgoing leader stays on the team.</small>",
     "Save changes",
-    (data) => commit({ type: "coordinate", group: i, ...coordination(data) }),
+    (data) => {
+      const choice = { group: i, ...coordination(data) };
+      return commit({ type: "reviewLeadership", ...choice }, (review) =>
+        showLeadershipChange(choice, review),
+      );
+    },
   );
   setupModes(g);
+}
+function showLeadershipChange(choice, { version, confirmation, from, to }) {
+  const cancel = () => commit({ type: "cancelLeadership", confirmation }, null, version);
+  if (!dialog.open) {
+    // Escape may have closed the form while the review was loading.
+    pending.then(cancel);
+    return;
+  }
+  const label = (person) => person ? esc(person.name) : "No leader (collaborative)";
+  const changing = from?.id !== to?.id;
+  modal(
+    changing ? "Change team leader?" : "Save team settings?",
+    "<p>Current leader<br><b>" + label(from) + "</b></p>" +
+      "<p>New leader<br><b>" + label(to) + "</b></p>" +
+      "<p>Your conversations, tasks and progress will stay in place.</p>" +
+      (changing ? "<p>Delegated permissions will end. Actions approved under the previous leader will need fresh approval.</p>" : "") +
+      btn("Cancel", "dialog.close()", "tile"),
+    "Confirm change",
+    () => {
+      dialog.removeEventListener("close", cancel);
+      return commit({ type: "coordinate", ...choice, confirmation }, null, version);
+    },
+  );
+  dialog.addEventListener("close", cancel, { once: true });
+  $("dialog form button").focus();
 }
 function modeButton(g, i) {
   const mode = g.mode ?? "collaborative";
@@ -349,9 +402,15 @@ async function showAccess(group) {
     box.textContent = "Couldn’t check access. Reload and try again.";
   }
 }
+function boardLink() {
+  return btn("Board", "go('Board')", "soft", "Folder");
+}
+function decisions() {
+  return s.groups.map(requestList).join("");
+}
 function requestList(g, i) {
-  if (!g.requests) return "";
-  return `<article><h3>${esc(g.name)} · Sample requests</h3><small>Requested by ${esc(g.requests[0].leader)}. Each decision applies only to that action.</small>${g.requests.map((r, j) => btn(esc(r.title) + " · " + decisionStatus(r), `reviewAction(${i},${j})`, "tile", r.status === "Pending" ? "Clock" : "ChevronRight")).join("")}</article>`;
+  if (!g.requests?.length) return "";
+  return `<article><h3>${esc(g.name)} · Sample requests</h3><small>Each decision applies only to the action shown.</small>${g.requests.map((r, j) => btn(esc(r.title) + " · " + decisionStatus(r), `reviewAction(${i},${j})`, "tile", r.status === "Pending" ? "Clock" : "ChevronRight")).join("")}</article>`;
 }
 function leaderPanel(g, i) {
   if (g.requests) {
@@ -378,6 +437,9 @@ function reviewAction(i, j) {
   const g = s.groups[i],
     r = g.requests[j],
     pending = r.status === "Pending",
+    lead = coordinator(g),
+    actorId = lead === null ? null : s.agentIds?.[lead],
+    inherited = actorId && actorId !== r.leaderId,
     approved = decisionStatus(r) === "Approved";
   const details = Object.entries(r.payload)
     .map(
@@ -385,11 +447,19 @@ function reviewAction(i, j) {
         `<p><b>${esc(key === "amountCents" ? "Amount" : key[0].toUpperCase() + key.slice(1))}</b><br>${esc(key === "amountCents" ? money(value / 100) : value)}</p>`,
     )
     .join("");
+  const approval = !pending || !actorId ? "" : inherited
+    ? "Approve for " + esc(s.agents[lead][0])
+    : "Approve this action";
+  const explanation = pending && !actorId
+    ? "<p>Choose a team leader before approving this request.</p>"
+    : inherited && pending
+      ? "<p>The leader changed. Only " + esc(s.agents[lead][0]) + " will get permission for this action.</p>"
+      : "";
   const canRun =
     approved && coordinator(g) !== null && Date.now() < r.expiresAt;
   modal(
     esc(r.title),
-    `<p>Requested by ${esc(r.leader)} for ${esc(g.name)}</p>${details}<small>${decisionStatus(r)} · Approval lasts one hour and covers one dry run. Nothing is paid, published or sent.</small>` +
+    `<p>Requested by ${esc(r.leader)} for ${esc(g.name)}</p>${explanation}${details}<small>${decisionStatus(r)} · Approval lasts one hour and covers one dry run. Nothing is paid, published or sent.</small>` +
       (g.study &&
       r.payload.kind === "contact" &&
       (pending || approved) &&
@@ -422,13 +492,18 @@ function reviewAction(i, j) {
                 ? btn("Dry run once", `dryRun(${i},${j})`, "primary")
                 : "")
             : ""),
-    pending ? "Approve this action" : "",
-    () => decideAction(i, j, true),
+    approval,
+    approval ? () => decideAction(i, j, true, actorId) : null,
   );
+  dialog.dataset.decision = r.id;
+  dialog.addEventListener("close", () => {
+    delete dialog.dataset.decision;
+  }, { once: true });
 }
-function decideAction(i, j, approved) {
+function decideAction(i, j, approved, actorId) {
   return commit({
     type: "decide",
+    ...(approved ? { actorId } : {}),
     group: i,
     id: s.groups[i].requests[j].id,
     decision: approved ? "Approved" : "Declined",

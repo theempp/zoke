@@ -1,5 +1,32 @@
 const channel = new BroadcastChannel("zoke");
-channel.onmessage = () => lock();
+channel.onmessage = ({ data }) => {
+  if (data === "workspace-update") {
+    if (decisionPage()) refreshDecisions();
+  } else lock();
+};
+function decisionPage() {
+  return page === "Inbox" || page === "Board";
+}
+async function refreshDecisions() {
+  if (!account || failed || outstanding || !decisionPage()) return;
+  try {
+    const latest = await request(account.base + "/state");
+    if (latest.base !== account.base || latest.expires !== account.expires) return lock();
+    if (latest.version <= account.version || !decisionPage() || failed || outstanding) return;
+    if (dialog.open) {
+      if (!dialog.dataset.decision) {
+        dialog.addEventListener("close", refreshDecisions, { once: true });
+        return;
+      }
+      dialog.close();
+    }
+    account.version = latest.version;
+    s = latest.state;
+    render();
+  } catch {
+    lock();
+  }
+}
 let pending = Promise.resolve(),
   outstanding = 0,
   failed = false;
@@ -30,6 +57,7 @@ async function checkSession() {
     const session = await request("/api/session");
     if (session.base !== account.base || session.expires !== account.expires)
       lock();
+    else if (session.version > account.version && decisionPage()) await refreshDecisions();
   } catch {
     lock();
   }
@@ -39,16 +67,25 @@ document.addEventListener("visibilitychange", () => {
 });
 setInterval(checkSession, 30000);
 
-function commit(command, after) {
+function commit(command, after, version = account.version) {
   if (failed || outstanding) return false;
   outstanding++;
   document.body.inert = true;
-  if (dialog.open) dialog.close();
+  const reviewing = command.type === "reviewLeadership";
+  if (reviewing) dialog.inert = true;
+  else if (dialog.open) dialog.close();
   pending = request(account.base + "/commands", "POST", {
-    version: account.version,
+    version,
     command,
   })
     .then((result) => {
+      if (reviewing || command.type === "cancelLeadership") {
+        dialog.inert = false;
+        document.body.inert = false;
+        after?.(result);
+        return;
+      }
+      channel.postMessage("workspace-update");
       account.version = result.version;
       s = result.state;
       document.body.inert = false;
@@ -71,6 +108,7 @@ function commit(command, after) {
     })
     .finally(() => {
       document.body.inert = false;
+      dialog.inert = false;
       outstanding--;
       if (!outstanding && $("#saving")) $("#saving").textContent = "";
     });

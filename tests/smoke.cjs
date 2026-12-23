@@ -34,6 +34,16 @@ const { chromium } = require("playwright");
 
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
+    async function confirmLeader(from, to) {
+      await click("Save changes");
+      const dialog = p.getByRole("dialog");
+      await dialog.getByText("Change team leader?", { exact: true }).waitFor();
+      assert.deepEqual(await dialog.locator("form b").allTextContents(), [from, to]);
+      assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+      await click("Confirm change");
+      await p.evaluate(() => pending);
+      assert.equal(await p.getByRole("alert").count(), 0);
+    }
     const fill = (label, val) => p.getByLabel(label, { exact: true }).fill(val);
     for (const [i, [name, password]] of users.entries()) {
       const width = i % 2 ? 390 : 1440;
@@ -98,7 +108,7 @@ const { chromium } = require("playwright");
       const mode = p.locator('select[name="mode"]');
       await mode.selectOption("leader");
       await p.locator('select[name="lead"]').selectOption("2");
-      await click("Save changes");
+      await confirmLeader("No leader (collaborative)", "Otis");
       await click("Save team");
       await p.evaluate(() => pending);
       await p.reload();
@@ -112,8 +122,17 @@ const { chromium } = require("playwright");
       await click("Spend $20 · Pending");
       await p.keyboard.press("Escape");
       await click("Inbox");
+      const board = await context.newPage();
+      board.setDefaultTimeout(8000);
+      await board.goto(url + "app.html");
+      const boardButton = name => board.getByRole("button", { name, exact: true });
+      await boardButton("Projects").click();
+      await boardButton("Board").click();
+      await boardButton("Spend $20 · Pending").click();
       await click("Spend $20 · Pending");
       await click("Decline");
+      await boardButton("Spend $20 · Declined").waitFor();
+      assert.equal(await board.getByRole("dialog").count(), 0);
       await click("Publish a post · Pending");
       await click("Approve this action");
       await p.evaluate(() => pending);
@@ -123,6 +142,7 @@ const { chromium } = require("playwright");
       if (await p.getByText("Approve this action").count())
         throw Error("repeat approval");
       await p.keyboard.press("Escape");
+      await boardButton("Publish a post · Approved").waitFor();
       await click("Publish a post · Approved");
       await p.keyboard.press("Escape");
       await click("Chats");
@@ -136,6 +156,13 @@ const { chromium } = require("playwright");
       await click("Team leader · Otis");
       await p.locator('select[name="lead"]').selectOption("1");
       await click("Save changes");
+      await click("Cancel");
+      await p.waitForFunction(() => !document.querySelector("dialog").open);
+      await p.getByRole("button", { name: "Team leader · Otis" }).waitFor();
+      assert.deepEqual(await snapshot(), before);
+      await click("Team leader · Otis");
+      await p.locator('select[name="lead"]').selectOption("1");
+      await confirmLeader("Otis", "Mira");
       await p.evaluate(() => pending);
       await p.reload();
       await click("Chats");
@@ -165,23 +192,39 @@ const { chromium } = require("playwright");
           path: __dirname + "/handoff" + width + ".png",
           fullPage: true,
         });
+      await boardButton("Publish a post · Stale").waitFor();
+      await click("Inbox");
       await click("Contact a supplier · Pending");
-      await click("Decline");
+      await p.getByRole("button", { name: "Approve for Mira" }).waitFor();
+      await boardButton("Contact a supplier · Pending").click();
+      await boardButton("Approve for Mira").click();
+      await p.getByRole("button", { name: "Contact a supplier · Approved" }).waitFor();
+      assert.equal(await p.getByRole("dialog").count(), 0);
+      const decided = (await snapshot()).groups[1].requests[2];
+      assert.equal(decided.id, after.groups[1].requests[2].id);
+      assert.equal(decided.approvedActorId, after.agentIds[1]);
+      await p.reload();
+      await click("Inbox");
+      await click("Contact a supplier · Approved");
+      assert.equal(await p.getByRole("button", { name: /^Approve / }).count(), 0);
+      await p.keyboard.press("Escape");
       await click("Chats");
       await click("Kite production");
       await click("Team leader · Mira");
       await mode.selectOption("chief");
-      await click("Save changes");
+      await confirmLeader("Mira", "Chief");
+      await boardButton("Contact a supplier · Stale").waitFor();
+      await board.close();
       await click("Chief");
       await mode.selectOption("collaborative");
-      await click("Save changes");
+      await confirmLeader("Chief", "No leader (collaborative)");
       await p.getByText("Please check the sample order.").waitFor();
       const joint = (await snapshot()).groups[1];
       assert.deepEqual(joint.ids, [1, 2, 0]);
       assert.equal(joint.lead, null);
       assert.deepEqual(
         joint.requests.map((r) => r.status),
-        ["Declined", "Stale", "Declined"],
+        ["Declined", "Stale", "Stale"],
       );
       await click("Reuse team");
       if ((await mode.inputValue()) !== "collaborative") throw Error("default");
@@ -247,7 +290,7 @@ const { chromium } = require("playwright");
       await click("Kite production");
       await click("Collaborative");
       await mode.selectOption("chief");
-      await click("Save changes");
+      await confirmLeader("No leader (collaborative)", "Chief");
       await click("Request fresh decisions");
       await click("Inbox");
       await click("Publish a post · Pending");
@@ -273,7 +316,7 @@ const { chromium } = require("playwright");
       await p.keyboard.press("Escape");
       await click("Collaborative");
       await mode.selectOption("chief");
-      await click("Save changes");
+      await confirmLeader("No leader (collaborative)", "Chief");
       await click("Simulate leader actions");
       await click("Spend $20 · Pending");
       await click("Approve this action");
