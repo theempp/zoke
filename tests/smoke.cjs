@@ -193,6 +193,30 @@ const { chromium } = require("playwright");
           fullPage: true,
         });
       await boardButton("Publish a post · Stale").waitFor();
+      // A separate browser profile cannot receive the other tabs' broadcasts.
+      const remote = await browser.newContext({
+        viewport: { width: width === 390 ? 1440 : 390, height: 930 },
+        serviceWorkers: "block",
+      });
+      await remote.route("**/*", route =>
+        route.request().url().startsWith(url) ? route.continue() : route.abort());
+      const peer = await remote.newPage();
+      peer.setDefaultTimeout(8000);
+      const peerButton = name => peer.getByRole("button", { name, exact: true });
+      await peer.goto(url + "app.html");
+      await peer.getByLabel("Username", { exact: true }).fill(name);
+      await peer.getByLabel("Password", { exact: true }).fill(password);
+      await peerButton("Sign in").click();
+      await peerButton("Inbox").click();
+      await peerButton("Contact a supplier · Pending").click();
+      await peerButton("Approve for Mira").waitFor();
+      async function resumePeer(status) {
+        const checked = peer.waitForResponse(url + "api/session");
+        await peer.evaluate(() => window.dispatchEvent(new Event("focus")));
+        assert.ok((await checked).ok());
+        await peerButton("Contact a supplier · " + status).waitFor();
+        assert.equal(await peer.getByRole("dialog").count(), 0);
+      }
       await click("Inbox");
       await click("Contact a supplier · Pending");
       await p.getByRole("button", { name: "Approve for Mira" }).waitFor();
@@ -203,6 +227,8 @@ const { chromium } = require("playwright");
       const decided = (await snapshot()).groups[1].requests[2];
       assert.equal(decided.id, after.groups[1].requests[2].id);
       assert.equal(decided.approvedActorId, after.agentIds[1]);
+      await resumePeer("Approved");
+      assert.deepEqual(await peer.evaluate(() => s.groups[1].requests[2]), decided);
       await p.reload();
       await click("Inbox");
       await click("Contact a supplier · Approved");
@@ -214,6 +240,8 @@ const { chromium } = require("playwright");
       await mode.selectOption("chief");
       await confirmLeader("Mira", "Chief");
       await boardButton("Contact a supplier · Stale").waitFor();
+      await resumePeer("Stale");
+      await remote.close();
       await board.close();
       await click("Chief");
       await mode.selectOption("collaborative");
@@ -347,6 +375,72 @@ const { chromium } = require("playwright");
       await other.close();
       console.log(name, width, "OK");
     }
+    await fill("Username", users[3][0]);
+    await fill("Password", users[3][1]);
+    await click("Sign in");
+    await p.getByRole("button", { name: "Nova Planner", exact: true }).waitFor();
+
+    async function createProject(name, job, kind) {
+      await click("Projects");
+      await click("New project");
+      await fill("Project name", name);
+      await p.getByRole("checkbox", { name: "Nova", exact: true }).check();
+      await fill("How should they work together?", job);
+      await click("Start chat");
+      await click("Assign project work");
+      await p.getByLabel("Supported task").selectOption(kind);
+      await click("Save assignment");
+      await p.getByText(job, { exact: false }).first().waitFor();
+    }
+    await createProject("Shirt order", "Compare fictional suppliers", "supplier");
+    await click("Grant quote access for this task");
+    await click("Enter shipping");
+    await fill("Shipping (USD)", "25");
+    await click("Save shipping");
+    await p.getByText(/lowest delivered cost at .*425/).waitFor();
+    await click("Edit shipping");
+    await fill("Shipping (USD)", "40");
+    await click("Save shipping");
+    await click("Contact Ridge · Pending");
+    await p.getByRole("dialog").getByText(/\$437\.00 delivered for 50 shirts/).waitFor();
+    await click("Approve this action");
+    await click("Contact Ridge · Approved");
+    await click("Dry run once");
+    await click("Contact Ridge · Used");
+    await p.keyboard.press("Escape");
+    await click("Prepare another draft");
+    await click("Contact Ridge · Pending");
+    await click("Decline");
+    await click("Contact Ridge · Declined");
+    assert.equal(await p.getByText("Dry run once").count(), 0);
+    await p.keyboard.press("Escape");
+
+    await createProject("Photography", "Practice framing and light", "photography");
+    await click("Check project access");
+    await p.getByRole("dialog").getByText("No quote access").waitFor();
+    await p.keyboard.press("Escape");
+    await click("Schedule three sessions");
+    await fill("Framing", "2027-01-01");
+    await fill("Light", "2027-01-02");
+    await fill("Motion", "2027-01-03");
+    await click("Save practice plan");
+    await p.getByRole("listitem").filter({ hasText: "Light" }).getByRole("button", { name: "Reschedule" }).click();
+    await fill("New date", "2027-01-04");
+    await click("Save date");
+    await click("Mark complete");
+    await p.getByText("1 of 3 completed").waitFor();
+    assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await p.reload();
+    await click("Chats");
+    await click("Photography");
+    await p.getByText("1 of 3 completed").waitFor();
+    await p.getByText("2027-01-04 · Scheduled").waitFor();
+    await click("Shirt order");
+    await p.getByText(/lowest delivered cost at .*437/).waitFor();
+    await click("Check project access");
+    await p.getByRole("dialog").getByText("Can read Kite quotes").waitFor();
+    await p.keyboard.press("Escape");
+    console.log("V1 browser walkthrough OK");
   } finally {
     await browser.close();
     await fixture.close();

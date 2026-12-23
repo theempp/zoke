@@ -1,5 +1,27 @@
 # Zoki backend checkpoint · 22 December 2026
 
+## Offline V1 | 23 December 2026 UTC | Local PC handoff
+
+Foundation is the app writer on codex/zoki-backend at a462c08, aligned with upstream plus local edits. Main at d9efd11 owns coordination. The preexisting session-refresh, browser coverage and handoff edits are preserved. The local implementation changes policy, project chat and decision controls, session refresh, and benchmark tests. The Mac Home branch overlaps in preview/app.js and server.cjs. Foundation changed preview/app.js and left server.cjs untouched. Mac status is still last reported. All holds remain in effect for Mac work, branch integration, SDK work, the event feed, deployment, publishing and external actions.
+
+One Nova identity holds independent instructions and permissions in two Collaborative projects. The existing SQLite format preserves older teams, conversations, assignments and decisions. The supplier assignment requires an explicit task grant. At $25 North Mill shipping, the total for 50 shirts is $425. At $40 shipping, Ridge wins at $437 and the earlier draft decision becomes stale. The photography assignment saved three exercises, a rescheduled session and one completion. Supplier commands were denied in photography, including after legacy remembered consent for Mira. The workspace owner still has access to their own sample material. The controls reuse the existing project and dialog patterns in the reference library for this functional pass.
+
+Ran `python private/workflow_full.py` on Windows in a disconnected guest with Node 26.15.1 and headless Chrome. The first run had seven passes and a smoke test failure when its setup created a duplicate Nova. Reused the existing Nova in the corrected walkthrough. The final guest exit was 0 and all eight regression rows passed. Parent and child loopback worked with IPv4 and IPv6 outbound blocked and zero unexpected Node connections. The V1 HTTP benchmark passed all seven areas. Two authenticated sessions tested both arrival orders and a simultaneous race, with one saved decision after restart. Decline produced zero receipts. Explicit simulation after approval produced one receipt across simultaneous and later retries. The browser walkthrough passed at 390 px, regular smoke passed at 390 and 1440 px, and all 12 account switches passed. Browser reload and HTTP/SQLite restart were exercised. Physical devices, assistive technology and visual polish remain outside this verification. The six changed code and test files matched the guest input archive byte for byte.
+
+### Hands-on review
+
+1. Run `npm start` in the backend worktree. Open [local Zoke](http://127.0.0.1:4371/) and use a fictional account from the local sign-in file named in the terminal. Choose **Add agent** and create Nova.
+2. In **Projects**, create a shirt project with Nova and **Assign project work** as **Supplier comparison**. Grant quote access, save $25 shipping, then change it to $40 and review the updated draft. Approve and choose **Dry run once** for a simulated receipt, or decline the draft.
+3. Create a photography project with the same Nova. Choose **Photography practice**, schedule three sessions, move one and mark one complete. Open **Check project access** to confirm the personal assignment has no quote access. Reopen both projects to check saved state.
+
+Enzo owns the hands-on acceptance check. Confirm the two projects show their own instructions, access and progress before deciding on visual polish.
+
+## PC Stage B follow-up | 22 December 2026 | Local session refresh
+
+PC app owner on codex/zoki-backend at a462c08, aligned with upstream before local edits to preview/session.js, tests/smoke.cjs and the backend checkpoint. Main d9efd11 owns this coordination record. Local chat history and Git checked. All six project skills discovered and matched. Use the backend worktree, the separate desktop clone is seven commits behind. No running project server identified. Mac Home remains unverified at reported 04ef2f3 versus remote 0dfde9e. Home rendering and server assets overlap in preview/app.js and server.cjs, both untouched.
+
+Returning focus to Inbox or Board now checks for newer saved decisions. Ran python private/workflow_full.py (npm run test:full) in disconnected Windows Sandbox, Node 26.15.1. Expected and observed 8/8 passed, exit 0. Four accounts at 390 and 1440 px, 12 switches. With simulated window focus in independent Chrome profiles, Inbox closed an outdated review, matched Board's saved approval for Mira and showed Stale after the next handoff. No physical device test. Next PC check should race two independent reviews and verify one saved outcome after reload. Keep Mac work, integration, SDK, event feed, deployment and live actions paused. No push.
+
 ## PC Stage B | 22 December 2026 | Inbox and Board
 
 Supersedes local-only holds below for confirmation, shared team decisions and this push. PC backend owner on codex/zoki-backend from 5809efc. Open Board from Projects or Inbox. Both views use one list and the same decision ID. An inherited request names the new leader before approval. No approval without a leader. Old leader approvals become stale. Follows planning decisions 13 and 14 and the existing Inbox controls. No new external assets.

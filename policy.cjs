@@ -54,6 +54,9 @@ function resolveCommand(s, input) {
 function leader(g) {
   return g.mode === "chief" ? 0 : g.mode === "leader" ? g.lead : null;
 }
+function executor(s, g) {
+  return g.projectKind === "supplier" ? agentIndex(s, g.projectActorId) : leader(g);
+}
 function coordination(g, mode, lead) {
   requireThat(["chief", "leader", "collaborative"].includes(mode), 400);
   requireThat(mode === "leader" ? g.ids.includes(lead) : lead === null);
@@ -102,7 +105,8 @@ function findRequest(g, id) {
 
 // North Mill payment and contact decisions depend on the shared quote.
 // The sample launch announcement is independently reviewed.
-function quoteRevision(s, payload) {
+function quoteRevision(s, payload, g) {
+  if (g.projectKind === "supplier") return g.projectQuote?.revision ?? 0;
   return payload.kind === "publish" ? null : s.revision;
 }
 
@@ -125,16 +129,16 @@ function upgradeDrafts(s) {
   return s;
 }
 
-function currentDraft(s, r) {
+function currentDraft(s, r, g) {
   return Number.isSafeInteger(r.revision) && r.revision > 0 &&
-    r.quoteRevision === quoteRevision(s, r.payload) &&
+    r.quoteRevision === quoteRevision(s, r.payload, g) &&
     (r.status !== "Approved" || r.approvedRevision === r.revision);
 }
 
 // The draft persists through edits. Each decision ID authorizes only one
 // immutable version. Expiry renewal replaces the decision without an edit.
 function pendingRequest(current, g, proposal, previous, renewal = false) {
-  const s = current.state, actor = leader(g);
+  const s = current.state, actor = executor(s, g);
   requireThat(actor !== null);
   const id = (current.newId || randomUUID)();
   const { title, payload } = proposal;
@@ -145,16 +149,16 @@ function pendingRequest(current, g, proposal, previous, renewal = false) {
     id, title, payload, leader: s.agents[actor][0], leaderId: s.agentIds?.[actor],
     draftId: previous?.draftId ?? "draft-" + id,
     revision: previous ? previous.revision + (renewal ? 0 : 1) : 1,
-    quoteRevision: quoteRevision(s, payload),
+    quoteRevision: quoteRevision(s, payload, g),
     status: "Pending",
   };
 }
 
 function editProposal(current, g, r, revision, payload) {
-  requireThat(leader(g) !== null);
+  requireThat(leader(g) !== null && !g.projectKind);
   if (g.supplierTask) requireReview(current, g);
   requireThat(["Pending", "Approved"].includes(r.status) &&
-    currentDraft(current.state, r) && r.revision === revision &&
+    currentDraft(current.state, r, g) && r.revision === revision &&
     (r.status !== "Approved" || (current.now || Date.now)() < r.expiresAt), 409);
   requireThat(payload && typeof payload === "object" && !Array.isArray(payload) &&
     payload.kind === r.payload.kind, 400);
@@ -204,12 +208,16 @@ function worker(scope, current) {
   const name = s.agents[actor][0];
   const taskId = g.supplierTask?.id;
   const canReadQuotes = () => {
-    if (s.agents[actor][3] !== true) return false;
     const job = g.supplierTask;
+    if (g.projectKind) return g.projectKind === "supplier" &&
+      job?.active === true && job.id === taskId && job.group === group &&
+      job.actor === actor && g.projectActorId === s.agentIds?.[actor] &&
+      job.file === workspace + "/suppliers";
+    if (s.agents[actor][3] !== true) return false;
     // Once scoped access is used, revocation must never restore the
     // original sample's profile-only quote access.
     if (!job) return group === 0 && !Object.hasOwn(s, "rememberedSupplier") &&
-      !s.groups.some(team => team.supplierTask);
+      !s.groups.some(team => team.supplierTask && !team.projectKind);
     if (!job.active || job.id !== taskId || job.actor !== actor ||
         (job.group ?? 0) !== group || !supplierEligible(current, group, job))
       return false;
@@ -226,7 +234,9 @@ function worker(scope, current) {
     context() {
       return structuredClone({
         job: g.job,
-        assignment: g.assignment,
+        assignment: g.projectKind
+          ? (g.projectActorId === s.agentIds?.[actor] ? g.projectInstruction : undefined)
+          : g.assignment,
         conversation: s.messages["g" + group] || [],
         pending: (g.requests || [])
           .filter((r) => r.status === "Pending")
@@ -239,7 +249,7 @@ function worker(scope, current) {
       requireThat(key === "quotes" && canReadQuotes());
       return {
         northMill: 8,
-        shipping: s.price,
+        shipping: g.projectKind ? g.projectQuote?.price ?? null : s.price,
         ridge: 8.5,
         ridgeShipping: 12,
         field: 9,
@@ -247,6 +257,7 @@ function worker(scope, current) {
       };
     },
     rehearse() {
+      requireThat(!g.projectKind);
       if (g.supplierTask) requireReview(current, g);
       requireThat(actor === leader(g) &&
         (!g.requests || g.requests.some(r => r.status === "Stale")));
@@ -267,22 +278,7 @@ function worker(scope, current) {
           log(s, "g" + group, name + " · Sample work — " + text);
       }
       let drafts = proposals();
-      if (g.supplierTask) {
-        const { supplier, quantity, totalCents } = g.supplierTask.result;
-        const recipient = {
-          "North Mill": "samples@northmill.example",
-          Ridge: "orders@ridge.example",
-          Field: "orders@field.example",
-        }[supplier];
-        drafts = [{
-          title: "Contact " + supplier,
-          payload: {
-            kind: "contact", channel: "Email", recipient,
-            content: "Can you confirm $" + (totalCents / 100).toFixed(2) +
-              " delivered for " + quantity + " shirts?",
-          },
-        }];
-      }
+      if (g.supplierTask) drafts = [supplierDraft(g.supplierTask.result)];
       if (!g.requests) {
         g.requests = drafts.map(p => pendingRequest(current, g, p));
       } else {
@@ -295,14 +291,14 @@ function worker(scope, current) {
     },
     dryRun(id, payload, uncertain = false) {
       if (g.supplierTask) requireReview(current, g);
-      const coordinator = leader(g);
+      const coordinator = executor(s, g);
       requireThat(coordinator !== null &&
-        (actor === coordinator || (actor === g.delegate && g.ids.includes(actor))));
+        (actor === coordinator || (!g.projectKind && actor === g.delegate && g.ids.includes(actor))));
       const r = findRequest(g, id);
       requireThat(
         r.status === "Approved" &&
           r.approvedActorId === (s.agentIds?.[actor] ?? actor) &&
-          currentDraft(s, r) &&
+          currentDraft(s, r, g) &&
           (current.now || Date.now)() < r.expiresAt &&
           equal(r.payload, payload),
       );
@@ -322,7 +318,7 @@ function worker(scope, current) {
 // project and predates the project flag on owner-created groups.
 function supplierEligible(current, group, grant) {
   const g = current.state.groups[group];
-  return (group === 0 || g.project === true) &&
+  return !g.projectKind && (group === 0 || g.project === true) &&
     grant?.actor === 1 && g.ids.includes(grant.actor) &&
     grant.file === current.workspace + "/suppliers" &&
     current.state.agents[grant.actor][3] === true;
@@ -356,7 +352,7 @@ function supplierAccess(current, g) {
   const { state, workspace, version } = current;
   const group = state.groups.indexOf(g);
   const job = g.supplierTask;
-  requireThat(job?.active && job.actor === 1 && job.file === workspace + "/suppliers");
+  requireThat(job?.active && job.file === workspace + "/suppliers");
   return worker({ workspace, version, group, actor: job.actor }, current)
     .source("quotes");
 }
@@ -386,7 +382,8 @@ function startSupplier(current, group, duration) {
 
 function requireReview(current, g) {
   const job = g.supplierTask;
-  requireThat(job.stage === "review" && job.result.revision === current.state.revision);
+  const revision = g.projectKind ? g.projectQuote?.revision : current.state.revision;
+  requireThat(job.stage === "review" && job.result.revision === revision);
   supplierAccess(current, g);
 }
 
@@ -420,6 +417,100 @@ function command(current, input) {
       current,
     );
   switch (c.type) {
+    case "projectAssignment": {
+      check("group", "actorId", "kind", "task");
+      const g = group(), actor = agentIndex(s, c.actorId);
+      requireThat(g.project === true && typeof c.actorId === "string" &&
+        g.ids.includes(actor));
+      requireThat(["supplier", "photography"].includes(c.kind) && string(c.task), 400);
+      requireThat((!g.projectKind || g.projectKind === c.kind) &&
+        (!g.projectActorId || g.projectActorId === c.actorId) &&
+        (g.projectKind || (!g.supplierTask && !g.supplierGrant && !g.requests)), 409);
+      g.projectKind = c.kind;
+      g.projectActorId = c.actorId;
+      g.projectInstruction = c.task.trim();
+      break;
+    }
+    case "projectQuoteAccess": {
+      check("group", "actorId", "allow");
+      const g = group(), actor = agentIndex(s, c.actorId);
+      requireThat(g.projectKind === "supplier" && g.projectActorId === c.actorId &&
+        g.ids.includes(actor));
+      requireThat(bool(c.allow), 400);
+      if (!c.allow) {
+        invalidateSupplier(g, true);
+        break;
+      }
+      requireThat(!g.supplierTask?.active &&
+        !g.requests?.some(r => r.status === "Verify"), 409);
+      g.supplierTask = {
+        id: randomUUID(), active: true, actor, group: c.group,
+        file: current.workspace + "/suppliers", stage: "ready", duration: "task",
+      };
+      supplierAccess(current, g);
+      break;
+    }
+    case "projectShipping":
+    case "projectCompare": {
+      const editing = c.type === "projectShipping";
+      check("group", "actorId", ...(editing ? ["price"] : []));
+      const g = group();
+      requireThat(g.projectKind === "supplier" && g.projectActorId === c.actorId);
+      const sheet = supplierAccess(current, g);
+      if (editing) {
+        requireThat(Number.isFinite(c.price) && c.price >= 0 && c.price <= 9999 &&
+          Number(c.price.toFixed(2)) === c.price, 400);
+        requireThat(sheet.shipping !== c.price, 409);
+        g.projectQuote = { price: c.price, revision: (g.projectQuote?.revision ?? 0) + 1 };
+        sheet.shipping = c.price;
+      }
+      const previous = g.requests?.[0];
+      requireThat(sheet.shipping !== null && previous?.status !== "Verify", 409);
+      if (!editing) requireThat(!["Pending", "Approved"].includes(previous?.status), 409);
+      const result = compareQuotes(sheet, g.projectQuote.revision, true);
+      Object.assign(g.supplierTask, { stage: "review", result });
+      if (editing && previous && ["Declined", "Used", "Revoked"].includes(previous.status))
+        break;
+      const draft = supplierDraft(result);
+      if (previous && ["Pending", "Approved", "Stale"].includes(previous.status)) {
+        g.requests = [pendingRequest(current, g, draft, previous)];
+      } else {
+        if (g.requests) (g.history ??= []).push(...g.requests);
+        g.requests = [pendingRequest(current, g, draft)];
+      }
+      break;
+    }
+    case "photographyPlan":
+    case "photographySession": {
+      const plan = c.type === "photographyPlan";
+      const g = group();
+      requireThat(g.projectKind === "photography" && g.projectActorId === c.actorId &&
+        g.ids.includes(agentIndex(s, c.actorId)));
+      if (plan) {
+        check("group", "actorId", "dates");
+        requireThat(!g.practice, 409);
+        requireThat(Array.isArray(c.dates) && c.dates.length === 3 &&
+          c.dates.every(practiceDate) && c.dates[0] < c.dates[1] && c.dates[1] < c.dates[2], 400);
+        const exercises = [
+          "Framing · Photograph one subject from three viewpoints",
+          "Light · Compare the same scene in shade and direct light",
+          "Motion · Compare a still subject and a moving subject",
+        ];
+        g.practice = exercises.map((exercise, i) => ({
+          id: randomUUID(), exercise, date: c.dates[i], complete: false,
+        }));
+      } else {
+        const moving = Object.hasOwn(c, "date");
+        check("group", "actorId", "id", ...(moving ? ["date"] : []));
+        const session = g.practice?.find(item => item.id === c.id);
+        requireThat(session && !session.complete, 409);
+        if (moving) {
+          requireThat(practiceDate(c.date) && !g.practice.some(item => item.date === c.date), 400);
+          session.date = c.date;
+        } else session.complete = true;
+      }
+      break;
+    }
     case "rememberSupplierAccess": {
       check("actor", "file", "consent");
       requireThat(c.consent === true && c.actor === 1 &&
@@ -478,7 +569,7 @@ function command(current, input) {
     case "research": {
       check("group");
       const g = group(), job = g.supplierTask;
-      requireThat(job?.active);
+      requireThat(job?.active && !g.projectKind);
       const sheet = supplierAccess(current, g);
       if (job.stage === "paused") {
         requireThat(job.checkpoint?.task === job.id &&
@@ -490,17 +581,11 @@ function command(current, input) {
         log(s, "g" + c.group, "What does North Mill charge for shipping?");
         break;
       }
-      const quantity = 50;
-      const cents = dollars => Math.round(dollars * 100);
-      const result = cheapest({
-        "North Mill": [cents(sheet.northMill), cents(sheet.shipping)],
-        Ridge: [cents(sheet.ridge), cents(sheet.ridgeShipping)],
-        Field: [cents(sheet.field), cents(sheet.fieldShipping)],
-      }, quantity);
+      const result = compareQuotes(sheet, s.revision);
       supplierAccess(current, g);
       delete job.checkpoint;
       job.stage = "review";
-      job.result = { ...result, quantity, revision: s.revision };
+      job.result = result;
       log(s, "g" + c.group, "Supplier comparison ready for review.");
       break;
     }
@@ -553,6 +638,7 @@ function command(current, input) {
       if (i === 1 && !c.source) {
         if (s.rememberedSupplier) revokeRemembered(s);
         for (const g of s.groups) {
+          if (g.projectKind) continue;
           delete g.supplierGrant;
           invalidateSupplier(g, true);
         }
@@ -667,11 +753,11 @@ function command(current, input) {
         s.notes.push("v" + ++s.revision + " · " + c.note);
       }
       if (s.price !== null)
-        for (const g of s.groups) invalidateSupplier(g, false);
+        for (const g of s.groups) if (!g.projectKind) invalidateSupplier(g, false);
       s.price = c.price;
       s.approved = false;
       for (const g of s.groups)
-        if (g.requests) {
+        if (g.requests && !g.projectKind) {
           for (const r of g.requests)
             if (r.quoteRevision !== null && ["Pending", "Approved"].includes(r.status))
               r.status = "Stale";
@@ -696,18 +782,18 @@ function command(current, input) {
       const explicit = Object.hasOwn(c, "actorId");
       check("group", "id", "decision", ...(explicit ? ["actorId"] : []));
       if (explicit) requireThat(typeof c.actorId === "string" && c.decision === "Approved", 400);
-      const r = findRequest(group(), c.id);
-      requireThat(r.status === "Pending" && currentDraft(s, r), 409);
+      const g = group(), r = findRequest(g, c.id);
+      requireThat(r.status === "Pending" && currentDraft(s, r, g), 409);
       requireThat(["Approved", "Declined"].includes(c.decision), 400);
       if (c.decision === "Approved" && group().supplierTask)
         requireReview(current, group());
       if (c.decision === "Approved") {
-        const g = group(), lead = leader(g);
+        const lead = executor(s, g);
         // Pending proposals survive a transfer. An old implicit approval
         // must not silently select the new coordinator.
         requireThat(explicit || !s.agentIds || r.leaderId === s.agentIds[lead]);
         const actor = explicit ? agentIndex(s, c.actorId) : lead;
-        requireThat(index(lead, s.agents) && (actor === lead || actor === g.delegate));
+        requireThat(index(lead, s.agents) && (actor === lead || (!g.projectKind && actor === g.delegate)));
         r.approvedActorId = s.agentIds?.[actor] ?? actor;
         r.approvedRevision = r.revision;
       }
@@ -721,9 +807,9 @@ function command(current, input) {
       const g = group(),
         r = findRequest(g, c.id);
       requireThat(
-        leader(g) !== null &&
+        executor(s, g) !== null &&
           r.status === "Approved" &&
-          currentDraft(s, r) && r.expiresAt <= (current.now || Date.now)(),
+          currentDraft(s, r, g) && r.expiresAt <= (current.now || Date.now)(),
         409,
       );
       if (g.supplierTask) requireReview(current, g);
@@ -752,7 +838,7 @@ function command(current, input) {
       check("group", "id", "payload", "delegated");
       requireThat(bool(c.delegated), 400);
       const g = group();
-      agent(c.delegated ? g.delegate : leader(g)).dryRun(c.id, c.payload, c.type === "simulateUncertainDispatch");
+      agent(c.delegated ? g.delegate : executor(s, g)).dryRun(c.id, c.payload, c.type === "simulateUncertainDispatch");
       break;
     }
     default:
@@ -773,11 +859,48 @@ function access(current, ref) {
     ).access(),
   );
 }
+function practiceDate(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+}
+
+function compareQuotes(sheet, revision, includeTotals = false) {
+  const quantity = 50;
+  const cents = dollars => Math.round(dollars * 100);
+  const quotes = {
+    "North Mill": [cents(sheet.northMill), cents(sheet.shipping)],
+    Ridge: [cents(sheet.ridge), cents(sheet.ridgeShipping)],
+    Field: [cents(sheet.field), cents(sheet.fieldShipping)],
+  };
+  const result = { ...cheapest(quotes, quantity), quantity, revision };
+  if (includeTotals) result.totals = Object.fromEntries(quoteTotals(quotes, quantity));
+  return result;
+}
+
+function supplierDraft({ supplier, quantity, totalCents }) {
+  const recipient = {
+    "North Mill": "samples@northmill.example",
+    Ridge: "orders@ridge.example",
+    Field: "orders@field.example",
+  }[supplier];
+  return {
+    title: "Contact " + supplier,
+    payload: {
+      kind: "contact", channel: "Email", recipient,
+      content: "Can you confirm $" + (totalCents / 100).toFixed(2) +
+        " delivered for " + quantity + " shirts?",
+    },
+  };
+}
+
+function quoteTotals(sheet, quantity) {
+  return Object.entries(sheet).map(([name, [price, shipping]]) => [
+    name, price * quantity + shipping,
+  ]);
+}
+
 function cheapest(sheet, quantity) {
-  const [supplier, totalCents] = Object.entries(sheet)
-    .map(([name, [price, shipping]]) => [
-      name, price * quantity + shipping,
-    ])
+  const [supplier, totalCents] = quoteTotals(sheet, quantity)
     .sort((a, b) => a[1] - b[1])[0];
   return { supplier, totalCents };
 }

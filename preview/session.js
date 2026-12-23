@@ -5,7 +5,9 @@ channel.onmessage = ({ data }) => {
   } else lock();
 };
 function decisionPage() {
-  return page === "Inbox" || page === "Board";
+  return page === "Inbox" || page === "Board" ||
+    (page === "Chats" && room.startsWith("g") &&
+      s?.groups[Number(room.slice(1))]?.projectKind === "supplier");
 }
 async function refreshDecisions() {
   if (!account || failed || outstanding || !decisionPage()) return;
@@ -64,6 +66,10 @@ async function checkSession() {
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) checkSession();
+});
+// Returning to a visible window need not trigger a visibility change.
+window.addEventListener("focus", () => {
+  if (decisionPage()) checkSession();
 });
 setInterval(checkSession, 30000);
 

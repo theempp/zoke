@@ -201,8 +201,8 @@ function profile(i, job = "") {
         ? "<small>Permanent personal assistant</small>"
         : field("Role", "role", role)) +
       field("Assignment", "task", task) +
-      check("source", "Include Kite supplier quotes", source) +
-      "<small>Job only unless selected. No connected apps or external actions.</small>",
+      (i === 0 || i === 1 ? check("source", "Include Kite supplier quotes", source) : "") +
+      "<small>Set project instructions and access in each project.</small>",
     fresh ? "Create agent" : "Save profile",
     (d) => {
       if (fresh) page = "Agents";
@@ -212,7 +212,7 @@ function profile(i, job = "") {
         name: d.get("name"),
         role: d.get("role") || role,
         task: d.get("task"),
-        source: d.has("source"),
+        source: i === 0 || i === 1 ? d.has("source") : source,
         color: Number(d.get("color")),
       });
     },
@@ -413,6 +413,7 @@ function requestList(g, i) {
   return `<article><h3>${esc(g.name)} · Sample requests</h3><small>Each decision applies only to the action shown.</small>${g.requests.map((r, j) => btn(esc(r.title) + " · " + decisionStatus(r), `reviewAction(${i},${j})`, "tile", r.status === "Pending" ? "Clock" : "ChevronRight")).join("")}</article>`;
 }
 function leaderPanel(g, i) {
+  if (g.projectKind) return requestList(g, i);
   if (g.requests) {
     const lead = coordinator(g),
       task = g.assignment;
@@ -437,9 +438,10 @@ function reviewAction(i, j) {
   const g = s.groups[i],
     r = g.requests[j],
     pending = r.status === "Pending",
-    lead = coordinator(g),
+    lead = g.projectKind === "supplier" ? s.agentIds.indexOf(g.projectActorId) : coordinator(g),
     actorId = lead === null ? null : s.agentIds?.[lead],
     inherited = actorId && actorId !== r.leaderId,
+    version = account.version,
     approved = decisionStatus(r) === "Approved";
   const details = Object.entries(r.payload)
     .map(
@@ -456,7 +458,7 @@ function reviewAction(i, j) {
       ? "<p>The leader changed. Only " + esc(s.agents[lead][0]) + " will get permission for this action.</p>"
       : "";
   const canRun =
-    approved && coordinator(g) !== null && Date.now() < r.expiresAt;
+    approved && !!actorId && Date.now() < r.expiresAt;
   modal(
     esc(r.title),
     `<p>Requested by ${esc(r.leader)} for ${esc(g.name)}</p>${explanation}${details}<small>${decisionStatus(r)} · Approval lasts one hour and covers one dry run. Nothing is paid, published or sent.</small>` +
@@ -473,14 +475,14 @@ function reviewAction(i, j) {
             "soft tile",
           )
         : "") +
-      (decisionStatus(r) === "Expired" && coordinator(g) !== null
+      (decisionStatus(r) === "Expired" && actorId
         ? btn(
             "Request new approval",
             `commit({type:'renew',group:${i},id:'${r.id}'})`,
             "blue",
           )
         : pending
-          ? btn("Decline", `decideAction(${i},${j},false)`, "tile")
+          ? '<button type="button" class="tile" data-review-decline>Decline</button>'
           : approved
             ? `<p>Valid until ${new Date(r.expiresAt).toLocaleString()}</p>` +
               btn(
@@ -489,29 +491,118 @@ function reviewAction(i, j) {
                 "soft",
               ) +
               (canRun
-                ? btn("Dry run once", `dryRun(${i},${j})`, "primary")
+                ? '<button type="button" class="primary" data-review-run>Dry run once</button>'
                 : "")
             : ""),
     approval,
-    approval ? () => decideAction(i, j, true, actorId) : null,
+    approval ? () => decideAction(g.id, r.id, true, actorId, version) : null,
   );
+  dialog.querySelector("[data-review-decline]")?.addEventListener("click",
+    () => decideAction(g.id, r.id, false, undefined, version));
+  dialog.querySelector("[data-review-run]")?.addEventListener("click",
+    () => commit({ type: "dryRun", group: g.id, id: r.id, payload: r.payload, delegated: false }, undefined, version));
   dialog.dataset.decision = r.id;
   dialog.addEventListener("close", () => {
     delete dialog.dataset.decision;
   }, { once: true });
 }
-function decideAction(i, j, approved, actorId) {
+function decideAction(group, id, approved, actorId, version) {
   return commit({
     type: "decide",
     ...(approved ? { actorId } : {}),
-    group: i,
-    id: s.groups[i].requests[j].id,
+    group, id,
     decision: approved ? "Approved" : "Declined",
-  });
+  }, undefined, version);
 }
-function dryRun(i, j) {
-  const { id, payload } = s.groups[i].requests[j];
-  return commit({ type: "dryRun", group: i, id, payload, delegated: false });
+function projectWork(g, i) {
+  if (!g.project || (!g.projectKind && (g.requests || g.supplierTask || g.supplierGrant))) return "";
+  if (!g.projectKind) return `<article><h3>Project assignment</h3>${btn("Assign project work", `projectAssignment(${i})`, "blue")}</article>`;
+  const actor = s.agentIds.indexOf(g.projectActorId);
+  const summary = `<h3>Project assignment</h3><p><b>${esc(s.agents[actor][0])}</b> · ${esc(g.projectInstruction)}</p>`;
+  const actions = btn("Edit instructions", `projectAssignment(${i})`, "soft") +
+    btn("Check project access", `showAccess(${i})`, "soft");
+  return `<article>${summary}${actions}${g.projectKind === "supplier" ? projectSuppliers(g, i) : projectPractice(g, i)}</article>`;
+}
+function projectAssignment(i) {
+  const g = s.groups[i];
+  const selected = g.projectActorId ?? s.agentIds[g.ids[0]];
+  const actors = `<label>Assigned agent<select name="actorId" ${g.projectKind ? "disabled" : ""}>${g.ids.map(a =>
+    `<option value="${s.agentIds[a]}" ${selected === s.agentIds[a] ? "selected" : ""}>${esc(s.agents[a][0])}</option>`).join("")}</select></label>`;
+  const tasks = `<label>Supported task<select name="kind" ${g.projectKind ? "disabled" : ""}>
+    <option value="supplier">Supplier comparison</option>
+    <option value="photography" ${g.projectKind === "photography" ? "selected" : ""}>Photography practice</option>
+    </select></label>`;
+  modal("Project assignment", actors + tasks + field("Instructions", "task", g.projectInstruction ?? g.job),
+    "Save assignment", d => commit({
+      type: "projectAssignment", group: g.id, actorId: g.projectActorId ?? d.get("actorId"),
+      kind: g.projectKind ?? d.get("kind"), task: d.get("task"),
+    }));
+}
+function projectCommand(i, type, fields = {}) {
+  const { id, projectActorId } = s.groups[i];
+  return commit({ type, group: id, actorId: projectActorId, ...fields });
+}
+function projectSuppliers(g, i) {
+  const task = g.supplierTask;
+  if (!task?.active) return `<hr><h3>Supplier comparison</h3><p>Quote access is off for this task.</p>${
+    btn("Grant quote access for this task", `projectCommand(${i},'projectQuoteAccess',{allow:true})`, "blue") }`;
+  const result = task.result, request = g.requests?.[0];
+  const canCompare = g.projectQuote && !["Pending", "Approved", "Verify"].includes(request?.status);
+  const summary = result ? `<p>${esc(result.supplier)} has the lowest delivered cost at <b>${money(result.totalCents / 100)}</b> for ${result.quantity} shirts.</p>` :
+    "<p>Enter North Mill shipping to compare three fictional quotes for 50 shirts.</p>";
+  const totals = result?.totals ? `<ul>${Object.entries(result.totals).map(([supplier, cents]) =>
+    `<li>${esc(supplier)} · ${money(cents / 100)}</li>`).join("")}</ul>` : "";
+  return `<hr><h3>Supplier comparison</h3>${summary}${totals}${
+    g.projectQuote ? `<p>North Mill shipping · ${money(g.projectQuote.price)}</p>` : ""}${
+    btn(g.projectQuote ? "Edit shipping" : "Enter shipping", `projectShipping(${i})`, "blue")}${
+    canCompare ? btn("Prepare another draft", `projectCommand(${i},'projectCompare')`, "soft") : ""}${
+    btn("Withdraw quote access", `projectCommand(${i},'projectQuoteAccess',{allow:false})`, "soft")}`;
+}
+function projectShipping(i) {
+  const price = s.groups[i].projectQuote?.price;
+  modal("North Mill shipping", `<label>Shipping (USD)<input name="price" type="number" min="0" max="9999" step="0.01" required value="${price ?? ""}"></label>`,
+    "Save shipping", d => {
+      const next = Number(d.get("price"));
+      if (next === price) return;
+      return projectCommand(i, "projectShipping", { price: next });
+    });
+}
+function projectPractice(g, i) {
+  if (!g.practice) return `<hr><h3>Photography practice</h3>${btn("Schedule three sessions", `schedulePractice(${i})`, "blue")}`;
+  return `<hr><h3>Photography practice</h3><p>${g.practice.filter(item => item.complete).length} of 3 completed</p><ol>${g.practice.map((item, j) =>
+    `<li><b>${esc(item.exercise)}</b><p>${esc(item.date)} · ${item.complete ? "Complete" : "Scheduled"}</p>${item.complete ? "" :
+      btn("Reschedule", `schedulePractice(${i},${j})`, "soft") +
+      btn("Mark complete", `completePractice(${i},${j})`, "soft")}</li>`).join("")}</ol>`;
+}
+function schedulePractice(i, j) {
+  const g = s.groups[i];
+  const item = g.practice?.[j];
+  const dateInput = (label, name, value = "") => `<label>${label}<input type="date" name="${name}" required value="${value}"></label>`;
+  const alert = '<small role="alert"></small>';
+  if (item) {
+    modal("Reschedule practice", dateInput("New date", "date", item.date) + alert, "Save date", d => {
+      const date = d.get("date");
+      if (date === item.date) return;
+      if (g.practice.some(other => other.date === date)) {
+        $("dialog [role=alert]").textContent = "Choose a date without another practice session.";
+        return false;
+      }
+      return projectCommand(i, "photographySession", { id: item.id, date });
+    });
+    return;
+  }
+  modal("Schedule three sessions", ["Framing", "Light", "Motion"].map((name, n) => dateInput(name, "date" + n)).join("") + alert,
+    "Save practice plan", d => {
+      const dates = [d.get("date0"), d.get("date1"), d.get("date2")];
+      if (!(dates[0] < dates[1] && dates[1] < dates[2])) {
+        $("dialog [role=alert]").textContent = "Choose three different dates in order.";
+        return false;
+      }
+      return projectCommand(i, "photographyPlan", { dates });
+    });
+}
+function completePractice(i, j) {
+  projectCommand(i, "photographySession", { id: s.groups[i].practice[j].id });
 }
 function chats() {
   const index = Number(room.slice(1)),
@@ -522,7 +613,7 @@ function chats() {
  ${g ? esc(g.job) : agent ? esc(agent[2]) : "1. Collected three quotes.<br>2. Compared quantities and shipping.<br>3. " + status()}
  ${room === "t" || room === "g0" ? btn("Supplier quotes", "review()", "tile", "FolderOpen") : ""}
  <div class="messages">${(s.messages[room] || []).map((m) => `<div class="${m.reply ? "soft" : "bubble"}">${esc(m.text)}</div>`).join("")}</div>
- <form class="row" onsubmit="send(event)"><input required pattern=".*\\S.*" aria-label="Message" placeholder="Write a message" maxlength="500"><button class="primary" aria-label="Send message">${icons.ArrowUp}</button></form><small style="margin-top:12px">Local rehearsal · ${room === "a0" ? "Scripted guidance" : "Messages stay on this device"}</small></article>${g?.study ? drivePanel(index) : ""}${g ? groupAction(g, index) + leaderPanel(g, index) : ""}`;
+ <form class="row" onsubmit="send(event)"><input required pattern=".*\\S.*" aria-label="Message" placeholder="Write a message" maxlength="500"><button class="primary" aria-label="Send message">${icons.ArrowUp}</button></form><small style="margin-top:12px">Local rehearsal · ${room === "a0" ? "Scripted guidance" : "Messages stay on this device"}</small></article>${g?.study ? drivePanel(index) : ""}${g ? groupAction(g, index) + projectWork(g, index) + leaderPanel(g, index) : ""}`;
 }
 function send(e) {
   e.preventDefault();

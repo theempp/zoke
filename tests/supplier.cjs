@@ -246,4 +246,10 @@ async function run() {
     await app.close();
   }
 }
-run().catch(error => { console.error(error); process.exitCode = 1; });
+run().then(async () => {
+  await require("./v1.cjs")(guard);
+  console.log("V1 network checks", guard.verify());
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
