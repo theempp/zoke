@@ -34,3 +34,20 @@ for(let i=0;i<30;i+=2){
  assert.equal(base.expected,base.id%3?'Command Design Engineering Intelligence Quality'.split(' ')[Math.floor(i/6)]:'None')
 }
 console.log('pair and regression checks passed')
+
+const checklist = require('./checklist.cjs')
+assert.match(checklist('Simulate a Home flow from a payment result to its history.'), /card.*thread/)
+assert.match(checklist('Name a fruit with a stone.'), /one valid example/)
+for (const task of ['Name a project owner for review.', 'Review my home insurance.', 'Patch live checkout.', 'Name a Home tile.']) {
+  assert.equal(checklist(task), checklist('Report status.'))
+}
+const {execFileSync} = require('node:child_process')
+const scoped = JSON.parse(execFileSync(process.execPath,[require.resolve('./pilot.cjs'),'plan-scoped']))
+assert.equal(scoped.length,plan.length)
+for (const [i,row] of scoped.entries()) {
+  const original = plan[i]
+  const lines = original.prompt.split('\n')
+  if (row.arm==='guided') lines[1]=checklist(lines.at(-1))
+  assert.deepEqual(row,{id:original.id,arm:original.arm,prompt:lines.join('\n')})
+}
+console.log('scoped prompts passed')

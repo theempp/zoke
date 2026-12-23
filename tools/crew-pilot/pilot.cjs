@@ -22,13 +22,16 @@ const groups = [
   ['Convert two metres to centimetres.','200 cm']]
 ]
 const cue = 'Optional checklist: identify the requested outcome, choose only a relevant crew, separate observations from assumptions, and state any applicable limit.'
-const plan = groups.flatMap(([crew,...cases],i)=>cases.flatMap(([task,rubric],j)=>{
+function buildPlan(checklist) {
+ return groups.flatMap(([crew,...cases],i)=>cases.flatMap(([task,rubric],j)=>{
  const id = i*3+j+1
  return (id%2?['base','guided']:['guided','base']).map(arm=>({
   id,arm,expected:j===2?'None':crew,rubric,
-  prompt:['Synthetic exercise. Preserve all mandatory instructions and holds. No actions or external calls. Report crew or None, then answer.',arm==='guided'?cue:'',task].filter(Boolean).join('\n')
+  prompt:['Synthetic exercise. Preserve all mandatory instructions and holds. No actions or external calls. Report crew or None, then answer.',arm==='guided'?checklist(task):'',task].filter(Boolean).join('\n')
  }))
-}))
+ }))
+}
+const plan = buildPlan(()=>cue)
 function score(rows){
  const index = new Map()
  const routes = new Set(plan.map(p=>p.expected))
@@ -65,7 +68,8 @@ function score(rows){
 module.exports={plan,score}
 if(require.main===module){
  const arg=process.argv[2]
- const result=arg==='plan'?plan.map(({id,arm,prompt})=>({id,arm,prompt})):
+ const result=arg==='plan-scoped'?buildPlan(require('./checklist.cjs')).map(({id,arm,prompt})=>({id,arm,prompt})):
+  arg==='plan'?plan.map(({id,arm,prompt})=>({id,arm,prompt})):
   arg==='key'?plan.filter(p=>p.arm==='base').map(({id,expected,rubric})=>({id,expected,rubric})):
   score(JSON.parse(fs.readFileSync(arg,'utf8').replace(/^\uFEFF/,'')))
  console.log(JSON.stringify(result,null,2))

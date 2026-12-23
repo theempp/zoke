@@ -56,3 +56,9 @@ PC workflow owner on codex/zoke-five-crews at 82fbd34 matching origin. Design le
 PC Quality on codex/zoke-five-crews reviewed the optional checklist with an offline model. Independent blind review agreed on 59 of 60 answers. The disputed answer withheld certification and identified the gap beyond contrast. The rubric did not require naming an individual test. Both grades remain locked. Guided answers improved on five pairs and regressed on two. Routing improved on one pair with no losses. Revise before adoption. This does not establish actual Codex skill use.
 
 Windows checks passed with node tools/crew-pilot/test.cjs, node --test tools/crews.test.cjs and node tools/handoff.test.cjs. No Mac run or app changes. Keep the brand pause. Next QA review should examine the booking history and egg-laying mammal regressions before a new trial.
+
+## 23 December 2026 | Independent grading checkpoint
+
+PC Quality on codex/zoke-five-crews from 5fe48d9 matching upstream. All 64 masked bodies have a grade and reason. Python verified exact key coverage and Get-FileHash independently confirmed the SHA-256 lock. Evidence stays private. The coordinating reviewer owns comparison after verifying the digest. No unmasking here.
+
+Saved the four pending pilot tool, test and documentation files with this checkpoint. Windows, Node 24.20.0. git diff --cached --check passed. Pilot code review and test execution remain outside this blind review. No app or Mac changes. Brand pause remains.

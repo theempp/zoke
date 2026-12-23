@@ -14,3 +14,9 @@ Run node pilot.cjs ../../private/crew-pilot/rows.json and node test.cjs separate
 ## Scope
 
 This reusable fixture has 15 pairs. The later 30-pair evaluation used a separate frozen scorer and required gains on both metrics with no losses or unknowns. Do not use this fixture to reproduce that evaluation.
+
+## Experimental checklist
+
+Run node pilot.cjs plan-scoped to try the revised checklist on the 15-pair fixture. The original plan stays unchanged. The experiment uses wording patterns for Home walkthroughs and simple example requests. Other tasks keep the reminder from the 30-pair study. This is a test helper, not a general task classifier. The 15-pair scorer still uses its original decision rule.
+
+In a separate PC replay of the same 30 pairs used for tuning, guided answers rose from 18 to 20 passes versus 15 without guidance. Both earlier losses disappeared and all five gains remained. Routing stayed at 16 versus 15. Test on unseen wording before considering wider use.
