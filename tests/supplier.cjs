@@ -226,18 +226,22 @@ async function run() {
     await act("nextTask", {}, 403);
     console.log("Project boundaries, restart, new task, downgrade and revocation passed", guard.verify());
 
+    console.log("QA start remembered");
     await require("./remembered.cjs")({
       send, project, allow, profile, quotes, file,
       state: () => state,
       reopen: async (account = 0) => login(await app.restart(), account),
     });
     console.log("Remembered consent, independent revocation and retries passed", guard.verify());
+    console.log("QA passed remembered");
 
+    console.log("QA start drafts");
     await require("./drafts.cjs")({
       send, state: () => state,
       reopen: async prepare => login(await app.restart(prepare)),
     });
     console.log("Independent draft edits, quote dependencies, renewal and retries passed", guard.verify());
+    console.log("QA passed drafts");
   } finally {
     await app.close();
   }

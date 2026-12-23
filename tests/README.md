@@ -61,3 +61,11 @@ Decision 14 · The compact chat roster and NewAYZO status rows informed the lead
 
 
 Decision 15 · [Desktop handoff](handoff1440.png) and [mobile handoff](handoff390.png). After switching from Otis to Mira, a reload retained the original conversation, task, revision status, roster, requester and three separate decisions. The test compares stored group data before and after, checks that an unrelated project is unchanged, and switches through Chief to Collaborative. Chief remains a member after leading. Existing work keeps its assignee. Historical decisions retain their original attribution.
+
+## Full offline regression on the PC backend
+
+Keep npm test for quick feedback on isolation, permissions, smoke and switch. It stops at the first failure. Run node tools/full.test.cjs for runner checks without a browser.
+
+On the prepared PC use python private/workflow_full.py from this checkout. The local launcher requires the existing Windows Sandbox staging files. It creates a disconnected disposable guest and records logs under ignored private/results. Never reconnect the guest or change the host network. If staging is absent, use a disposable Windows guest with networking disabled at the hypervisor, clipboard disabled, Node 26, locked root dependencies and Chrome staged offline. Copy only the app sources, preview assets, tests, tools, root manifests and comparison guard/isolation helpers. Use fictional data, no profiles, credentials or SDK. Set ZOKE_OFFLINE=1 and OPENAI_AGENTS_DISABLE_TRACING=1 inside that guest, then run npm run test:full. The probe checks the boundary before each program. It cannot create isolation.
+
+The eight results cover six programs. Supplier includes remembered and drafts in that order using shared state. Supplier reports the entire program including cleanup. A nested failure also fails its parent. Never run those exports as standalone programs. Missing nested completion prevents green. Missing Chrome blocks browser programs. A failed preflight leaves remaining programs blocked. Exit 0 requires all eight passes, 1 indicates failure even if other rows are blocked, 2 indicates incomplete coverage without a failure. Missing final JSON means incomplete evidence. Review stderr privately. No comparison replay, Telegram or live delivery is included.

@@ -32,3 +32,7 @@ For a workspace audit, test routing with fresh contexts when requested. Give eac
 Before project work or status answers, run `git fetch origin`, `git status -sb` and `git show origin/main:docs/Zoke-regroup.md`. Read the top checkpoint first, even on feature branches with older notes. Compare the assigned branch and changed paths against the remote. If offline, label the last known checkpoint and avoid overlapping edits until verified. Preserve local work. Never auto-reset or merge branches to sync.
 
 For "Catch me up", give Enzo the current goal, last verified PC and Mac work, blockers, and one safe action on this device. Show what is unverified. Follow the checkpoint rules in that record at handoff. Keep private data local.
+
+## Workflow and local continuity
+
+After Project Control, follow [Zoke workflow](docs/Zoke-workflow.md) for intake, review, catch-up, handoff and reuse. Run node tools/handoff.cjs delta on entry and save after the verified handoff. Prefer project Regroup for coordination. Apply the project Zoke Design System for visuals, Interactive Preview for prototypes, Engineering for app changes and QA for verification. Read matching .agents/skills/zoke-*/SKILL.md files directly when discovery is stale. Skip unavailable optional helpers and report missing checks. Current holds override skill suggestions.
