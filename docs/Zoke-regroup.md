@@ -1,5 +1,37 @@
 # Zoke Project Control
 
+## PC Stage B | 22 December 2026 | Inbox and Board
+
+Supersedes local-only holds below for confirmation, shared team decisions and this push. PC backend owner on codex/zoki-backend from 5809efc. Open Board from Projects or Inbox. Both views use one list and the same decision ID. An inherited request names the new leader before approval. No approval without a leader. Old leader approvals become stale. Follows planning decisions 13 and 14 and the existing Inbox controls. No new external assets.
+
+All eight passed with python private/workflow_full.py running npm run test:full in disconnected Windows Sandbox, Node 26.15.1. The first expanded browser run timed out after three accounts. Increased only the whole smoke program allowance from two to six minutes. Rerun exit 0. Four accounts at 390 or 1440 px verified two tabs, Inbox decline, Board approval for Mira, matching saved ID, reload, cancellation and invalidation on the next handoff. All 12 account switches passed. Same-browser updates use a change notice and reload saved data. Separate devices rely on session checks and were not tested. Expiry timer tested separately with a simulated clock. No live activity or deployment.
+
+**Fresh chat** · PC backend a462c08 on codex/zoki-backend contains the app. Main owns Project Control, workflow and skill guidance. These are separate branches. Earlier failure reports and publication holds below are historical for this checkpoint. The six local skill instructions matched. Verify discovery in a fresh chat after setup. Regroup before any integration. Mac Home last reported paused with separate drafts at 04ef2f3 and remote 0dfde9e, no new Mac checks. Compare shared preview/app.js and server.cjs changes before assigning work. Preserve all branches. Mac work, integration, SDK, event feed, deployment and live actions remain paused.
+
+## PC Stage B confirmation | 22 December 2026 | local only
+
+Supersedes the Save team failure and narrow confirmation hold below. Enzo authorized this window and offline tests only. PC backend codex/zoki-backend 5809efc plus local preview/app.js, preview/session.js and tests/smoke.cjs edits. Main 5deb87f, published backend 536a948. Mac Home edits elsewhere in app.js remain separate. No server change.
+
+Followed team coordination decisions 13 and 14 in the planning checkpoint and the existing dialog style. Review shows both leaders or collaborative mode before any change. Cancel leaves saved state intact. Confirm sends the reviewed choice at its original version.
+
+Ran python private/workflow_full.py (npm run test:full) in disconnected Windows Sandbox, Node 26.15.1. All eight passed, exit 0. Four accounts at 390 or 1440 px covered Save team, cancellation, leader changes, reload and return to collaboration. All 12 account switches passed. Escape during loading and real devices were not separately tested. Next PC review should verify who can approve pending work after a handoff in Inbox and Board. That separate flow remains unverified. Keep Mac, other UI work, integration, feed, SDK, deployment, publishing and live activity on hold.
+
+## Local PC checkpoint | 22 December 2026 | workflow
+
+Supersedes the PC restart point below locally. Shared main remains 5deb87f. Backend 5809efc is three commits beyond 536a948. No merge or publication. Keep the Mac hold and all other holds below. Last reported Mac Home review complete, 04ef2f3 separate from 0dfde9e. No fresh Mac verification.
+
+PC workflow owner changed local instructions, skills, handoff tools and notes on main. Prior audit files and reference edits remain separate. Backend owns runner and supplier instrumentation. Shared local paths are AGENTS.md, skills, workflow guide and handoff tools. Preserve branch-specific instructions. No app contracts changed. See [workflow](Zoke-workflow.md). After fetching, check the local main note and each owner's delta before relying on older remote guidance.
+
+### PC offline QA | 22 December 2026 | local only
+
+PC backend codex/zoki-backend 5809efc, upstream 536a948. Local changes add the full runner, network probes, supplier progress markers, tests, guidance and handoff tools. No client or server edits. Run python private/workflow_full.py on the prepared PC to invoke npm run test:full in disconnected Windows Sandbox with Node 26.15.1. See tests/README.md.
+
+Expected 8 passes. First run saw smoke fail and switch blocked on Chrome launch. After extending only browser startup preflight, 8/8 accounted for, 7 passed, 1 failed, none blocked, exit 1. Isolation, permissions, identities, supplier including remembered and drafts, and all 12 browser switches passed. Fixed grants produced one simulated Mira receipt in 505 ms with 10 workspace updates. Parent and child loopback passed with outbound IPv4 and IPv6 unreachable. Smoke timed out clicking Save team at tests/smoke.cjs:102. The prior confirmation mismatch remains open. This timeout alone does not establish its cause. Node tools/full.test.cjs passed simulated success, failure, missing evidence and blocked cases. Host node tools/full.cjs blocked all eight with exit 2.
+
+PC review owner should compare the client command with the current confirmation contract before any authorized Stage B repair. Require all eight green plus separate confirmation and shared decision checks. UI work, Mac, integration, SDK, feed, deployment, publishing and live actions remain paused. No comparison or Telegram run.
+
+Local checks on main passed node tools/handoff.test.cjs and node tools/check-skills.cjs with the backend checkout argument. Six matching instructions, zero unexplained local differences. Published trees still differ. PC user Regroup matched project Regroup and both were retained. Visual Brief matched. Design source fallback exists at 2ecbabb. Private prototype inputs remain optional. QA documents direct Playwright when the named helper is absent. Fresh chat activation and Mac discovery unverified. Clarifications and time savings remain unmeasured.
+
 ## Current checkpoint · 22 December 2026 · M01 leadership safety
 
 Goal: changing leaders cannot silently authorize an old command or duplicate a supplier contact. This is a shared checkpoint, not a live monitor. Earlier notes below are historical.
@@ -64,3 +96,7 @@ Test one supplier task across a leadership change. Cancel must preserve authorit
 Reviewed four accessible PC and Mac project chats and fetched Git tips. The comparison checkout and screen worktree are clean. The PC listener process is present. End-to-end Telegram delivery remains unverified. The previous Mac audit and archived Windows prototype are historical evidence only.
 
 Keep one PC backend writer on codex/zoki-backend at e623fd0. The recommendation is unchanged, with a narrower first test. In tests/identities.cjs, access is revoked before leadership changes. The test covers stale access, competing retries and restart, but cannot isolate the effect of a leadership change alone. Keep access constant and test cancel, confirm and queued actions. Require fresh approval for the new actor, retained history and a single receipt across restart. Then measure latency and database writes on that scenario, address demonstrated bottlenecks and expose verified events to Glass Home. No feature work or regression rerun this meeting.
+
+### 22 Dec 2026 | PC main | Reference tools
+Project Control 5deb87f aligned with origin/main. Existing local workflow changes preserved. AGENTS.md and references/README.md record 21st.dev as first external UI resource. MCP find (component chat input and site Linear) returned eight each. Check passed on a synthetic button. No app changes. Transitions Pro sign-in pending at check. PC owner to verify project SKILL.md after approval. All holds remain.
+22 Dec 2026 | Reference setup closed. Skip installation and sign-in. No dependency on Pro. Use 21st.dev first. Resume from the local PC Stage B checkpoint above.
