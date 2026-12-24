@@ -1,0 +1,2 @@
+# Releases compare the public key and changelog exactly, so Windows checkouts must keep LF.
+* text=auto eol=lf
