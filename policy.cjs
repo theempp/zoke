@@ -142,13 +142,16 @@ function pendingRequest(current, g, proposal, previous, renewal = false) {
   requireThat(actor !== null);
   const id = (current.newId || randomUUID)();
   const { title, payload } = proposal;
+  const draftId = previous?.draftId ?? "draft-" + id;
+  const revision = previous ? previous.revision + (renewal ? 0 : 1) : 1;
+  if (payload.kind === "contact")
+    currentSupplierRun(g)?.drafts.push({ requestId: id, draftId, revision });
   if (previous) {
     (g.history ??= []).push({ ...previous, status: renewal ? "Expired" : "Stale" });
   }
   return {
     id, title, payload, leader: s.agents[actor][0], leaderId: s.agentIds?.[actor],
-    draftId: previous?.draftId ?? "draft-" + id,
-    revision: previous ? previous.revision + (renewal ? 0 : 1) : 1,
+    draftId, revision,
     quoteRevision: quoteRevision(s, payload, g),
     status: "Pending",
   };
@@ -290,6 +293,7 @@ function worker(scope, current) {
       }
     },
     dryRun(id, payload, uncertain = false) {
+      const startedAt = g.supplierTask && (current.now || Date.now)();
       if (g.supplierTask) requireReview(current, g);
       const coordinator = executor(s, g);
       requireThat(coordinator !== null &&
@@ -306,11 +310,13 @@ function worker(scope, current) {
         requireThat(current.confirmedAttempts && g.supplierTask && payload.kind === "contact");
         r.status = "Verify";
         r.attempt = { id: randomUUID(), at: (current.now || Date.now)() };
+        recordSimulation(g, r, startedAt);
         return;
       }
       // Terminal local receipt. There is deliberately no network or tool dispatch.
       r.status = "Used";
       r.receipt = { actor, at: (current.now || Date.now)(), dryRun: true };
+      if (g.supplierTask) recordSimulation(g, r, startedAt);
     },
   };
 }
@@ -387,15 +393,134 @@ function requireReview(current, g) {
   supplierAccess(current, g);
 }
 
+// Owner history lives in the same versioned workspace write as the receipt.
+// Worker context never includes this ledger, even for the assigned researcher.
+function currentSupplierRun(g) {
+  const run = g.supplierRuns?.at(-1);
+  if (run && run.id === g.supplierTask?.runId && run.taskId === g.supplierTask.id)
+    return run;
+}
+
+function startSupplierRun(g) {
+  const run = { id: randomUUID(), taskId: g.supplierTask.id, attempts: [], drafts: [] };
+  (g.supplierRuns ??= []).push(run);
+  g.supplierTask.runId = run.id;
+  return run;
+}
+
+function supplierTotals(g) {
+  const attempts = g.supplierRuns.flatMap(run => run.attempts);
+  const accepted = g.supplierRuns.filter(run => run.acceptedAt != null).length;
+  // Include unsuccessful attempts. A quote price is never the cost of doing work.
+  const knownCostCents = attempts.reduce((total, a) => total + (a.costCents ?? 0), 0);
+  const unknownCosts = attempts.filter(a => a.costCents == null).length;
+  const totalCostCents = unknownCosts ? null : knownCostCents;
+  g.supplierTotals = {
+    attempts: attempts.length, accepted, knownCostCents, unknownCosts, totalCostCents,
+    costPerAcceptedCents: accepted && totalCostCents !== null ? totalCostCents / accepted : null,
+    elapsedMs: attempts.reduce((total, a) => total + a.elapsedMs, 0),
+    simulations: attempts.filter(a => a.outcome === "simulated").length,
+    liveCompletions: 0,
+  };
+}
+
+function recordAttempt(g, run, kind, outcome, startedAt, endedAt, id = randomUUID()) {
+  const retry = run.attempts.filter(a => a.kind === kind).length;
+  run.attempts.push({
+    id, kind, outcome, retry, startedAt, endedAt,
+    elapsedMs: Math.max(0, endedAt - startedAt), costCents: null,
+  });
+  supplierTotals(g);
+}
+
+function recordComparison(current, g, sheet, startedAt) {
+  const job = g.supplierTask;
+  const revision = g.projectKind ? g.projectQuote?.revision ?? 0 : current.state.revision;
+  const prior = currentSupplierRun(g);
+  const run = prior?.attempts.at(-1)?.outcome === "missingShipping" ? prior : startSupplierRun(g);
+  const endedAt = (current.now || Date.now)();
+  recordAttempt(g, run, "compare", job.result ? "compared" : "missingShipping", startedAt, endedAt);
+  // Filling in the first shipping price need not advance the source revision.
+  // Keep the exact inputs for each attempt, including the original null.
+  run.attempts.at(-1).evidence = {
+    source: "quotes", revision, pricesUSD: { ...sheet },
+    result: job.result ? structuredClone(job.result) : null,
+  };
+}
+
+function recordSimulation(g, r, startedAt) {
+  // A pre-history draft may still have valid approval. Record only observed work.
+  const run = currentSupplierRun(g) ?? startSupplierRun(g);
+  const end = r.attempt ?? r.receipt;
+  recordAttempt(g, run, "dryRun", r.attempt ? "unverified" : "simulated",
+    startedAt, end.at, end.id);
+  run.attempts.at(-1).evidence = {
+    requestId: r.id, draftId: r.draftId, revision: r.revision, quoteRevision: r.quoteRevision,
+  };
+}
+
 function invalidateSupplier(g, stop) {
   const job = g.supplierTask;
   if (!job?.active) return;
+  const run = currentSupplierRun(g);
+  if (run) run.closedReason = stop ? "accessEnded" : "quoteChanged";
+  delete job.runId;
   if (stop) job.active = false;
+  delete g.voice;
   job.stage = stop ? "closed" : "ready";
   delete job.result;
   delete job.checkpoint;
   for (const r of g.requests || [])
     if (["Pending", "Approved"].includes(r.status)) r.status = "Stale";
+}
+
+// Offline transcript adapter. A separate completion step gives stop and edits
+// a durable boundary before computation. No transcript or client result is saved.
+function zokiVoice(current, g, c) {
+  requireThat(g.projectKind === "supplier" && typeof c.actorId === "string" &&
+    g.projectActorId === c.actorId && g.ids.includes(agentIndex(current.state, c.actorId)));
+  const sheet = supplierAccess(current, g);
+  const v = g.voice;
+  requireThat(equal(c.run, v ? { id: v.id, revision: v.revision } : null), 409);
+  const finish = c.type === "zokiFinish";
+  requireThat(finish || string(c.text), 400);
+  const text = finish ? "" : c.text.trim().toLowerCase().replace(/[.!?]+$/, "").trim();
+  if (text === "compare quotes") {
+    requireThat(v?.status !== "queued" && sheet.shipping !== null && g.projectQuote, 409);
+    g.voice = {
+      id: randomUUID(), revision: 1, quantity: 50, status: "queued",
+      task: g.supplierTask.id, sourceRevision: g.projectQuote.revision,
+      reply: "Queued a comparison for 50 shirts."
+    };
+    return;
+  }
+  requireThat(v && v.task === g.supplierTask.id, 409);
+  if (text === "status" || text === "what are you checking") {
+    if (v.status === "queued") v.reply = "Waiting to compare quotes for " + v.quantity + " shirts.";
+    return;
+  }
+  requireThat(v.status === "queued", 409);
+  if (text === "stop" || text === "cancel") {
+    v.status = "cancelled";
+    v.reply = "Stopped the comparison.";
+    return;
+  }
+  requireThat(v.sourceRevision === g.projectQuote?.revision && sheet.shipping !== null, 409);
+  if (finish || text === "show result") {
+    const result = compareQuotes(sheet, v.sourceRevision, true, v.quantity);
+    v.status = "completed";
+    v.result = result;
+    v.reply = result.supplier + " is cheapest for " + v.quantity + " shirts at $" +
+      (result.totalCents / 100).toFixed(2) + ".";
+    return;
+  }
+  const correction = /^use ([1-9][0-9]{0,3}) shirts?(?: instead)?$/.exec(text);
+  requireThat(correction, 400);
+  const quantity = Number(correction[1]);
+  requireThat(v.quantity !== quantity, 409);
+  v.quantity = quantity;
+  v.revision++;
+  v.reply = "Updated the comparison to " + quantity + " shirts.";
 }
 
 function command(current, input) {
@@ -417,6 +542,12 @@ function command(current, input) {
       current,
     );
   switch (c.type) {
+    case "zokiVoice":
+    case "zokiFinish":
+      check("group", "actorId", "run", ...(c.type === "zokiVoice" ? ["text"] : []));
+      requireThat(typeof input.group === "string", 400);
+      zokiVoice(current, group(), c);
+      break;
     case "projectAssignment": {
       check("group", "actorId", "kind", "task");
       const g = group(), actor = agentIndex(s, c.actorId);
@@ -452,23 +583,35 @@ function command(current, input) {
     }
     case "projectShipping":
     case "projectCompare": {
+      const startedAt = (current.now || Date.now)();
       const editing = c.type === "projectShipping";
       check("group", "actorId", ...(editing ? ["price"] : []));
       const g = group();
       requireThat(g.projectKind === "supplier" && g.projectActorId === c.actorId);
       const sheet = supplierAccess(current, g);
+      const previous = g.requests?.[0];
+      requireThat(previous?.status !== "Verify", 409);
       if (editing) {
         requireThat(Number.isFinite(c.price) && c.price >= 0 && c.price <= 9999 &&
           Number(c.price.toFixed(2)) === c.price, 400);
         requireThat(sheet.shipping !== c.price, 409);
+        delete g.voice;
         g.projectQuote = { price: c.price, revision: (g.projectQuote?.revision ?? 0) + 1 };
         sheet.shipping = c.price;
       }
-      const previous = g.requests?.[0];
-      requireThat(sheet.shipping !== null && previous?.status !== "Verify", 409);
       if (!editing) requireThat(!["Pending", "Approved"].includes(previous?.status), 409);
+      if (sheet.shipping === null) {
+        requireThat(g.supplierTask.stage === "ready", 409);
+        g.supplierTask.stage = "paused";
+        recordComparison(current, g, sheet, startedAt);
+        break;
+      }
+      const prior = currentSupplierRun(g);
+      if (prior && g.supplierTask.stage === "review")
+        prior.closedReason = editing ? "quoteChanged" : "newComparison";
       const result = compareQuotes(sheet, g.projectQuote.revision, true);
       Object.assign(g.supplierTask, { stage: "review", result });
+      recordComparison(current, g, sheet, startedAt);
       if (editing && previous && ["Declined", "Used", "Revoked"].includes(previous.status))
         break;
       const draft = supplierDraft(result);
@@ -567,6 +710,7 @@ function command(current, input) {
       break;
     }
     case "research": {
+      const startedAt = (current.now || Date.now)();
       check("group");
       const g = group(), job = g.supplierTask;
       requireThat(job?.active && !g.projectKind);
@@ -578,6 +722,7 @@ function command(current, input) {
       if (sheet.shipping === null) {
         job.stage = "paused";
         job.checkpoint = { task: job.id, revision: s.revision };
+        recordComparison(current, g, sheet, startedAt);
         log(s, "g" + c.group, "What does North Mill charge for shipping?");
         break;
       }
@@ -586,7 +731,18 @@ function command(current, input) {
       delete job.checkpoint;
       job.stage = "review";
       job.result = result;
+      recordComparison(current, g, sheet, startedAt);
       log(s, "g" + c.group, "Supplier comparison ready for review.");
+      break;
+    }
+    case "acceptSupplierResult": {
+      check("group", "runId");
+      const g = group(), run = currentSupplierRun(g);
+      requireThat(run && run.id === c.runId && run.acceptedAt == null &&
+        run.attempts.some(a => a.outcome === "compared"), 409);
+      requireReview(current, g);
+      run.acceptedAt = (current.now || Date.now)();
+      supplierTotals(g);
       break;
     }
     case "editProposal": {
@@ -829,6 +985,14 @@ function command(current, input) {
       requireThat(r.status === "Verify", 409);
       // Only trusted simulator evidence can resolve a lost acknowledgement.
       requireThat(current.confirmedAttempts?.has(r.attempt.id), 409);
+      const g = group();
+      const attempt = g.supplierRuns?.flatMap(run => run.attempts)
+        .find(a => a.id === r.attempt.id && a.evidence.requestId === r.id);
+      if (attempt) {
+        attempt.outcome = "simulated";
+        attempt.verifiedAt = (current.now || Date.now)();
+        supplierTotals(g);
+      }
       r.receipt = { actor: agentIndex(s, r.approvedActorId), at: r.attempt.at, dryRun: true };
       r.status = "Used";
       break;
@@ -864,8 +1028,7 @@ function practiceDate(value) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 }
 
-function compareQuotes(sheet, revision, includeTotals = false) {
-  const quantity = 50;
+function compareQuotes(sheet, revision, includeTotals = false, quantity = 50) {
   const cents = dollars => Math.round(dollars * 100);
   const quotes = {
     "North Mill": [cents(sheet.northMill), cents(sheet.shipping)],

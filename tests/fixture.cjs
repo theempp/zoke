@@ -1,7 +1,7 @@
 const start = require("../server.cjs");
 const { once } = require("node:events");
 const fs = require("node:fs");
-module.exports = async function fixture(comparison, confirmedAttempts) {
+module.exports = async function fixture(comparison, confirmedAttempts, provider) {
   const dir = fs.mkdtempSync(
     require("node:path").join(require("node:os").tmpdir(), "zoke-"),
   );
@@ -16,7 +16,7 @@ module.exports = async function fixture(comparison, confirmedAttempts) {
         db.close();
       }
     }
-    server = start(dir, 0, comparison, confirmedAttempts);
+    server = start(dir, 0, comparison, confirmedAttempts, provider);
     await once(server, "listening");
     return "http://127.0.0.1:" + server.address().port + "/";
   }
@@ -27,6 +27,12 @@ module.exports = async function fixture(comparison, confirmedAttempts) {
   return {
     url,
     users,
+    addOwner() {
+      const password = require("node:crypto").randomBytes(32).toString("hex");
+      const id = start.addOwner(dir, password);
+      users.push(["Enzo", password]);
+      return id;
+    },
     restart,
     expire() {
       const db = new (require("node:sqlite").DatabaseSync)(

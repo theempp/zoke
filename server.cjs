@@ -24,6 +24,9 @@ function openStore(dir, comparison) {
       id TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL, salt TEXT, verifier BLOB,
       version INTEGER DEFAULT 0, state TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS zoki_owner (
+      slot INTEGER PRIMARY KEY CHECK(slot=1), workspace TEXT UNIQUE NOT NULL REFERENCES workspaces(id)
+    );
     CREATE TABLE IF NOT EXISTS sessions (
       hash TEXT PRIMARY KEY, workspace TEXT REFERENCES workspaces(id), expires INTEGER
     );
@@ -141,7 +144,25 @@ function publicState(state) {
   return state;
 }
 
-function start(dir, port = 0, comparison, confirmedAttempts) {
+async function signedVoice({ agentId, key, request = fetch }) {
+  const options = { headers: { "xi-api-key": key }, redirect: "error", signal: AbortSignal.timeout(8000) };
+  const get = async route => {
+    const response = await request("https://api.elevenlabs.io/v1/convai/" + route, options);
+    if (!response.ok) throw new Error("Voice unavailable");
+    return response.json();
+  };
+  const agent = await get("agents/" + encodeURIComponent(agentId));
+  if (agent.agent_id !== agentId || agent.platform_settings?.auth?.enable_auth !== true ||
+      agent.conversation_config?.tts?.voice_id !== "F9ouWFOKQi80JiC8qo7i")
+    throw new Error("Unexpected voice configuration");
+  const { signed_url } = await get("conversation/get-signed-url?agent_id=" + encodeURIComponent(agentId));
+  const url = new URL(signed_url);
+  if (url.origin !== "wss://api.elevenlabs.io" || url.pathname !== "/v1/convai/conversation" ||
+      !url.searchParams.get("conversation_signature")) throw new Error("Invalid voice session");
+  return { signed_url };
+}
+
+function start(dir, port = 0, comparison, confirmedAttempts, provider) {
   // One outstanding choice per session. Restart and eviction fail closed.
   const leadershipReviews = new Map();
   const db = openStore(dir, comparison);
@@ -297,6 +318,18 @@ function start(dir, port = 0, comparison, confirmedAttempts) {
           if (!latest) throw new Denied(401);
           if (latest.version !== user.version) throw new Denied(409);
         };
+        if (body.command.type === "zokiConnect") {
+          if (Object.keys(body.command).length !== 1) return send(400);
+          if (comparison || !provider || provider.workspace !== user.id) return send(403);
+          if (!db.prepare("SELECT 1 FROM zoki_owner WHERE slot=1 AND workspace=?").get(user.id))
+            return send(403);
+          if (!provider.key || !provider.agentId) return send(503);
+          let session;
+          try { session = await signedVoice(provider); }
+          catch { return send(502); }
+          current.requireFresh();
+          return send(200, session);
+        }
         const state = comparison
           ? await comparison.execute(current, body.command)
           : command(current, body.command);
@@ -378,9 +411,32 @@ function start(dir, port = 0, comparison, confirmedAttempts) {
   server.on("close", () => db.close());
   return server.listen(port, "127.0.0.1");
 }
+// Provisioned locally, never by HTTP. No plaintext owner password in demo logins.
+start.addOwner = function addOwner(dir, password) {
+  if (typeof password !== "string" || password.length < 32) throw Error("Invalid owner credential");
+  const db = openStore(dir);
+  try {
+    const id = randomUUID(), salt = secret();
+    const state = initial();
+    state.agents[0] = ["Zoki", "Personal assistant", "Help me decide what to do next"];
+    state.agents[1] = ["Mira", "Researcher", "Check sources", false];
+    state.agents.length = state.colors.length = 2;
+    state.groups = [{ name: "Personal", ids: [0, 1], job: "Plan my work", saved: true }];
+    db.exec("BEGIN IMMEDIATE");
+    db.prepare("INSERT INTO workspaces(id,name,salt,verifier,state) VALUES(?,?,?,?,?)")
+      .run(id, "Enzo", salt, scryptSync(password, salt, 64), JSON.stringify(pack(identify(state))));
+    db.prepare("INSERT INTO zoki_owner(slot,workspace) VALUES(1,?)").run(id);
+    db.exec("COMMIT");
+    return id;
+  } finally { db.close(); }
+};
 module.exports = start;
 if (require.main === module) {
-  const server = start(path.join(__dirname, "private/zoke"), 4371);
+  const config = path.join(__dirname, "private/zoki.json");
+  const provider = process.env.ZOKE_OFFLINE !== "1" && fs.existsSync(config)
+    ? { ...JSON.parse(fs.readFileSync(config, "utf8")), key: process.env.ELEVENLABS_API_KEY }
+    : undefined;
+  const server = start(path.join(__dirname, "private/zoke"), 4371, undefined, undefined, provider);
   server.once("listening", () =>
     console.log(
       "Zoke at http://127.0.0.1:4371/ · fictional credentials in private/zoke/logins.json",

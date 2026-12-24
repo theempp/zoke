@@ -2,7 +2,22 @@ const assert = require("node:assert/strict");
 const fixture = require("./fixture.cjs");
 
 module.exports = async function benchmark(guard) {
-  const app = await fixture();
+  let calls = 0, privateAgent = false;
+  const provider = {
+    workspace: null, agentId: "agent_fixture", key: "fictional",
+    request: async (url, options) => {
+      calls++;
+      assert.equal(options.headers["xi-api-key"], "fictional");
+      assert.equal(options.body, undefined);
+      if (url.endsWith("/agents/agent_fixture")) return Response.json({
+        agent_id: "agent_fixture", platform_settings: { auth: { enable_auth: privateAgent } },
+        conversation_config: { tts: { voice_id: "F9ouWFOKQi80JiC8qo7i" } }
+      });
+      assert.equal(url, "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=agent_fixture");
+      return Response.json({ signed_url: "wss://api.elevenlabs.io/v1/convai/conversation?conversation_signature=test" });
+    }
+  };
+  const app = await fixture(undefined, undefined, provider);
   async function login(url, index = 0) {
     guard.allow(url);
     const [name, password] = app.users[index];
@@ -21,7 +36,9 @@ module.exports = async function benchmark(guard) {
     await request("/api/login", { name, password });
     base = (await request("/api/session")).base;
     return {
-      cookie,
+      cookie, base,
+      connect: (version, status, extra = {}) => request(base + "/commands",
+        { version, command: { type: "zokiConnect", ...extra } }, status),
       quoteFile: base.split("/").pop() + "/suppliers",
       state: () => request(base + "/state"),
       access: group => request(base + "/access?group=" + group),
@@ -32,6 +49,29 @@ module.exports = async function benchmark(guard) {
 
   try {
     let first = await login(app.url);
+    const demo = first;
+    for (let index = 0; index < 4; index++) {
+      const sample = await login(app.url, index);
+      provider.workspace = sample.base.split("/").pop();
+      await sample.connect((await sample.state()).version, 403);
+    }
+    const owner = app.addOwner();
+    first = await login(app.url, 4);
+    provider.workspace = owner;
+    const version0 = (await first.state()).version;
+    await demo.connect((await demo.state()).version, 403);
+    await first.connect(version0, 400, { text: "private" });
+    await first.connect(version0 + 1, 409);
+    assert.equal(calls, 0);
+    await first.connect(version0, 502);
+    assert.equal(calls, 1);
+    privateAgent = true;
+    const signed = await first.connect(version0, 200);
+    assert.equal(signed.signed_url, "wss://api.elevenlabs.io/v1/convai/conversation?conversation_signature=test");
+    assert.equal(calls, 3);
+    assert.equal((await first.state()).version, version0);
+    console.log("Zoki owner only signed connection passed");
+    first = demo;
     const legacy = await first.send({
       type: "group", ids: [1, 2], name: "Prior team", job: "Keep existing work",
       mode: "leader", lead: 1, saved: true, project: false,
@@ -208,6 +248,86 @@ module.exports = async function benchmark(guard) {
     await first.send({ type: "nextTask", group: personal }, 403);
     assert.deepEqual(await read(), beforePersonal);
     await quotes(personal, false);
+    const voiceProject = await project("Voice", "supplier", "Compare shirts");
+    const say = (text, run = null, code = 200, group = voiceProject) =>
+      first.send({ type: "zokiVoice", group, actorId, text, run }, code);
+    const view = async () => (await first.state()).state.groups.find(g => g.id === voiceProject);
+    const grant = allow => first.send({ type: "projectQuoteAccess", group: voiceProject, actorId, allow });
+    const finish = (run, code) => first.send({ type: "zokiFinish", group: voiceProject, actorId, run }, code);
+    const token = async () => {
+      const { id, revision } = (await view()).voice;
+      return { id, revision };
+    };
+    const denied = await read();
+    await say("compare quotes", null, 403);
+    await say("compare quotes", null, 403, personal);
+    assert.deepEqual(await read(), denied);
+    first = await login(await app.restart());
+    assert.deepEqual(await read(), denied);
+    await say("compare quotes", null, 403);
+    await grant(true);
+    await first.send({ type: "projectShipping", group: voiceProject, actorId, price: 25 });
+    const base = await view();
+    await say("compare quotes");
+    const a = await token();
+    const queued = await read();
+    await first.send({ type: "zokiVoice", group: voiceProject, actorId: initial.agentIds[1],
+      text: "stop", run: a }, 403);
+    await first.send({ type: "zokiFinish", group: voiceProject, actorId, run: a, result: {} }, 400);
+    assert.deepEqual(await read(), queued);
+    await say("What are you checking?", a);
+    assert.match((await view()).voice.reply, /50 shirts/);
+    await say("Use 25 shirts instead.", a);
+    const b = await token();
+    assert.equal(b.id, a.id);
+    assert.equal(b.revision, a.revision + 1);
+    await finish(a, 409);
+    await say("approve and send", b, 400);
+    await say("Stop!", b);
+    const stopped = await read();
+    await finish(b, 409);
+    url = await app.restart();
+    first = await login(url);
+    await finish(b, 409);
+    assert.deepEqual(await read(), stopped);
+    assert.equal((await view()).voice.status, "cancelled");
+    assert.equal((await view()).voice.result, undefined);
+    await say("compare quotes", b);
+    const c = await token();
+    await say("use 25 shirts", c);
+    const d = await token();
+    const other = await login(url);
+    const currentVersion = (await read()).version;
+    const complete = { type: "zokiFinish", group: voiceProject, actorId, run: d };
+    const race = await Promise.all([first, other].map(session =>
+      session.send(complete, null, currentVersion)));
+    assert.deepEqual(race.sort(), [200, 409]);
+    const done = await read();
+    await finish(d, 409);
+    await say("compare quotes", b, 409);
+    assert.deepEqual(await read(), done);
+    const { voice, ...rest } = await view();
+    assert.equal(voice.result.quantity, 25);
+    assert.equal(voice.result.supplier, "Ridge");
+    assert.equal(voice.result.totalCents, 22450);
+    assert.deepEqual(rest, base);
+    await say("compare quotes", d);
+    const e = await token();
+    await say("show result", e);
+    assert.equal((await view()).voice.result.totalCents, 42500);
+    await say("stop", e, 409);
+    await say("compare quotes", e);
+    const oldSource = await token();
+    await first.send({ type: "projectShipping", group: voiceProject, actorId, price: 40 });
+    await finish(oldSource, 409);
+    await say("compare quotes");
+    const pending = await token();
+    await grant(false);
+    const revoked = await read();
+    await finish(pending, 403);
+    await say("status", pending, 403);
+    assert.deepEqual(await read(), revoked);
+    console.log("Zoki offline voice passed: progress, correction, stop, restart, denial, retry, revocation");
     console.log("V1 benchmark passed: identity, business, personal, memory, privacy, approvals, recovery");
   } finally {
     await app.close();
