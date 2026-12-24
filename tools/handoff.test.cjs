@@ -29,6 +29,8 @@ try {
   git("switch","-c","other");
   git("branch","--set-upstream-to=origin/main");
   assert.match(helper(),/No local baseline/);
+  git("branch","--unset-upstream");
+  assert.throws(()=>helper(),/stale[^]*set-upstream-to/);
   console.log("Handoff cases passed");
 } finally {
   fs.rmSync(cwd,{recursive:true,force:true});

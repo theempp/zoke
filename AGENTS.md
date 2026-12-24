@@ -1,5 +1,11 @@
 # Zoke reference workflow
 
+## High autonomy
+
+Read and apply [the autonomy rule](.claude/rules/autonomy.md) in every task. Carry work through build, fix and verification without routine approvals. Stop only for its five listed cases. Recorded holds stay in force. Run `npm run verify` before reporting a change as done.
+
+## References and design
+
 When Enzo requests distinct design variants, give each one a different layout, content structure, component set and interaction model. Compare the renders with color and type differences set aside. Rework any pair that still shares the same template. Keep approved product elements where applicable.
 
 Start new UI reference searches with 21st.dev. Use its site sections for layouts and its component library for individual controls. Follow Enzo's supplied references and approved Zoke decisions first. Record selected examples as inspiration until approved.
