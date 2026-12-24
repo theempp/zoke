@@ -11,5 +11,8 @@
   },
   "devDependencies": {
     "playwright": "1.66.1"
+  },
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.86.0"
   }
 }
