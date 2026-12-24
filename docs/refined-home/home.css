@@ -1,0 +1,548 @@
+/* Arc stays consistent across all four Home studies. */
+.landscape {
+  padding: 28px 24px 50px;
+  gap: 20px;
+  align-content: center;
+}
+.landscape h1 {
+  font-size: clamp(36px, 4vw, 61px);
+  font-weight: 650;
+  letter-spacing: -0.067em;
+  line-height: 1.08;
+}
+.members,
+.modes {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.members button {
+  gap: 8px;
+  border-radius: 26px;
+  padding: 5px 13px 5px 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  background: #ffffffa6;
+  border: 1px solid #fff7;
+  backdrop-filter: blur(20px);
+}
+.members button[aria-pressed="true"] {
+  background: #182334;
+  color: white;
+  box-shadow: 0 4px 12px #08192c24;
+}
+.members button:hover {
+  color: #15273a;
+  background: white;
+}
+.updates {
+  width: 100%;
+  background: #fffffff2;
+  border: 1px solid #ffffff8c;
+  backdrop-filter: blur(24px);
+  padding: 15px 20px;
+  border-radius: 24px;
+  box-shadow: 0 14px 45px #13254212;
+}
+.upHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 1px 0 8px;
+}
+.upHead h2 {
+  font-size: 18px;
+}
+.upHead .row {
+  gap: 2px;
+}
+.upHead button {
+  font-size: 12px;
+  border-radius: 20px;
+  min-height: 30px;
+  padding: 6px 10px;
+}
+.upHead button[aria-pressed="true"] {
+  background: #1d2c40;
+  color: white;
+}
+.updateRows {
+  max-height: 268px;
+  overflow: auto;
+}
+.update {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  border-radius: 0;
+  border-top: 1px solid #12284116;
+  padding: 10px 4px;
+}
+.update strong,
+.reviewPeek strong {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.update small {
+  margin-top: 2px;
+}
+.update .state {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 30px;
+  background: #e4ecf5;
+  color: #384e69;
+  flex: none;
+}
+.quickbody {
+  padding: 18px 22px;
+}
+.quickcard textarea {
+  height: 78px;
+  min-height: 62px;
+}
+.composebar {
+  margin-top: 4px;
+}
+.quickcard .palette {
+  bottom: 100%;
+  top: auto;
+}
+.conversation {
+  padding-bottom: 5px;
+}
+.rise.scenic .window {
+  background:
+    linear-gradient(#eaf5ff30, #eaf5ff3b 26%, #f6f9fdda 72%, #f7f9fc 96%),
+    var(--p16) center/cover fixed;
+}
+.riseHome {
+  padding-top: 32px;
+}
+.intro {
+  text-align: center;
+}
+.intro h1 {
+  margin-bottom: 18px;
+  color: white;
+  text-shadow: 0 3px 24px #0a244f88;
+}
+.intro .members {
+  justify-content: center;
+}
+.riseHome .quick,
+.riseHome .updates {
+  max-width: 705px;
+}
+.riseHome .updates {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  backdrop-filter: none;
+  padding: 6px 0;
+}
+.riseHome .update {
+  padding: 10px 6px;
+}
+.riseHome .quickcard {
+  box-shadow: 0 20px 60px #13254221;
+}
+.briefHome {
+  grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.12fr);
+  max-width: 1230px;
+  margin: auto;
+  gap: 6vw;
+  align-items: center;
+}
+.briefHome > aside,
+.deskChat {
+  width: 100%;
+}
+.briefHome h1 {
+  color: white;
+  text-shadow: 0 4px 28px #0b1b3c61;
+  font:
+    500 clamp(54px, 6vw, 88px)/0.93 F5,
+    Georgia,
+    serif;
+  max-width: 450px;
+  margin-bottom: 28px;
+}
+.briefHome .updates {
+  background: #112131a6;
+  color: white;
+  border-color: #fff3;
+  box-shadow: 0 15px 65px #121a3340;
+}
+.briefHome .upHead button[aria-pressed="true"] {
+  background: #fff;
+  color: #162338;
+}
+.briefHome .update {
+  border-color: #fff2;
+}
+.briefHome .update small {
+  color: #d2dce6;
+}
+.briefHome .update:hover,
+.briefHome .upHead button:hover {
+  background: #ffffff26;
+  color: white;
+}
+.briefHome .state {
+  color: white;
+  background: #fff2;
+}
+.deskChat > .members {
+  margin: 0 0 14px;
+}
+.briefHome .quickcard textarea {
+  height: 163px;
+}
+.briefHome .rootBanner {
+  min-height: 96px;
+}
+.hub {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  max-width: 812px;
+  width: 100%;
+  background: #0c1925b8;
+  backdrop-filter: saturate(1.3) blur(42px);
+  padding: 12px;
+  gap: 13px;
+  border: 1px solid #ffffff57;
+  border-radius: 36px;
+  box-shadow: 0 32px 105px #04132654;
+}
+.hub > aside {
+  display: flex;
+  flex-direction: column;
+  padding: 13px 5px;
+  gap: 17px;
+  color: white;
+}
+.hub > aside h2 {
+  padding-left: 9px;
+  font-size: 16px;
+}
+.hub .members {
+  display: grid;
+  gap: 7px;
+}
+.hub .members button,
+.hub > aside > button {
+  justify-content: flex-start;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: 15px;
+}
+.hub .members button[aria-pressed="true"] {
+  background: white;
+  color: #11243a;
+}
+.hub .members button:hover,
+.hub > aside > button:hover {
+  background: #ffffff35;
+  color: white;
+}
+.hub > aside > button {
+  margin-top: auto;
+}
+.station {
+  min-width: 0;
+}
+.station .modes {
+  margin: 0 0 10px;
+  gap: 4px;
+  color: #e7ecf3;
+}
+.modes button {
+  border-radius: 19px;
+  padding: 8px 18px;
+}
+.modes button[aria-pressed="true"],
+.modes button:hover {
+  background: #ffffff21;
+  color: white;
+}
+.modes span {
+  font-size: 11px;
+  background: #ffffff25;
+  border-radius: 20px;
+  padding: 1px 6px;
+}
+.station .quick {
+  max-width: none;
+}
+.station .updates {
+  min-height: 412px;
+}
+.station .updateRows {
+  max-height: 360px;
+}
+.refinedPanel {
+  max-width: 642px;
+  width: 100%;
+  padding: 5px;
+  border-radius: 31px;
+  background: #e6f0f68c;
+  backdrop-filter: blur(35px) saturate(1.35);
+  box-shadow: 0 32px 92px -16px #0715256e;
+  border: 1px solid #fffb;
+}
+.refinedPanel .quick {
+  max-width: none;
+}
+.refinedPanel .quickcard {
+  box-shadow: 0 2px 8px #14223214;
+  border: none;
+  background: #fffefa;
+}
+.refinedPanel .quickbody {
+  padding: 14px 21px 19px;
+}
+.refinedPanel .rootBanner {
+  min-height: 83px;
+}
+.inlineRoster {
+  padding: 12px 19px 10px;
+  border-bottom: 1px solid #17283a10;
+}
+.inlineRoster .members {
+  gap: 10px;
+}
+.inlineRoster .members button {
+  background: none;
+  border: none;
+  padding: 4px 9px 4px 5px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.inlineRoster .members button:hover {
+  background: #f1f3f5;
+}
+.inlineRoster .members button[aria-pressed="true"] {
+  color: #132337;
+  background: #e4edf7;
+}
+.inlineRoster .plush {
+  width: 27px !important;
+  height: 27px !important;
+}
+.refinedPanel .conversation > .row > .plush {
+  display: none;
+}
+.refinedPanel .conversation small {
+  display: none;
+}
+.refinedPanel .conversation strong {
+  font-size: 14px;
+}
+.refinedPanel .conversation {
+  gap: 4px;
+}
+.refinedPanel .quickcard textarea {
+  height: 90px;
+}
+.upNext {
+  padding: 4px 6px 6px;
+}
+.toggleUpdates {
+  width: 100%;
+  justify-content: flex-start;
+  color: #172638;
+  gap: 8px;
+  min-height: 41px;
+  text-align: left;
+  font-weight: 650;
+}
+.toggleUpdates span {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 550;
+}
+.toggleUpdates:hover {
+  background: #fff3 !important;
+}
+.reviewPeek {
+  display: flex;
+  align-items: center;
+  background: #ffffffb5;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.reviewPeek > button:first-child {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 13px;
+  padding: 9px 12px;
+}
+.reviewPeek .art {
+  min-height: 49px;
+  width: 70px;
+  flex: none;
+  border-radius: 11px;
+}
+.reviewPeek small {
+  margin-bottom: 3px;
+}
+.reviewPeek svg {
+  margin-left: auto;
+}
+@media (max-width: 900px) {
+  .briefHome {
+    grid-template-columns: 1fr;
+    max-width: 638px;
+    gap: 17px;
+  }
+  .briefHome > aside {
+    display: contents;
+  }
+  .briefHome h1 {
+    margin: 0;
+    max-width: none;
+    font-size: 41px;
+    text-align: center;
+  }
+  .briefHome .updates {
+    order: 3;
+  }
+  .deskChat .members {
+    justify-content: center;
+  }
+  .briefHome .quickcard textarea {
+    height: 90px;
+  }
+  .hub {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .landscape {
+    padding: 20px 11px 35px;
+    gap: 14px;
+  }
+  .members button {
+    font-size: 11px;
+    padding: 4px 7px;
+    gap: 5px;
+  }
+  .members .plush {
+    width: 25px !important;
+    height: 25px !important;
+  }
+  .members {
+    gap: 4px;
+  }
+  .quickbody,
+  .refinedPanel .quickbody {
+    padding: 12px;
+  }
+  .hub {
+    display: block;
+    padding: 7px;
+    border-radius: 29px;
+  }
+  .hub > aside {
+    display: block;
+    padding: 5px;
+  }
+  .hub > aside h2,
+  .hub > aside > button {
+    display: none;
+  }
+  .hub .members {
+    display: flex;
+    gap: 3px;
+  }
+  .hub .members button {
+    padding: 5px;
+  }
+  .station .modes {
+    margin: 6px 0 9px;
+  }
+  .updates {
+    padding: 13px;
+  }
+  .update .state {
+    display: none;
+  }
+  .update > svg {
+    margin-left: auto;
+  }
+  .upHead {
+    gap: 5px;
+  }
+  .upHead h2 {
+    font-size: 16px;
+  }
+  .inlineRoster {
+    padding: 10px;
+  }
+  .inlineRoster .members {
+    gap: 4px;
+  }
+  .inlineRoster .members button {
+    padding: 4px 5px;
+  }
+  .toggleUpdates {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .reviewPeek .art {
+    width: 48px;
+  }
+  .reviewPeek strong {
+    font-size: 12px;
+  }
+  .reviewPeek small {
+    font-size: 10px;
+  }
+  .refinedPanel .composebar,
+  .briefHome .composebar,
+  .riseHome .composebar {
+    gap: 5px;
+  }
+  .arc .landscape {
+    padding-bottom: 34px;
+  }
+  .riseHome h1 {
+    font-size: 34px;
+  }
+  .refinedPanel .quickcard textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .members span:not(.plush) {
+    display: none;
+  }
+  .members button,
+  .inlineRoster .members button,
+  .hub .members button {
+    padding: 5px 9px;
+  }
+  .members .plush {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .quickcard .composebar .modelPick svg:first-child {
+    display: none;
+  }
+  .quickcard .composebar button {
+    padding: 6px;
+  }
+  .toggleUpdates span {
+    font-size: 10px;
+  }
+}

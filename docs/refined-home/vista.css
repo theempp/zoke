@@ -1,0 +1,916 @@
+/* Vista window and common quick composer */
+.window {
+  --bar: 68px;
+  --pad: 0px;
+  --dock: 0px;
+  min-height: 100dvh;
+  position: relative;
+  background: #edf1f7;
+  font-family: F1, Arial, sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+.scenic .window {
+  background:
+    linear-gradient(180deg, #0a183444, #1b2e4005 40%, #09152766),
+    var(--p16) center/cover fixed;
+}
+.topline {
+  height: var(--bar);
+  width: 100%;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.signature {
+  font: 810 34px/1 F1;
+  letter-spacing: -0.095em;
+  text-decoration: none;
+}
+.scenic .topline {
+  color: #fff;
+  text-shadow: 0 2px 16px #14223855;
+}
+.windowActions {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #1a325619;
+  border-radius: 30px;
+}
+.windowActions button {
+  border-radius: 50%;
+  width: 34px;
+  padding: 0;
+}
+.scenic .windowActions {
+  background: #14223247;
+  backdrop-filter: blur(18px);
+  border-color: #ffffff45;
+}
+.scenic .windowActions button:hover {
+  background: #ffffff2b;
+}
+.appbody {
+  display: block;
+  padding: var(--pad) 0 var(--dock);
+  min-height: calc(100dvh - var(--bar));
+}
+.landscape {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - var(--bar) - var(--pad) - var(--dock));
+  padding: 24px 24px 64px;
+}
+.quick {
+  max-width: 594px;
+  width: 100%;
+  min-width: 0;
+}
+.quickcard {
+  padding: 0;
+  width: 100%;
+  border-radius: 27px;
+  border: 1px solid #ffffff9c;
+  box-shadow:
+    0 35px 100px -20px #07122566,
+    0 4px 12px #0a1b3420;
+  background: #ffffffef;
+  backdrop-filter: blur(32px) saturate(1.5);
+  color: #182031;
+}
+.rootBanner {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 76px;
+  gap: 13px;
+  position: relative;
+  border-radius: 26px 26px 0 0;
+  color: white;
+  padding: 15px 22px;
+  background:
+    linear-gradient(90deg, #0b1d35da 0%, #0b1b2c62 67%, #0b182c88),
+    var(--picture) center 52% / cover;
+  cursor: pointer;
+}
+.rootBanner:focus-within {
+  outline: 3px solid #89bbff;
+  outline-offset: 3px;
+}
+.rootBanner small {
+  color: #ffffffca;
+  font-weight: 540;
+  line-height: 1.25;
+  font-size: 11px;
+  letter-spacing: 0.025em;
+}
+.rootBanner strong {
+  display: block;
+  line-height: 1.35;
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.rootBanner > svg {
+  margin-left: auto;
+}
+.folderMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 41px;
+  height: 41px;
+  background: #ffffff28;
+  border: 1px solid #ffffff44;
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+}
+.rootBanner select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.quickbody {
+  padding: 22px 24px 17px;
+}
+.conversation {
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  padding: 0 0 14px;
+}
+.conversation > .row {
+  flex-wrap: nowrap;
+  gap: 13px;
+}
+.conversation strong {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.conversation button {
+  border-radius: 50%;
+  padding: 0;
+  width: 32px;
+  min-height: 32px;
+}
+.conversation small {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.quickcard textarea {
+  font: 450 18px/1.5 F1;
+  padding: 8px 2px;
+  min-height: 78px;
+  resize: vertical;
+}
+.quickcard textarea::placeholder {
+  color: #687687;
+}
+.composebar {
+  margin-top: 10px;
+  gap: 9px;
+  align-items: center;
+}
+.composebar button {
+  min-height: 36px;
+  background: #e8ecf37d;
+  border: 1px solid #e3e6ed;
+  color: #233450;
+  border-radius: 12px;
+  gap: 7px;
+  padding: 8px 11px;
+}
+.composebar button:hover:not(:disabled) {
+  background: #dce5f2;
+}
+.composebar .modelPick {
+  background: #fff;
+  border-color: #d7dfe9;
+  padding-inline: 13px;
+  box-shadow: 0 1px 4px #0a234209;
+}
+.composebar .modelPick > svg:first-child {
+  color: #366cd2;
+}
+.composebar button.send {
+  border: none;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  margin-left: 4px;
+  background: #1d2531;
+}
+.composebar button.send:disabled {
+  background: #e0e6ed;
+  color: #566474;
+  opacity: 1;
+}
+.quickcard .suggestions {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-color: #122e5217;
+  gap: 0;
+}
+.quickcard .suggestions button {
+  font-weight: 510;
+  min-height: 38px;
+  gap: 12px;
+}
+.quickcard .suggestions button svg {
+  color: #6c7b8e;
+}
+.quickcard .suggestions button svg:last-child {
+  opacity: 0.68;
+}
+.people {
+  max-height: 190px;
+  overflow: auto;
+}
+.quickcard .palette {
+  bottom: auto;
+  top: 100%;
+  max-height: 225px;
+  overflow: auto;
+}
+.navigator,
+.mainLinks {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.navigator {
+  position: absolute;
+  z-index: 14;
+  padding: 5px;
+  border-radius: 22px;
+  color: #fff;
+  background: #112036a8;
+  backdrop-filter: blur(26px) saturate(1.45);
+  border: 1px solid #ffffff48;
+  box-shadow:
+    0 10px 24px -10px #0c1b3440,
+    inset 0 1px #ffffff0a;
+}
+.navigator button {
+  min-height: 39px;
+  padding: 9px 14px;
+  gap: 8px;
+  border-radius: 16px;
+  font: 570 13px/1.3 F1;
+  white-space: nowrap;
+}
+.navigator button:hover:not(:disabled) {
+  background: #ffffff1c;
+}
+.navigator button[aria-current="page"] {
+  background: #fff;
+  color: #131e2d;
+  box-shadow: 0 2px 8px #0015211a;
+}
+.launcher {
+  margin-left: 3px;
+  position: relative;
+}
+.launcher:before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 1px;
+  height: 18px;
+  background: #ffffff3f;
+}
+.launcher span,
+.smallPrimary {
+  display: none;
+}
+.allPages {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: 322px;
+  max-width: calc(100vw - 26px);
+  border-radius: 20px;
+  padding: 10px;
+  display: grid;
+  gap: 3px;
+  grid-template-columns: 1fr 1fr;
+  box-shadow: 0 15px 58px #0c1b3840;
+  background: #fcfdff;
+  color: #1b273b;
+  border: 1px solid #e0e7ef;
+  max-height: calc(100dvh - 160px);
+  overflow: auto;
+}
+.allPages button {
+  justify-content: flex-start;
+  padding: 10px 9px;
+  border-radius: 11px;
+  white-space: normal;
+  text-align: left;
+}
+.allPages button:hover:not(:disabled),
+.allPages button[aria-current="page"] {
+  background: #eaf0fa;
+  color: #162f4c;
+}
+.workspace {
+  position: relative;
+  height: calc(100dvh - var(--bar) - var(--pad) - var(--dock));
+  overflow: hidden;
+  min-height: 420px;
+  background: white;
+}
+.workspace iframe {
+  border: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.sectionAction {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+  color: #212d42;
+  background: #ffffffed;
+  border-radius: 18px;
+  font-size: 12px;
+  box-shadow: 0 2px 12px #15233714;
+}
+.arc .window {
+  --pad: 60px;
+}
+.arc .navigator {
+  top: 67px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 30px;
+}
+.arc .mainLinks button {
+  border-radius: 25px;
+}
+.arc .landscape {
+  padding-bottom: 80px;
+}
+/* Veil uses a floating tool shelf and recipient switcher. */
+.veil .window {
+  --bar: 74px;
+}
+.veil .navigator,
+.veil .mainLinks {
+  flex-direction: column;
+}
+.veil .navigator {
+  position: fixed;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 7px;
+  gap: 8px;
+  border-radius: 26px;
+}
+.veil .mainLinks {
+  gap: 5px;
+}
+.veil .mainLinks button,
+.veil .launcher {
+  padding: 0;
+  min-height: 46px;
+  width: 46px;
+  border-radius: 18px;
+  position: relative;
+}
+.veil .mainLinks svg,
+.veil .launcher svg {
+  width: 20px;
+  height: 20px;
+}
+.veil .mainLinks span {
+  display: none;
+}
+.veil .mainLinks button:hover span,
+.veil .mainLinks button:focus-visible span {
+  display: block;
+  position: absolute;
+  left: 56px;
+  background: #101b2bec;
+  color: #fff;
+  border-radius: 11px;
+  padding: 7px 12px;
+  box-shadow: 0 5px 20px #1112;
+}
+.veil .launcher {
+  margin-left: 0;
+  margin-top: 6px;
+}
+.veil .launcher:before {
+  width: 24px;
+  height: 1px;
+  top: -7px;
+  left: 11px;
+}
+.veil .allPages {
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  right: auto;
+}
+.veil .appbody {
+  padding-left: 103px;
+  padding-right: 19px;
+}
+.veil .workspace {
+  border-radius: 24px 24px 0 0;
+}
+.veil .landscape {
+  padding-right: 98px;
+}
+.veil .quick {
+  max-width: 788px;
+}
+.veil .quickcard {
+  background: #11202cbb;
+  color: #fdfdff;
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 32px 92px #0510196b;
+  border-color: #ffffff47;
+  backdrop-filter: blur(42px) saturate(1.2);
+}
+.veil .rootBanner {
+  min-height: 90px;
+  background:
+    linear-gradient(90deg, #0b1928dd, #0e192c68),
+    var(--picture) center 45% / cover;
+  border-bottom: 1px solid #ffffff29;
+}
+.veil .quickbody {
+  display: grid;
+  grid-template-columns: 174px minmax(0, 1fr);
+  padding: 0;
+}
+.quickpeople {
+  padding: 16px 10px;
+  border-right: 1px solid #ffffff20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.quickpeople button {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  color: #e6eef8;
+  overflow-wrap: anywhere;
+}
+.quickpeople button[aria-pressed="true"] {
+  background: #fffe;
+  color: #101926;
+}
+.quickpeople button:hover:not([aria-pressed="true"]) {
+  background: #ffffff21;
+}
+.veil .writing {
+  padding: 20px;
+}
+.veil .conversation button {
+  display: none;
+}
+.veil .quickcard small,
+.veil .quickcard textarea::placeholder,
+.veil .quickcard .suggestions button svg {
+  color: #c4d2e1;
+}
+.veil .quickcard textarea {
+  color: white;
+  min-height: 100px;
+}
+.veil .composebar button:not(.send) {
+  background: #ffffff15;
+  border: 1px solid #ffffff21;
+  color: white;
+}
+.veil .composebar .modelPick svg {
+  color: #aedbff;
+}
+.veil .composebar button.send {
+  background: white;
+  color: #182533;
+}
+.veil .composebar button.send:disabled {
+  background: #ffffff33;
+  color: #fff;
+}
+.veil .suggestions {
+  border-color: #ffffff21;
+  display: flex;
+  gap: 7px;
+}
+.veil .suggestions button {
+  background: #ffffff0b;
+  border-radius: 12px;
+  align-items: start;
+  flex-direction: column;
+  flex: 1;
+  justify-content: flex-start;
+  font-size: 12px;
+  padding: 12px;
+}
+.veil .suggestions button:hover {
+  background: #ffffff1e;
+}
+.veil .suggestions svg:last-child {
+  display: none;
+}
+.veil .files,
+.veil .palette {
+  color: #203553;
+}
+.veil .messages .runlink {
+  color: #142f51;
+}
+.veil .directoryList {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+}
+.veil .lane {
+  color: white;
+  --muted: #c6d2e1;
+}
+.veil .cardfoot button:hover {
+  color: #161d28;
+}
+/* Drift keeps its page dock at the lower edge. */
+.drift .window {
+  --dock: 102px;
+}
+.drift .navigator {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 29px;
+  background: #fafcffbd;
+  backdrop-filter: blur(34px) saturate(1.5);
+  color: #1a2d3e;
+  padding: 7px;
+  gap: 7px;
+  box-shadow: 0 14px 50px #06152440;
+  border-color: #fffd;
+}
+.drift .navigator .mainLinks {
+  gap: 6px;
+}
+.drift .mainLinks button,
+.drift .launcher {
+  flex-direction: column;
+  gap: 5px;
+  min-width: 74px;
+  border-radius: 21px;
+  padding: 9px;
+  font-size: 11px;
+}
+.drift .mainLinks svg,
+.drift .launcher svg {
+  width: 20px;
+  height: 20px;
+}
+.drift .mainLinks button[aria-current] {
+  background: #142336;
+  color: #fff;
+}
+.drift .mainLinks button:hover:not([aria-current]),
+.drift .launcher:hover {
+  background: #fffa;
+}
+.drift .launcher span {
+  display: block;
+}
+.drift .launcher:before {
+  background: #27374733;
+  left: -5px;
+  height: 31px;
+}
+.drift .allPages {
+  bottom: calc(100% + 12px);
+  top: auto;
+}
+.drift .quick {
+  max-width: 653px;
+}
+.drift .quickcard {
+  background: #fffdf7ed;
+  border-radius: 22px;
+  box-shadow:
+    0 35px 95px #161f3444,
+    inset 0 1px #fff;
+}
+.drift .rootBanner {
+  min-height: 52px;
+  padding: 10px 20px;
+  border-radius: 21px 21px 0 0;
+  background:
+    linear-gradient(95deg, #202f29ed, #23372ad1 60%, #23372a78),
+    var(--picture) center/cover;
+}
+.drift .rootBanner .folderMark {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+}
+.drift .rootBanner > span:nth-child(2) {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.drift .rootBanner strong {
+  font-size: 16px;
+}
+.drift .rootBanner small {
+  font-size: 12px;
+}
+.drift .quickbody {
+  padding: 24px 28px;
+}
+.drift .conversation {
+  padding-bottom: 25px;
+}
+.drift .conversation strong {
+  font-size: 20px;
+  font-family: F5, Georgia, serif;
+  font-weight: 600;
+}
+.drift .quickcard textarea {
+  font-family: F5, Georgia, serif;
+  font-size: 25px;
+  min-height: 84px;
+}
+.drift .composebar {
+  border-top: 1px solid #112a231a;
+  padding-top: 14px;
+}
+.drift .composebar button:not(.send) {
+  background: transparent;
+  border: 0;
+}
+.drift button.modelPick {
+  box-shadow: none;
+}
+.drift .composebar button:not(.send):hover {
+  background: #10281c12;
+}
+.drift .composebar button.send {
+  background: #264331;
+  color: #fff;
+}
+.drift .landscape {
+  padding-bottom: 24px;
+}
+@media (max-width: 960px) {
+  .veil .landscape {
+    padding: 12px 0 35px;
+  }
+  .veil .appbody {
+    padding-left: 85px;
+    padding-right: 14px;
+  }
+  .veil .navigator {
+    left: 12px;
+  }
+  .veil .quickbody {
+    grid-template-columns: 143px 1fr;
+  }
+  .quickpeople button {
+    padding-inline: 6px;
+  }
+  .navigator .mainLinks button {
+    padding-inline: 9px;
+  }
+  .veil .suggestions {
+    flex-direction: column;
+  }
+  .veil .suggestions button {
+    flex-direction: row;
+    align-items: center;
+    min-height: 32px;
+    padding: 6px;
+  }
+  .veil .writing {
+    padding: 16px;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .window,
+  .arc .window,
+  .veil .window,
+  .drift .window {
+    --bar: 105px;
+    --pad: 0px;
+    --dock: 0px;
+  }
+  .topline {
+    align-items: flex-end;
+    padding: 0 13px 8px;
+  }
+  .signature {
+    font-size: 27px;
+  }
+  .windowActions button {
+    min-height: 30px;
+    width: 30px;
+  }
+  .window .navigator {
+    position: absolute;
+    inset: 57px auto auto 50%;
+    transform: translateX(-50%);
+    padding: 0;
+    display: block;
+    border-radius: 20px;
+  }
+  .window .navigator .launcher {
+    margin: 0;
+    min-height: 36px;
+    flex-direction: row;
+    gap: 6px;
+    width: auto;
+    font-size: 12px;
+    padding: 6px 13px;
+  }
+  .window .launcher span {
+    display: block;
+  }
+  .window .launcher:before,
+  .window .mainLinks {
+    display: none;
+  }
+  .window .smallPrimary {
+    display: contents;
+  }
+  .window .navigator .allPages {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    top: calc(100% + 8px);
+    bottom: auto;
+    transform: translateX(-50%);
+    max-height: calc(100dvh - 115px);
+  }
+  .window .appbody {
+    padding: 0;
+  }
+  .landscape,
+  .veil .landscape,
+  .drift .landscape {
+    padding: 16px 12px 38px;
+  }
+  .quickbody,
+  .drift .quickbody {
+    padding: 15px;
+  }
+  .rootBanner,
+  .veil .rootBanner {
+    min-height: 65px;
+    padding: 11px 15px;
+  }
+  .rootBanner strong {
+    font-size: 16px;
+  }
+  .rootBanner .folderMark {
+    width: 34px;
+    height: 34px;
+  }
+  .conversation .plush {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .conversation strong {
+    font-size: 15px;
+  }
+  .quickcard .composebar {
+    gap: 6px;
+  }
+  .quickcard .composebar button {
+    padding: 7px;
+  }
+  .composebar button.send {
+    margin-left: 0;
+  }
+  .veil .quickbody {
+    display: block;
+  }
+  .quickpeople {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 10px;
+    border: 0;
+    border-bottom: 1px solid #ffffff29;
+  }
+  .quickpeople button {
+    flex: none;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .veil .workspace {
+    border-radius: 0;
+  }
+  .sectionAction {
+    position: static;
+    margin: 6px auto;
+    display: flex;
+    transform: none;
+  }
+  .workspace:has(.sectionAction) iframe {
+    height: calc(100% - 46px);
+  }
+  .quickcard .palette {
+    top: auto;
+    bottom: 100%;
+    max-height: 180px;
+  }
+  .drift .rootBanner > span:nth-child(2) {
+    gap: 7px;
+  }
+}
+@media (max-width: 400px) {
+  .quickcard .composebar {
+    gap: 4px;
+  }
+  .quickcard .composebar button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 6px;
+  }
+  .quickcard .composebar .modelPick svg:first-child {
+    display: none;
+  }
+  .quickcard .suggestions button {
+    padding-inline: 2px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .window .navigator .launcher {
+    padding: 6px 10px;
+  }
+  .window .navigator .allPages button {
+    font-size: 12px;
+  }
+  .drift .composebar .grow {
+    display: none;
+  }
+}
+
+.veil .directoryList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 14px;
+}
+.veil .directory {
+  max-width: 540px;
+}
+.veil .lane button[aria-pressed="true"] {
+  color: white;
+  background: #ffffff14;
+}
+.veil .lane .card:hover {
+  color: #fff;
+  background: #ffffff14;
+}
+@media (max-width: 1060px) {
+  .veil .lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .veil .directoryList {
+    max-height: none;
+  }
+  .veil .directory {
+    min-height: 165px;
+  }
+  .veil .lane {
+    padding: 5px;
+  }
+  .veil .lane .card {
+    font-size: 12px;
+  }
+  .veil .lane .cardfoot button {
+    padding: 4px;
+  }
+}
+.navigator .mainLinks button[aria-current="page"]:hover {
+  background: #fff;
+  color: #142230;
+}
+.drift .navigator .mainLinks button[aria-current="page"]:hover {
+  background: #142336;
+  color: white;
+}
