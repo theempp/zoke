@@ -1,5 +1,11 @@
 # Zoke Project Control
 
+## PC Command | 24 December 2026 UTC | Shared mistakes block trials
+
+Enzo confirmed that one independently verified mistake shared by both methods on the same task blocks a trial, even when all other thresholds pass. All previous requirements still apply. Quality saved the blank sheet and fictional example in docs/quality-scorecard.md on codex/zoke-five-crews at 0ebd6eb (previously aligned with origin at 0068de0). This local main checkpoint follows origin/main 3b1c9ea. Both commits stay local. Check local main before using the older remote instructions.
+
+Resume with Quality on PC. Wait for Enzo to authorize evaluation before using the sheet. Require zero shared mistakes and no unresolved pairs. Trial authorization remains separate. Documentation only, checked with git diff --cached --check and git status -sb. No tests or Mac verification. All existing holds below continue.
+
 ## PC Command | 24 December 2026 UTC | Zoki learning rules confirmed
 
 Enzo confirmed the rules only. This resolves the recovery proposal below and sets the minimum evidence for a limited trial. No method has qualified. The synthetic lab missed four shared mistakes when all inputs agreed. Agreement alone cannot verify a result.
