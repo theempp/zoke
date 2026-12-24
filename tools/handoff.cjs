@@ -3,6 +3,10 @@ const path = require("node:path");
 const {execFileSync} = require("node:child_process");
 const git = (...args) => execFileSync("git",args,{encoding:"utf8",stdio:["ignore","pipe","pipe"]}).trimEnd();
 process.chdir(git("rev-parse","--show-toplevel"));
+const ref = (name,next) => {
+  try { return git("rev-parse",name); }
+  catch { console.error(name+" is unavailable, so any saved baseline is stale. Nothing was saved. "+next); process.exit(1); }
+};
 const branch = git("branch","--show-current");
 if (!branch) throw Error("Select an owned branch before recording progress");
 const dir = path.join(git("rev-parse","--git-common-dir"),"zoke-local",Buffer.from(branch).toString("hex"));
@@ -12,8 +16,8 @@ const names = git("ls-files","-z","-m","-d","-o","--exclude-standard").split("\0
 const edits = [...new Set(names)].sort().map(f=>[f,fs.existsSync(f) && fs.lstatSync(f).isFile()?git("hash-object","--no-filters","--",f):"-"]);
 const state = {
   head:git("rev-parse","HEAD"),
-  published:git("rev-parse","@{u}"),
-  control:git("rev-parse","origin/main:docs/Zoke-regroup.md"),
+  published:ref("@{u}","Compare local status manually, or set an upstream with git branch --set-upstream-to."),
+  control:ref("origin/main:docs/Zoke-regroup.md","Run git fetch origin, then retry."),
   index:git("diff","--cached","--raw","--no-abbrev","-z","HEAD"),
   edits
 };

@@ -6,3 +6,9 @@ node_modules/
 private/
 references/originals/
 references/local-links.md
+# Shared Claude setup. These lines override machine-local excludes.
+!/CLAUDE.md
+!/.claude/skills/
+/.claude/archive/
+/.claude/state/
+/.claude/settings.local.json
