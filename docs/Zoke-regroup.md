@@ -1,5 +1,13 @@
 # Zoke Project Control
 
+## PC Command | 24 December 2026 | Repository and Claude Code handoff
+
+Windows checkpoint only. Keep the branches separate. Foundation on codex/zoki-backend at 3bc3e6d includes supplier comparisons, owner access, guarded voice sessions and a standalone SDK client. The saved profile remains unverified with the new credential. No speech request. Syntax and installed dependencies checked, full guest suite not rerun. See docs/Zoki-backend-checkpoint.md on that branch.
+
+Desktop d1ee796 still describes installed 0.1.2, separate from Foundation. Use codex/zoke-five-crews at 7c65c39 for AGENTS.md, docs/Zoke-workflow.md, docs/Zoke-crews.md and project skills. Read this record from origin/main at entry. PC handoff only. Mac, deployment and live providers unverified. Keep prior holds including brand review and trial limits.
+
+Next discussion compares parallel review, scheduled tasks and specialist delegation on one recurring job. Measure elapsed time, first-pass correctness, corrections and cost. No new trial or automation approved.
+
 ## PC Command | 24 December 2026 | Windows 0.1.2 checkpoint
 
 The no-notch Windows app is installed on the PC. Desktop branch codex/zoke-desktop at d1ee796 records the checks for source f34662d. The signed local update from 0.1.1 completed before the workspace opened. Reopening kept 0.1.2. All 44 unit checks and five installed-app groups passed. The provider was simulated. Remote distribution, Windows publisher signing and live AI remain unverified. No public release.
