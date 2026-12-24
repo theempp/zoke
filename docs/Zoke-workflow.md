@@ -114,3 +114,9 @@ Resume here on codex/zoke-five-crews. Engineering and Quality used an isolated W
 - No network block was enforced. Live Grok isolation and Mac behavior remain unverified. Keep external AI processing off, use fictional data only and leave vault connections, indexing, exports, Graphify and schedules off.
 - Enzo prefers automatic search discovery for Scout and automatic opening of trusted sites only. Ask before opening any other site, including redirects. Searches themselves can disclose private details. A separate gateway with no vault access, public query restrictions and offline Dispatcher and Reviewer are proposals. No network feature was built or approved.
 - Resume with discussion only. Decide what information may leave the PC in a search query and whether Public, Private and Highly Confidential labels would help. No classification scheme or trusted site list has been approved. Wait for explicit implementation instructions.
+
+## 24 December 2026 · PC Design avatar checkpoint
+
+Enzo selected Mallow for refinement and paused Trace. Keep the two-tone floating heads static. Leave out the progress outline, animation, completion sparkle and preview controls. No progress metric was agreed. The artwork remains under review.
+
+On Windows, Design used the desktop Home interface from d1ee796 with fictional data in an isolated preview. Node 24 and Playwright Chromium verified all 11 agent switches, no Trace elements and no horizontal overflow at 320, 390, 1024 and 1440 pixels. The installed app and defaults were unchanged. No Mac check. Keep the preview and artwork local. Resume with Enzo’s feedback before further implementation.
