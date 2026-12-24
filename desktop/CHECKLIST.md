@@ -34,17 +34,21 @@ Branch `codex/zoke-desktop`, from `b5e28cd`. Tick an item only after its check h
 - [x] Installed-app end-to-end test
 - [x] Two-version upgrade with data intact
 - [x] Visual comparison at the listed sizes and scales
-- [x] GitHub Actions workflow written (never run: nothing has been pushed)
+- [x] GitHub Actions workflow written. Remote runs were not verified.
 - [x] Install, developer and release guides
 - [x] Signed release folder on this PC, and one ship command
-- [x] Real Zoke updated from 0.1.1 to 0.1.2 through that folder, saved data identical
+- [x] Real Zoke updated from 0.1.1 to 0.1.2 through that folder
+
+## Windows checkpoint, 24 December 2026
+
+The desktop source at `f34662d` matched the remote desktop branch. The installed app uses the local signed release folder. The Start menu launch upgraded 0.1.1 to 0.1.2 before the workspace opened, logged completion and reopened on 0.1.2. All five installed-app test groups passed with separate test data and a stand-in provider. The isolated upgrade test checked saved data. The fresh installation had no existing user data.
 
 ## Waiting on Enzo
 
 - [ ] Hosting for public downloads (this PC doesn't need it)
 - [ ] Windows certificate (Authenticode)
 - [ ] A real provider key: only the stand-in provider has been used
-- [ ] Go-ahead to commit, push and publish
+- [ ] Approval for a public release
 - [ ] Rights to the bundled photos before a public release
 
 ## Not checked
