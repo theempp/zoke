@@ -1,5 +1,11 @@
 # Zoke Project Control
 
+## PC Command | 24 December 2026 | Windows 0.1.2 checkpoint
+
+The no-notch Windows app is installed on the PC. Desktop branch codex/zoke-desktop at d1ee796 records the checks for source f34662d. The signed local update from 0.1.1 completed before the workspace opened. Reopening kept 0.1.2. All 44 unit checks and five installed-app groups passed. The provider was simulated. Remote distribution, Windows publisher signing and live AI remain unverified. No public release.
+
+Use codex/zoki-backend at b5e28cd as the shared baseline. Foundation owns pending policy changes. They are separate from this build, as are avatar studies and optimizer experiments. Before integrating, verify a denied project action leaves data unchanged and stays denied after restart. Keep existing holds. This check covered the PC and fetched branches only.
+
 ## PC Command | 24 December 2026 UTC | Two chat sections
 
 Enzo separated Visuals from Tool & Backend. See [work map](Zoke-lanes.md) for scope and proposed tool priorities. The desktop prototype chat and tool planning chat were filed and verified with Codex list_threads on PC. Local instructions route new chats on entry. Future routing and other devices remain unverified. Continue tool discovery here with one recurring job and its acceptance criteria. No feature, evaluation or integration approval implied.
