@@ -1,5 +1,11 @@
 # Zoke Project Control
 
+## PC Command | 24 December 2026 UTC | Two chat sections
+
+Enzo separated Visuals from Tool & Backend. See [work map](Zoke-lanes.md) for scope and proposed tool priorities. The desktop prototype chat and tool planning chat were filed and verified with Codex list_threads on PC. Local instructions route new chats on entry. Future routing and other devices remain unverified. Continue tool discovery here with one recurring job and its acceptance criteria. No feature, evaluation or integration approval implied.
+
+Command main a6f347d started clean ahead of origin/main 3b1c9ea. Only this note and the map changed on main. Foundation b5e28cd matches its upstream. Crews 0ebd6eb has separate local edits left untouched. Checked git status -sb and git diff --cached --check on Windows. No app tests, publishing, live sync or Mac verification. All previous holds and the shared mistake rule remain.
+
 ## PC Command | 24 December 2026 UTC | Shared mistakes block trials
 
 Enzo confirmed that one independently verified mistake shared by both methods on the same task blocks a trial, even when all other thresholds pass. All previous requirements still apply. Quality saved the blank sheet and fictional example in docs/quality-scorecard.md on codex/zoke-five-crews at 0ebd6eb (previously aligned with origin at 0068de0). This local main checkpoint follows origin/main 3b1c9ea. Both commits stay local. Check local main before using the older remote instructions.
