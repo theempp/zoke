@@ -1,5 +1,32 @@
 # Zoke Project Control
 
+## PC Command | 24 December 2026 UTC | Zoki learning rules confirmed
+
+Enzo confirmed the rules only. This resolves the recovery proposal below and sets the minimum evidence for a limited trial. No method has qualified. The synthetic lab missed four shared mistakes when all inputs agreed. Agreement alone cannot verify a result.
+
+### How Zoki handles mistakes and preferences
+
+- Suggest an inferred preference and wait for Enzo to confirm before changing any default. Learning never grants permission.
+- For a reversible mistake, make one targeted fix within existing permissions and verify the result. Avoid duplicate actions.
+- Pause only the affected work when uncertain. Resume automatically only if fresh, independent evidence resolves the uncertainty and current permissions still allow the action. Otherwise ask Enzo and keep that work paused.
+
+### Before a limited trial
+
+All conditions must hold together in one workflow.
+
+1. Compare the current and proposed methods on **at least 20 distinct unseen tasks**, using the same tasks for both methods. Count each task once. Check outcomes independently.
+2. Require more correct first attempts overall. The new method must get **at least 5 tasks right on the first attempt** that the current method got wrong.
+3. Require fewer user corrections across the paired tasks, **zero new failures** and **zero permission violations**.
+4. Track time, cost and unnecessary pauses separately. Efficiency alone cannot qualify a method.
+
+A trial requires separate authorization. Monitor each of the next **10 low-risk, reversible tasks** in that same workflow. Revert to the previous method on the first confirmed regression. No automatic expansion to other workflows.
+
+### Resume here
+
+Quality can next propose a scoring sheet for Enzo to review, including how to catch a shared wrong answer. Wait for authorization before starting evaluation. Keep testing, trials, app changes, integration, Mac work, brand review, SDK, event feed, deployment, further publishing and live actions paused.
+
+Command reviewed five clean Windows PC checkouts with `git fetch origin`, `git status -sb` and `node tools/handoff.cjs delta` on the coordination branches. Before this handoff, main 4553168 was two documentation commits ahead of origin/main d9efd11. Foundation's offline V1 b5e28cd was one commit ahead of origin/codex/zoki-backend a462c08. Enzo authorized pushing these branches separately with this record. No merge, app edits, new tests or Mac verification. Check the remote tips on return.
+
 ## PC Regroup | 23 December 2026 UTC | Learning and crew decisions
 
 Command owns this record on local main from 69f95ae over origin/main d9efd11. This updates the branch and design status below. All five leads are accounted for. The goal is more tasks completed correctly on the first attempt with fewer corrections, within existing permissions. Measure time and cost per successful task. A learned preference cannot authorize an action.
