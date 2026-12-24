@@ -72,7 +72,7 @@
       "grill-me"
     ],
     "files": {
-      ".agents/skills/grill-me/SKILL.md": "734dd811b9a8b42a0289e06a2bc427dfdf39ae0f893a5ded1b8eb6b8daaf615d",
+      ".agents/skills/grill-me/SKILL.md": "2185d2b933c80e3ae8a5f870d25919f8c6900a44efc7f826a0199a8152b02df0",
       ".agents/skills/grill-me/agents/openai.yaml": "c061e39c3e0f9d865fb1b97556d485704af2a8a58f4b8221a8917a5c2074a32b",
       "docs/third-party/mattpocock/skills/LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
     }
