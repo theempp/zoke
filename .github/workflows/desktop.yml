@@ -1,0 +1,75 @@
+name: Desktop
+
+# Checks run on every change. A release only happens when someone starts it by hand,
+# and it waits for approval in the "desktop-release" environment.
+on:
+  pull_request:
+    paths: ["desktop/**", "policy.cjs", "identities.cjs", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to installed copies (otherwise only build and test)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: desktop
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci && node node_modules/esbuild/install.js && node node_modules/electron/install.js
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:app
+      - name: Real install, upgrade and rollback
+        run: node test/upgrade-build.cjs && npm run test:upgrade
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 25
+    environment: desktop-release
+    concurrency: desktop-release
+    env:
+      GH_TOKEN: ${{ secrets.ZOKE_RELEASE_TOKEN }}
+      RELEASE_REPO: ${{ vars.ZOKE_RELEASE_REPO }}
+      ZOKE_FEED: ${{ vars.ZOKE_FEED }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - name: Stop unless releases are set up
+        run: test -n "$ZOKE_FEED" && test -n "$RELEASE_REPO" && test -n "$GH_TOKEN"
+      - run: npm ci && node node_modules/esbuild/install.js && node node_modules/electron/install.js
+      - run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+      - name: Refuse a version that already exists
+        run: if gh release view "v$VERSION" --repo "$RELEASE_REPO" >/dev/null 2>&1; then echo "v$VERSION already exists. Raise the version."; exit 1; fi
+      - name: Build and sign
+        run: npm run dist
+        env:
+          ZOKE_UPDATE_KEY: ${{ secrets.ZOKE_UPDATE_KEY }}
+          CSC_LINK: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      - name: Upload as a draft, then publish everything at once
+        run: |
+          cd "release/$VERSION"
+          awk -v v="## $VERSION" '$0==v{on=1;next} /^## /{on=0} on' ../../CHANGELOG.md > notes.md
+          gh release create "v$VERSION" --repo "$RELEASE_REPO" --draft --title "Zoke $VERSION" --notes-file notes.md \
+            Zoke-Setup.exe "Zoke-Setup-$VERSION.exe" "Zoke-Setup-$VERSION.exe.blockmap" latest.yml latest.yml.sig SHA256SUMS.txt
+          gh release edit "v$VERSION" --repo "$RELEASE_REPO" --draft=false --latest
+      - name: Check the live release like an installed copy would
+        run: sleep 20 && node tools/verify-feed.cjs "$ZOKE_FEED" "$VERSION"

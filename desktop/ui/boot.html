@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Zoke</title><link rel=stylesheet href=app.css>
+<style>
+body{margin:0}
+.boot{min-height:100vh;display:grid;place-items:center;align-content:center;gap:16px;color:#fff;text-align:center;background:linear-gradient(180deg,#0a183444,#1b2e4005 40%,#09152766),var(--p16) center/cover;font-family:F1,Arial,sans-serif;-webkit-app-region:drag}
+.boot .signature{font-size:61px}
+.boot progress{width:220px}
+.boot button{-webkit-app-region:no-drag}
+</style>
+<body><main class=boot><span class=signature>zoke.</span><p id=status role=status>Starting…</p><progress id=bar max=100 hidden></progress><button id=skip type=button hidden>Open without updating</button></main><script src=boot.js></script></body></html>
