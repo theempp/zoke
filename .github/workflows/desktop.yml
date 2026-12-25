@@ -4,7 +4,7 @@ name: Desktop
 # and it waits for approval in the "desktop-release" environment.
 on:
   pull_request:
-    paths: ["desktop/**", "policy.cjs", "identities.cjs", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", "skills/**", "docs/SIMPLIFIED.md", "policy.cjs", "identities.cjs", ".github/workflows/desktop.yml"]
   workflow_dispatch:
     inputs:
       publish:

@@ -6,3 +6,6 @@ for (const file of ["policy.cjs", "identities.cjs", "preview/sample.js"]) {
   fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
   fs.copyFileSync(path.join(root, file), path.join(out, file));
 }
+const skillsOut = path.join(__dirname, "..", "app", "skills"), skillsIn = path.join(root, "skills");
+fs.rmSync(skillsOut, { recursive: true, force: true });
+if (fs.existsSync(skillsIn)) fs.cpSync(skillsIn, skillsOut, { recursive: true });

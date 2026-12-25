@@ -4,7 +4,7 @@
 
 Open `Zoke-Setup.exe`. It installs for your Windows account only, needs no admin rights, adds Zoke to the Start menu and offers a desktop shortcut. Windows 10 or 11, 64-bit. Until the installer has a Windows certificate, SmartScreen shows "Windows protected your PC"; choose **More info**, then **Run anyway**.
 
-To start work, open **Settings → Providers** and add an Anthropic or OpenAI API key. Your provider bills you for use.
+To start work, open **Settings → Providers** and add an Anthropic or OpenAI API key, or a local OpenAI-compatible address such as Ollama. Your provider bills you for use. Choose the model and effort for each message in the composer.
 
 Your data is in `%APPDATA%\Zoke`: `zoke.sqlite`, `files` and `backups`. Uninstalling keeps it; delete the folder to remove everything.
 
