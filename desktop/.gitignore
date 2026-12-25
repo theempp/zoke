@@ -5,3 +5,4 @@ release/
 app/ui/
 *.log
 app/zoki/
+app/skills/

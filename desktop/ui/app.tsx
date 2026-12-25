@@ -49,7 +49,6 @@ import {
   Lightbulb,
   Layers3,
 } from "lucide-react";
-import Flywheel from "./ui/55842";
 import Plan from "./ui/2127";
 import Calls from "./ui/20123";
 import { AgentTrace } from "./ui/26968";
@@ -66,8 +65,7 @@ const names = [
   "Rook",
   "Clover",
 ];
-const models = ["Auto", "Claude", "ChatGPT", "Sonnet", "Opus"];
-const accents = ["#818cf8", "#fb9670", "#4acdae", "#ef82a5", "#7cb7ff"];
+const efforts = ["Low", "Medium", "High"];
 const phases = ["Queued", "Running", "Review", "Approved"];
 const stateOf = (x) => (x.error ? "Failed" : x.paused ? "Paused" : phases[x.stage]);
 const workspacePages = ["Home", "Projects", "Reviews", "Team", "Schedule"];
@@ -155,9 +153,11 @@ function App({ snap, live, update }) {
     [popup, setPopup] = useState(""),
     [query, setQuery] = useState(""),
     [option, setOption] = useState(0);
-  const { model, effort } = prefs;
-  const [candidate, setCandidate] = useState("Auto"),
-    [power, setPower] = useState("Medium");
+  const catalog = snap.models || [];
+  const savedPick = prefs.defaults?.[prefs.recipient] || {};
+  const [choice, setChoice] = useState({ model: savedPick.model || "Auto", effort: savedPick.effort || "Medium" });
+  const chosen = catalog.find((m) => m.id === choice.model) || catalog[0] || { id: "Auto", effort: true };
+  const model = chosen.id, effort = choice.effort;
   const [panel, setPanel] = useState(""),
     [edit, setEdit] = useState(null),
     [entry, setEntry] = useState(null),
@@ -177,6 +177,11 @@ function App({ snap, live, update }) {
     [pageBefore, setPageBefore] = useState("Runs");
   const latest = useRef(null);
   const [frameReady, setFrameReady] = useState(false);
+  useEffect(() => {
+    const saved = prefs.defaults?.[recipient] || {};
+    setChoice({ model: saved.model || "Auto", effort: saved.effort || "Medium" });
+    setPopup("");
+  }, [recipient]);
   async function act(method, args?, done?) {
     try {
       const value = await call(method, args);
@@ -407,7 +412,7 @@ function App({ snap, live, update }) {
   async function send() {
     if (!draft.trim()) return;
     const at = key;
-    const id = await act("send", { prompt: draft, project, recipient, files, tool, model, effort });
+    const id = await act("send", { prompt: draft, project, recipient, files, tool, model, effort: chosen.effort ? effort : "Medium" });
     if (!id) return;
     setFocus(id);
     setFeedFilter("All");
@@ -433,10 +438,6 @@ function App({ snap, live, update }) {
     if (!panel) origin.current = document.activeElement;
     setAsking(null);
     setPanel(name);
-    if (name === "Flywheel") {
-      setCandidate(model);
-      setPower(effort);
-    }
   }
   function closePanel() {
     setPanel("");
@@ -1038,15 +1039,53 @@ function App({ snap, live, update }) {
                   </Button>
                   <span className="grow" />
                   <Button icon={Lightbulb} aria-label="Suggestions" aria-expanded={popup === "ideas"} onClick={() => setPopup(popup === "ideas" ? "" : "ideas")} />
-                  <Button
-                    className="modelPick"
-                    title="Choose a model"
-                    icon={Orbit}
-                    onClick={() => openPanel("Flywheel")}
-                  >
-                    {model}
-                    <ChevronDown size={14} />
-                  </Button>
+                  <div className="modelMenu">
+                    <Button
+                      className="modelPick"
+                      title="Choose a model"
+                      aria-label="Choose a model"
+                      aria-expanded={popup === "model"}
+                      icon={Orbit}
+                      onClick={() => {
+                        setPopup(popup === "model" ? "" : "model");
+                        setQuery("");
+                        setOption(0);
+                      }}
+                    >
+                      {model}
+                      {chosen.effort ? " · " + effort : ""}
+                      <ChevronDown size={14} />
+                    </Button>
+                    {popup === "model" && (
+                      <div className="palette modelList" role="listbox" aria-label="Model and effort">
+                        {chosen.effort && (
+                          <div className="effortRow">
+                            {efforts.map((level) => (
+                              <Button
+                                key={level}
+                                aria-pressed={effort === level}
+                                className={effort === level ? "highlight" : ""}
+                                onClick={() => setChoice((old) => ({ ...old, effort: level }))}
+                              >
+                                {level}
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+                        {catalog.map((m) => (
+                          <Button
+                            key={m.id}
+                            role="option"
+                            aria-selected={m.id === model}
+                            className={m.id === model ? "highlight" : ""}
+                            onClick={() => setChoice((old) => ({ ...old, model: m.id }))}
+                          >
+                            {m.label}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <button
                     className="primary send"
                     type="submit"
@@ -1314,6 +1353,7 @@ function App({ snap, live, update }) {
           <div>
             <h2>{x.name}</h2>
             <p>{x.detail || (x.file ? x.file.mime + " · " + Math.max(1, Math.round(x.file.size / 1024)).toLocaleString("en") + " KB" : "No description yet.")}</p>
+            {kind === "Skills" && x.packaged && <small>Package · skills/{x.package}</small>}
           </div>
         </div>
         <div className="row">
@@ -1360,9 +1400,21 @@ function App({ snap, live, update }) {
               Manage agents
             </Button>
           )}
-          <Button icon={Trash2} onClick={() => remove(kind, x)}>
-            Delete
-          </Button>
+          {kind === "Skills" && (
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={(prefs.globalSkills || []).includes(x.id)}
+                onChange={(e) => act("globalSkill", { id: x.id, on: e.target.checked }, e.target.checked ? x.name + " is used by every agent" : x.name + " is no longer global")}
+              />
+              Use for every agent
+            </label>
+          )}
+          {!x.packaged && (
+            <Button icon={Trash2} onClick={() => remove(kind, x)}>
+              Delete
+            </Button>
+          )}
         </div>
         {assignment(kind, x)}
         {!!uses.length && (
@@ -1448,7 +1500,7 @@ function App({ snap, live, update }) {
         {preview(kind, x, 40)}
         <span>
           <strong>{x.name}</strong>
-          <small>{x.detail}</small>
+          <small>{(x.detail || "").slice(0, 110)}{(x.detail || "").length > 110 ? "…" : ""}</small>
         </span>
         <ChevronRight size={16} />
       </Button>
@@ -1619,7 +1671,7 @@ function App({ snap, live, update }) {
                 : kinds.includes(screen)
                   ? library(screen)
                   : screen === "Settings"
-                    ? <Settings snap={snap} update={update} act={act} msg={msg} confirm={confirm} pageHeading={pageHeading} openModel={() => openPanel("Flywheel")} Button={Button} />
+                    ? <Settings snap={snap} update={update} act={act} msg={msg} confirm={confirm} pageHeading={pageHeading} Button={Button} />
                     : runPage())}
         </div>
       </div>
@@ -1636,7 +1688,7 @@ function App({ snap, live, update }) {
         aria-labelledby="dialog-title"
       >
         <div className="row split">
-          <h2 id="dialog-title">{panel === "Flywheel" ? "Model" : panel}</h2>
+          <h2 id="dialog-title">{panel}</h2>
           <Button icon={X} aria-label="Close dialog" onClick={closePanel} />
         </div>
 
@@ -1647,53 +1699,6 @@ function App({ snap, live, update }) {
               <Button onClick={closePanel}>Cancel</Button>
               <Button className="primary" onClick={() => { closePanel(); asking.run(); }}>{asking.action}</Button>
             </div>
-          </>
-        )}
-        {panel === "Flywheel" && (
-          <>
-            <p>Choose a model and effort for new work.{(candidate === "ChatGPT" ? !snap.providers.openai : candidate === "Auto" ? !snap.providers.anthropic && !snap.providers.openai : !snap.providers.anthropic) ? " Connect its provider in Settings first." : ""}</p>
-            <div className="wheel">
-              <Flywheel
-                items={models.map((value, i) => ({
-                  value,
-                  label: value,
-                  description: power,
-                  icon: <Orbit size={22} />,
-                  accent: accents[i],
-                }))}
-                value={candidate}
-                autoPlay={false}
-                onValueChange={setCandidate}
-              />
-              <div className="wheel-list">
-                {models.map((m) => (
-                  <Button
-                    key={m}
-                    aria-pressed={m === candidate}
-                    onClick={() => setCandidate(m)}
-                  >
-                    {m}
-                  </Button>
-                ))}
-              </div>
-            </div>
-            <label className="row">
-              Effort{" "}
-              <select value={power} onChange={(e) => setPower(e.target.value)}>
-                {["Low", "Medium", "High"].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <Button
-              className="primary"
-              onClick={() => {
-                closePanel();
-                act("prefs", { change: { model: candidate, effort: power } }, candidate + " · " + power);
-              }}
-            >
-              Apply model
-            </Button>
           </>
         )}
       </dialog>

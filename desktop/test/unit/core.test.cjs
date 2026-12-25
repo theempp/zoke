@@ -64,7 +64,7 @@ test("pause keeps partial text; retry finishes; other failures are reported", as
 test("ChatGPT needs a chosen model, then runs", async () => {
   const a = open(); await a.call("connect", { provider: "openai", key: "test-key" });
   const id = ask(a, { model: "ChatGPT" }); assert.equal(a.run(id).stage, 0);
-  assert.deepEqual(a.snap().providers.openaiModels, ["gpt-test"]);
+  assert.deepEqual(a.snap().providers.openaiModels, ["o3-mini", "gpt-test"]);
   a.call("openaiModel", { model: "gpt-test" }); await until(() => a.run(id).stage === 2);
   assert.equal(server.seen.at(-1).body.store, false);
 });

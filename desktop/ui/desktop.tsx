@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Download, FolderOpen, Orbit, RotateCcw, Upload } from "lucide-react";
+import { Download, FolderOpen, RotateCcw, Upload } from "lucide-react";
 import { Gauges } from "./ui/50438";
 
 export const zoke = (window as any).zoke;
@@ -13,6 +13,36 @@ const providers = [
   { id: "anthropic", name: "Claude", hint: "Anthropic API key" },
   { id: "openai", name: "ChatGPT", hint: "OpenAI API key" },
 ];
+
+function LocalModels({ snap, act, confirm, Button }) {
+  const [url, setUrl] = useState(snap.providers.compatUrl || "http://127.0.0.1:11434");
+  const [key, setKey] = useState(""), [busy, setBusy] = useState(false), on = snap.providers.compat;
+  async function connect(e) {
+    e.preventDefault();
+    setBusy(true);
+    const ok = await act("connect", { provider: "compat", url: url.trim(), key: key.trim() }, "Local models connected");
+    setBusy(false);
+    if (ok) setKey("");
+  }
+  return (
+    <div className="provider">
+      <h3>Local models</h3>
+      {on ? (
+        <div className="row">
+          <small>Connected · {(snap.providers.compatModels || []).length} models</small>
+          <Button onClick={() => confirm("Disconnect local models?", "The saved address and optional key are removed from this PC.", "Disconnect", () => act("disconnect", { provider: "compat" }, "Local models disconnected"))}>Disconnect</Button>
+        </div>
+      ) : (
+        <form className="grid" onSubmit={connect}>
+          <input aria-label="Local model address" placeholder="http://127.0.0.1:11434" value={url} onChange={(e) => setUrl(e.target.value)} />
+          <input type="password" autoComplete="off" spellCheck={false} aria-label="Optional local model key" placeholder="Optional API key" value={key} onChange={(e) => setKey(e.target.value)} />
+          <button className="primary" type="submit" disabled={busy || !url.trim()}>{busy ? "Checking…" : "Connect"}</button>
+        </form>
+      )}
+      <p>Works with Ollama, LM Studio, llama.cpp and other OpenAI-compatible servers. The key is optional.</p>
+    </div>
+  );
+}
 
 function Provider({ p, snap, act, confirm, Button }) {
   const [key, setKey] = useState(""), [busy, setBusy] = useState(false), on = snap.providers[p.id];
@@ -71,7 +101,7 @@ const words = {
 };
 const localWords = { offline: "The release folder on this PC is missing or empty. Zoke will try again.", downloading: "Getting the update ready." };
 
-export function Settings({ snap, update, act, msg, confirm, pageHeading, openModel, Button }) {
+export function Settings({ snap, update, act, msg, confirm, pageHeading, Button }) {
   const { prefs } = snap, set = (change) => act("prefs", { change });
   const [name, setName] = useState(prefs.name || ""), [backups, setBackups] = useState(null);
   return (
@@ -80,7 +110,7 @@ export function Settings({ snap, update, act, msg, confirm, pageHeading, openMod
       <div className="preferences">
         <section>
           <h2>Home</h2>
-          <Button icon={Orbit} onClick={openModel}>{prefs.model} · {prefs.effort}</Button>
+          <p>Choose a model and effort for each message in the composer. Each bot remembers its last choice. Auto stays the default.</p>
           <label className="field">
             Your name
             <input value={name} maxLength={40} placeholder="You" onChange={(e) => setName(e.target.value)} onBlur={() => name !== (prefs.name || "") && set({ name })} />
@@ -90,6 +120,7 @@ export function Settings({ snap, update, act, msg, confirm, pageHeading, openMod
         <section>
           <h2>Providers</h2>
           {providers.map((p) => <Provider key={p.id} {...{ p, snap, act, confirm, Button }} />)}
+          <LocalModels {...{ snap, act, confirm, Button }} />
           <p>Keys are encrypted for your Windows account and stay on this PC. Requests and attached files go to the provider you choose, which bills your account.</p>
         </section>
         <section>

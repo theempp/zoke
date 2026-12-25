@@ -5,7 +5,11 @@ const fs = require("node:fs"), path = require("node:path"), http = require("node
 const { launch, wait, root } = require("./launch.cjs"), fake = require("./fake-provider.cjs"), { screen } = require("./capture.cjs");
 const byFolder = process.env.CHANNEL === "local", folder = require("../app/channel.cjs").channel("Zoke Test"), builds = path.join(root, ".captures", byFolder ? "upgrade-local" : "upgrade"), shots = builds + "-shots", local = process.env.LOCALAPPDATA, data = path.join(process.env.APPDATA, "Zoke Test"), kept = path.join(local, "Zoke Test Installers");
 const ps = (script) => execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
-const registry = () => { const t = ps("Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Where-Object { $_.DisplayName -like 'Zoke Test*' } | Select-Object DisplayVersion,InstallLocation,QuietUninstallString,UninstallString,DisplayIcon | ConvertTo-Json"); return t ? JSON.parse(t) : null; };
+const registry = () => {
+  // A clean Windows runner may not have the per-user Uninstall key until something is installed.
+  const t = ps("if (-not (Test-Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall')) { return }; Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Zoke Test*' } | Select-Object DisplayVersion,InstallLocation,QuietUninstallString,UninstallString,DisplayIcon | ConvertTo-Json");
+  return t ? JSON.parse(t) : null;
+};
 const events = () => fs.readFileSync(path.join(data, "zoke.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const run = (file, args) => new Promise((ok) => spawn(file, args, { stdio: "ignore" }).on("exit", ok));
 const running = () => Number(ps("@(Get-Process 'Zoke Test' -ErrorAction SilentlyContinue).Count"));
